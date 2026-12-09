@@ -1265,6 +1265,16 @@ export default function CV() {
                 </div>{' '}
                 <div className={styles['fact']}>
                   {' '}
+                  <dt>Clearance</dt>{' '}
+                  <dd>
+                    {' '}
+                    Government of Canada Secret (Level II), held during Deloitte
+                    tenure (granted February 2021; 10-year cycle to February
+                    2031). File number available upon request.{' '}
+                  </dd>{' '}
+                </div>{' '}
+                <div className={styles['fact']}>
+                  {' '}
                   <dt>Interests</dt>{' '}
                   <dd>
                     {' '}
