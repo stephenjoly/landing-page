@@ -22,15 +22,20 @@ export function mountWaterfront(sheet, animated) {
   let lastSky = '',
     flight = 0,
     position = null
-  const poses = [0.86, 0, -0.86, null]
+  const poses = [1, 0, -1, null]
   if (animated && typeof ResizeObserver !== 'undefined') {
     sizing = new ResizeObserver(() => {
-      if (period >= 0 && pose) draw(period)
+      if (period >= 0 && !flight) draw(period)
     })
     sizing.observe(sheet)
     sizing.observe(document.documentElement)
   }
   function draw(index, travel) {
+    // Resize notifications can arrive after the route has been detached
+    // but before React has disposed the renderer.
+    if (!sheet.isConnected || !sheet.clientWidth) return
+    const style = getComputedStyle(sheet)
+    if (!style.getPropertyValue('--skySeam').trim()) return
     const live = !!pose && index !== 3
     const field = animated
       ? Math.min(1, innerWidth / (sheet.clientWidth || innerWidth))
@@ -50,12 +55,13 @@ export function mountWaterfront(sheet, animated) {
       ':' +
       (onArc ? arc.toFixed(5) : '') +
       ':' +
-      (live ? Math.floor(pose.t / 1000) + '/' + field.toFixed(4) : 'still')
+      (live ? Math.floor(pose.t / 1000) : 'still') +
+      '/' +
+      field.toFixed(4)
     if (lastSky === stamp) return
     lastSky = stamp
     period = index
-    const style = getComputedStyle(sheet),
-      tok = (n) => style.getPropertyValue('--' + n).trim(),
+    const tok = (n) => style.getPropertyValue('--' + n).trim(),
       eve = index === 3,
       gold = index === 2,
       dawn = index === 0,
@@ -91,19 +97,22 @@ export function mountWaterfront(sheet, animated) {
         ? smooth(0.5 + pose.east * 2.5)
         : 0
     const height = altitude + 0.833
-    const beam = live
-      ? smooth(height / 2) *
-        (onArc
-          ? 1
-          : smooth((20.2 - height) / 4) * smooth((157 - Math.abs(azimuth)) / 8))
-      : 1
+    // Keep the illustrated disc visible on the two exact horizon stops.
+    // Outside preview the sun can leave the north-facing field of view.
+    const beam = !live
+      ? 1
+      : onArc
+        ? smooth((height + 1.25) / 1.25)
+        : smooth(height / 2) *
+          smooth((20.2 - height) / 4) *
+          smooth((157 - Math.abs(azimuth)) / 8)
     sheet.setAttribute(
       'aria-label',
       eve
         ? 'Toronto at night. A rose-lit elevator shaft, golden observation deck and cool lights trace the CN Tower to its tip. City lights ripple across Lake Ontario.'
         : 'Toronto across Lake Ontario.' +
             (onArc
-              ? live && height <= 0
+              ? live && height < -0.001
                 ? ' The sun is below the horizon.'
                 : Math.abs(arc) < 0.08
                   ? ' The sun is high above the centre of the skyline.'
@@ -275,12 +284,12 @@ void main(){
     // Facing north across Lake Ontario, east is on the right.
     // Live uses solar coordinates. Presets and the time preview show the whole arc.
     const sunX = onArc
-      ? 720 + 490 * arc
+      ? 720 + 421 * arc
       : live
         ? 720 + 4.48 * field * azimuth
         : 1087
     const sunY = onArc
-      ? 55 + 65 * arc * arc + 111 * arc ** 14
+      ? 55 + 65 * arc * arc + 22 * arc ** 14
       : live
         ? Y - height * 11.25
         : 69

@@ -128,6 +128,7 @@
   --citySun: #ff8222;
 }
 .lake[data-light='night'] {
+  --white: #d3eaff61;
   --nib: #f1f6ff;
   --secondaryInk: #adbed6;
   --harbour: #abd1ff;

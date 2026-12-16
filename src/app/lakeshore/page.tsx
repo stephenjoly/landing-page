@@ -1,0 +1,150 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { codingProjects, consultingProjects } from '../projects/data'
+import { Waterfront, LightPicker } from './Lakeshore'
+import { SolarClock } from './SolarClock'
+import { OffClock } from './OffClock'
+import { MatchArt, LibraryArt } from './Art'
+import { ActivityStrip } from './Activity'
+import dayforce from '@/images/logos/dayforce.svg'
+import agentnoon from '@/images/logos/agentnoon.svg'
+import deloitte from '@/images/logos/deloitte.svg'
+
+const roles = [
+  {
+    name: 'Dayforce',
+    role: 'Manager, Customer Deployment',
+    time: 'Nov 2025 – Present',
+    logo: dayforce,
+  },
+  {
+    name: 'Agentnoon',
+    role: 'AI Product Manager',
+    time: 'Sep – Oct 2025',
+    logo: agentnoon,
+  },
+  {
+    name: 'Deloitte Canada',
+    role: 'Business Analyst to Senior Consultant',
+    time: '2018 – 2025',
+    logo: deloitte,
+  },
+]
+export default function LakeshoreHome() {
+  return (
+    <>
+      <section className="lakeHero">
+        <div className="lakeLead">
+          <SolarClock />
+          <h1>
+            Stephen <em>Joly</em>
+          </h1>
+          <p>
+            I lead customer deployment at Dayforce.
+            <br />I help teams decide when to hire and which skills to build.
+          </p>
+          <div className="heroActions">
+            <Link href="/lakeshore/work" className="pill solid">
+              Explore my work <span aria-hidden="true">›</span>
+            </Link>
+            <OffClock />
+          </div>
+        </div>
+        <Waterfront animated />
+        <LightPicker />
+      </section>
+      <div className="lakeWidth">
+        <section className="selectedWork">
+          <div className="headingLine">
+            <h2>Selected work</h2>
+            <Link href="/lakeshore/work">
+              All {codingProjects.length + consultingProjects.length} projects
+              ↗
+            </Link>
+          </div>
+          <Link
+            className="lakeStory"
+            href="/projects?tab=consulting&case=job-architecture-total-rewards"
+          >
+            <div className="art">
+              <MatchArt />
+            </div>
+            <div>
+              <small>Deloitte Canada · 2024–25</small>
+              <h3>Matching jobs across employers</h3>
+              <p>
+                Before union talks, I built an AI tool that matched roles with
+                90% accuracy and saved the client over $17,000.
+              </p>
+            </div>
+            <span>↗</span>
+          </Link>
+          <a
+            className="lakeStory"
+            href="https://github.com/stephenjoly/social-knowledge"
+          >
+            <div className="art">
+              <LibraryArt />
+            </div>
+            <div>
+              <small>Software</small>
+              <h3>Social Knowledge</h3>
+              <p>
+                I built a private video archive that lets me find clips from a
+                few words I remember hearing.
+              </p>
+            </div>
+            <span>↗</span>
+          </a>
+        </section>
+        <ActivityStrip />
+        <div className="lakePair">
+          <section>
+            <h2>Writing &amp; speaking</h2>
+            <Link href="/lakeshore/cv#dayforce-discover">
+              <h3>Dayforce Discover · Las Vegas</h3>
+              <p>
+                I led an hour-long session on how HR teams plan for the skills
+                they’ll need. It drew 145 registrations.
+              </p>
+            </Link>
+            <Link href="/articles/what-i-learned-from-the-2025-caribbean-canada-leader-dialogue">
+              <h3>
+                What I learned from the 2025 Caribbean Canada Leader Dialogue ↗
+              </h3>
+              <p>
+                How working with leaders from Canada and the Caribbean changed
+                the way I lead a team.
+              </p>
+            </Link>
+          </section>
+          <section>
+            <h2>Experience</h2>
+            {roles.map((job) => (
+              <div className="lakeRole" key={job.name}>
+                <Image src={job.logo} width={24} height={24} alt="" />
+                <div>
+                  <strong>{job.name}</strong>
+                  <small>{job.time}</small>
+                  <p>{job.role}</p>
+                </div>
+              </div>
+            ))}
+            <div className="resumeActions">
+              <a
+                download
+                href="/files/Stephen%20Joly%20-%20Resume.pdf"
+                className="pill solid"
+              >
+                ↓ Download redacted résumé
+              </a>
+              <Link href="/lakeshore/cv" className="pill frost">
+                View full CV ↗
+              </Link>
+            </div>
+          </section>
+        </div>
+      </div>
+    </>
+  )
+}

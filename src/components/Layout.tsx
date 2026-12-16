@@ -1,8 +1,16 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { PageMotion } from '@/components/PageMotion'
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  if (pathname === '/lakeshore' || pathname.startsWith('/lakeshore/')) {
+    return children
+  }
+
   return (
     <>
       <div className="fixed inset-0 flex justify-center sm:px-8">

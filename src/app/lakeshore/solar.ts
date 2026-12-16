@@ -118,6 +118,17 @@ export function torontoDay(t: number) {
 }
 export type SolarDay = ReturnType<typeof torontoDay>
 
+// Fixed scenes use Toronto civil time. Night is 10 PM, after summer twilight.
+export function presetSun(day: SolarDay, choice: Light) {
+  const t = {
+    sunrise: day.rise,
+    daylight: day.noon,
+    sunset: day.set,
+    night: day.end - 2 * hourMs,
+  }[choice]
+  return previewSun(day, (t - day.begin) / minute)
+}
+
 export function previewSun(day: SolarDay, offset: number): Sun {
   const { begin, span, rise, set, noon } = day
   let t =
