@@ -1,0 +1,27 @@
+# Lakeshore preview
+
+Use the Node version in `.nvmrc`, run `npm ci` and `npm run dev`, then open [Lakeshore](http://localhost:3000/lakeshore). The first build downloads DM Sans and EB Garamond through Next's font loader. Visitors get the fonts from this site.
+
+The four routes are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
+
+## Try the Toronto clock
+
+- Select **Sunrise**, **Noon**, **Sunset** or **Night** using the swatches at the water's edge. The clock marks this as a preview. The same setting follows you between preview pages for the current tab.
+- Open the Toronto clock. Drag or tap the chart, use the arrow keys to move one minute at a time, or jump directly to either horizon time. The chart shows actual solar elevation. The illustration uses a compressed arc from the right at sunrise through the top centre at 12 PM Toronto time to the left at sunset. Night previews 10 PM.
+- Escape, the clock button and a click outside the chart dismiss a temporary scrub and restore the prior choice. **Now** or **Live** clears the preset and follows the current time.
+- Live mode uses the device's UTC instant and Toronto's coordinates (43.65° N, 79.38° W). The illustrated view faces north. The sun can be above or behind the view at midday. Its position is an approximation, with no weather or terrain input. The moon and tower colours are illustrative.
+
+`src/app/lakeshore/solar.ts` calculates position from the [US Naval Observatory solar approximation](https://aa.usno.navy.mil/faq/sun_approx) and [horizon coordinates](https://aa.usno.navy.mil/faq/alt_az). Sunrise and sunset use a solar centre elevation of −0.833°. Each local midnight is calculated independently using `America/Toronto`. The chart spans 23, 24 or 25 hours and distinguishes EDT from EST in the repeated hour. Time updates every 15 seconds while visible and on return to the tab.
+
+`waterfront.js` draws the city on a canvas and uses WebGL for the water when available. A 2D path works without WebGL. Reduced motion disables the continuous animation and preset glide. The full CV uses a still version of the scene.
+
+## Content and release boundaries
+
+- Work reads the existing project catalogue. Case studies open the site's existing project details. The CV renders the original CV component, including its section links and public résumé PDF.
+- Off the clock uses existing site photos. A horizontal trackpad scroll, swipe or arrow key changes the photo. Select a photo to enlarge it. Escape backs out of zoom first.
+- Lately uses deterministic examples from `activity-data.ts`. Live time works independently of these examples. A future data source should expose only intentionally public daily totals by metric and model family. No account access or credentials are needed here.
+- A homepage cutover is a separate release decision. Review the preview, confirm the public activity figures and verify the existing public URLs and metadata before changing the entry point.
+
+## Verification
+
+Run `npm run lint`, `npm run typecheck`, `npm run test:contact`, `npm run test:runtime`, `npm run test:e2e` and `npm run build`. Playwright uses Chromium on localhost. The runtime suite includes the Toronto almanac checks, calendar transitions and a year of preset comparisons.

@@ -1,0 +1,224 @@
+import { test, expect, type Page } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/*', (route) =>
+    ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
+      ? route.continue()
+      : route.abort(),
+  )
+})
+
+async function start(page: Page, utc = '2026-12-16T03:38:00Z') {
+  await page.clock.setFixedTime(new Date(utc))
+  await page.goto('/lakeshore')
+  await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+    'data-solar-altitude',
+    /\d/,
+  )
+}
+
+test('Live, presets and the clock agree on the displayed scene', async ({
+  page,
+}) => {
+  await start(page)
+  const lake = page.locator('canvas.waterfront')
+  const clock = page.locator('.solar > button')
+  const pick = (name: string) =>
+    page.getByRole('button', { name, exact: true }).click()
+  await expect(clock).toContainText('10:38 PM')
+  await expect(lake).toHaveAttribute('data-light', 'night')
+  await expect(lake).not.toHaveAttribute('data-sun-x', /./)
+  await pick('Sunrise')
+  await expect(lake).toHaveAttribute('data-sun-x', '1141.00')
+  await expect(clock).toContainText('7:44 AM')
+  await pick('Noon')
+  await expect(lake).toHaveAttribute('data-sun-x', '720.00')
+  await expect(lake).toHaveAttribute('data-sun-y', '55.00')
+  await expect(clock).toContainText('12:00 PM')
+  await pick('Sunset')
+  await expect(lake).toHaveAttribute('data-sun-x', '299.00')
+  await expect(clock).toContainText('4:41 PM')
+  await clock.click()
+  const slider = page.getByRole('slider', { name: 'Preview Toronto time' })
+  await expect(slider).toHaveValue('1001')
+  await slider.fill('720')
+  await expect(lake).toHaveAttribute('data-sun-x', '720.00')
+  await slider.press('ArrowRight')
+  await expect(clock).toContainText('12:01 PM')
+  await page.keyboard.press('Escape')
+  await expect(slider).toHaveCount(0)
+  await expect(clock).toBeFocused()
+  await expect(lake).toHaveAttribute('data-sun-x', '299.00')
+  await clock.click()
+  await page
+    .locator('.sunPanel')
+    .getByRole('button', { name: /Sunrise/ })
+    .click()
+  await expect(slider).toHaveValue('464')
+  await expect(lake).toHaveAttribute('data-sun-x', '1141.00')
+  await page
+    .locator('.sunPanel')
+    .getByRole('button', { name: /Sunset/ })
+    .click()
+  await expect(lake).toHaveAttribute('data-sun-x', '299.00')
+  await pick('Now')
+  await expect(lake).toHaveAttribute('data-light', 'night')
+  await expect(clock).toContainText('10:38 PM')
+  await expect(slider).toHaveValue('1358')
+  await page.locator('.lakeHero').click({ position: { x: 88, y: 150 } })
+  await expect(slider).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Live' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
+test('Toronto time stays local abroad, including the two 1:30s in autumn', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    timezoneId: 'Asia/Tokyo',
+    reducedMotion: 'reduce',
+    viewport: { width: 390, height: 844 },
+  })
+  try {
+    const page = await context.newPage()
+    await page.route('**/*', (route) =>
+      route.request().url().startsWith('http://127.0.0.1:')
+        ? route.continue()
+        : route.abort(),
+    )
+    await start(page, '2026-11-01T05:30:00Z')
+    await page.locator('.solar > button').click()
+    const slider = page.getByRole('slider')
+    await expect(slider).toHaveAttribute('max', '1499')
+    await expect(slider).toHaveValue('90')
+    await expect(slider).toHaveAttribute('aria-valuetext', /1:30 AM EDT/)
+    await slider.fill('150')
+    await expect(slider).toHaveAttribute('aria-valuetext', /1:30 AM EST/)
+    await slider.fill('780')
+    await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+      'data-sun-x',
+      '720.00',
+    )
+    await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+      'data-renderer',
+      'ink',
+    )
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390)
+    await page.clock.setFixedTime(new Date('2026-11-02T05:01:00Z'))
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
+    await expect(slider).toHaveAttribute('max', '1439')
+    await expect(slider).toHaveValue('1')
+  } finally {
+    await context.close()
+  }
+})
+
+test('A real drag follows the arc, even without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value: function (kind: string, ...args: unknown[]) {
+        return kind.startsWith('webgl')
+          ? null
+          : Reflect.apply(get, this, [kind, ...args])
+      },
+    })
+  })
+  await start(page, '2026-06-21T12:00:00Z')
+  const canvas = page.locator('canvas.waterfront')
+  await expect(canvas).toHaveAttribute('data-renderer', 'ink')
+  await page.locator('.solar > button').click()
+  const box = await page.getByRole('slider').boundingBox()
+  if (!box) throw Error('Missing time slider')
+  const move = (x: number) =>
+    page.mouse.move(box.x + x * box.width, box.y + box.height / 2)
+  await move(0.35)
+  await page.mouse.down()
+  await expect
+    .poll(async () =>
+      parseFloat((await canvas.getAttribute('data-sun-x')) ?? ''),
+    )
+    .toBeGreaterThan(850)
+  await move(0.5)
+  await expect(canvas).toHaveAttribute('data-sun-x', '720.00')
+  await move(0.65)
+  await expect
+    .poll(async () =>
+      parseFloat((await canvas.getAttribute('data-sun-x')) ?? ''),
+    )
+    .toBeLessThan(600)
+  await page.mouse.up()
+  await expect(canvas).toHaveAttribute('data-light', 'daylight')
+})
+
+test('Off the clock responds to a two-finger scroll, zoom and Escape', async ({
+  page,
+}) => {
+  await start(page)
+  await page.getByRole('button', { name: /Off the clock/ }).click()
+  const album = page.getByRole('dialog', { name: 'Off the clock' })
+  await expect(album).toContainText('Limestone cove')
+  await album.hover()
+  await page.mouse.wheel(90, 0)
+  await expect(album).toContainText('Hydrangea trail')
+  await page.keyboard.press('ArrowRight')
+  await expect(album).toContainText('On the slopes')
+  await album.getByRole('button', { name: 'Enlarge photo' }).click()
+  await expect(album).toHaveAttribute('data-zoom', 'true')
+  await expect(album).toContainText('Four helmets')
+  await page.keyboard.press('Escape')
+  await expect(album).toHaveAttribute('data-zoom', 'false')
+  await page.keyboard.press('Escape')
+  await expect(album).toBeHidden()
+})
+
+test('The four routes fit a phone and preserve the selected lighting', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await start(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const checkWidth = async () =>
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(375)
+  await checkWidth()
+  await page.getByRole('button', { name: 'Noon' }).click()
+  await nav.getByText('Work').click()
+  await expect(page.locator('.projectGrid a')).toHaveCount(4)
+  await page.getByRole('button', { name: /Software/ }).click()
+  await page.getByRole('searchbox').fill('Social Knowledge')
+  await expect(page.locator('.projectRow')).toHaveCount(1)
+  await page.getByRole('button', { name: /Consulting/ }).click()
+  await expect(page.locator('.projectGrid a')).toHaveCount(3)
+  await checkWidth()
+  await nav.getByText('Lately').click()
+  await page.getByRole('button', { name: '7 days' }).click()
+  await page.getByRole('button', { name: /GitHub contributions/ }).click()
+  await expect(page.locator('figcaption')).toContainText('GitHub contributions')
+  await expect(page.locator('figure div span')).toHaveCount(7)
+  await checkWidth()
+  await nav.getByText('CV').click()
+  await expect(page.locator('#dayforce-discover')).toContainText('145')
+  await expect(page.locator('#education')).toBeAttached()
+  await expect(page.locator('.lake')).toHaveAttribute('data-light', 'daylight')
+  await checkWidth()
+  await nav.getByText('Home').click()
+  await expect(
+    page.getByRole('link', { name: /redacted résumé/ }),
+  ).toHaveAttribute('download', '')
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute(
+    'content',
+    /noindex/,
+  )
+  await page.goto('/')
+  await expect(page.locator('.lake')).toHaveCount(0)
+  await expect(page.getByRole('main')).toBeVisible()
+  expect(errors).toEqual([])
+})

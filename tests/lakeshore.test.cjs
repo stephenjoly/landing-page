@@ -4,6 +4,7 @@ const {
   solar,
   torontoDay,
   previewSun,
+  presetSun,
   minute,
   hourMs,
   time,
@@ -58,4 +59,26 @@ test('The illustrative preview moves east to centre to west while live bearings 
   }
   assert.equal(previous, -1)
   assert.equal(solar(day.noon).arc, undefined)
+})
+
+test('Presets follow the same clock and slider on every Toronto date in 2026', () => {
+  for (let d = 0; d < 365; d++) {
+    const day = torontoDay(Date.UTC(2026, 0, d + 1, 16))
+    const dawn = presetSun(day, 'sunrise')
+    const noon = presetSun(day, 'daylight')
+    const dusk = presetSun(day, 'sunset')
+    const night = presetSun(day, 'night')
+    assert.deepEqual([dawn.arc, noon.arc, dusk.arc], [1, 0, -1])
+    assert.equal(dawn.t, day.rise)
+    assert.equal(dusk.t, day.set)
+    assert.equal(time.format(noon.t), '12:00 PM')
+    assert.equal(time.format(night.t), '10:00 PM')
+    assert.equal(night.phase, 'night')
+    for (const position of [dawn, noon, dusk, night]) {
+      assert.deepEqual(
+        previewSun(day, Math.round((position.t - day.begin) / minute)),
+        position,
+      )
+    }
+  }
 })
