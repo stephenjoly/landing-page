@@ -2,8 +2,10 @@
 
 import {
   createContext,
+  useCallback,
   useState,
   useEffect,
+  useLayoutEffect,
   useRef,
   useContext,
   useMemo,
@@ -13,6 +15,7 @@ import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { lights, solar, type Light, type Choice, type Sun } from './solar'
 import { mountWaterfront } from './waterfront'
+import { createTwilight, paletteKeys } from './twilight'
 import { socialProfiles } from '@/lib/socialProfiles'
 
 const choices: Choice[] = ['auto', ...lights]
@@ -25,6 +28,7 @@ const labels = {
 }
 const storeKey = 'lakeshore.light'
 type Lighting = {
+  attach: (engine: ReturnType<typeof mountWaterfront> | null) => void
   now: number | null
   choice: Choice | null
   sun: Sun | null
@@ -40,21 +44,17 @@ export function useLight() {
 }
 
 export function Waterfront({ animated = false }: { animated?: boolean }) {
-  const { light, sun } = useLight()
+  const { attach } = useLight()
   const canvas = useRef<HTMLCanvasElement>(null)
-  const engine = useRef<ReturnType<typeof mountWaterfront> | null>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!canvas.current) return
     const renderer = mountWaterfront(canvas.current, animated)
-    engine.current = renderer
+    attach(renderer)
     return () => {
       renderer.destroy()
-      engine.current = null
+      attach(null)
     }
-  }, [animated])
-  useEffect(() => {
-    engine.current?.update(lights.indexOf(light), sun)
-  }, [light, sun])
+  }, [animated, attach])
   return (
     <div className="waterline">
       <canvas
@@ -132,6 +132,15 @@ const nav = [
 ]
 export function Lakeshore({ children }: { children: ReactNode }) {
   const path = usePathname()
+  const root = useRef<HTMLDivElement>(null)
+  const engine = useRef<ReturnType<typeof mountWaterfront> | null>(null)
+  const attach = useCallback(
+    (renderer: ReturnType<typeof mountWaterfront> | null) => {
+      engine.current = renderer
+    },
+    [],
+  )
+  const controller = useRef<ReturnType<typeof createTwilight> | null>(null)
   const [now, setNow] = useState<number | null>(null)
   const [choice, setChoice] = useState<Choice>('auto')
   const [exploring, explore] = useState<Sun | null>(null)
@@ -162,6 +171,61 @@ export function Lakeshore({ children }: { children: ReactNode }) {
   const activeChoice = exploring ? null : choice
   const sun = exploring ?? (choice === 'auto' ? live : null)
   const light = sun?.phase ?? (choice === 'auto' ? 'daylight' : choice)
+  useLayoutEffect(() => {
+    const el = root.current!
+    const palettes = lights.map((name) => {
+      el.dataset.light = name
+      const css = getComputedStyle(el)
+      return Object.fromEntries(
+        paletteKeys.map((k) => [k, css.getPropertyValue('--' + k).trim()]),
+      )
+    })
+    const applied = new Set<string>()
+    const driver = createTwilight(
+      palettes,
+      (
+        base: number,
+        pose: Sun | null,
+        dusk: Parameters<ReturnType<typeof mountWaterfront>['update']>[2],
+      ) => {
+        el.dataset.light = dusk && dusk.depth >= 0.46 ? 'night' : lights[base]
+        if (dusk) {
+          el.style.setProperty('--warm-ink', dusk.warm.nib)
+          el.style.setProperty(
+            '--night-weight',
+            (100 * dusk.depth).toFixed(2) + '%',
+          )
+          for (const [name, colour] of Object.entries(dusk.colours)) {
+            el.style.setProperty('--' + name, colour)
+            applied.add(name)
+          }
+        } else {
+          el.style.removeProperty('--warm-ink')
+          el.style.removeProperty('--night-weight')
+          for (const name of applied) el.style.removeProperty('--' + name)
+          applied.clear()
+        }
+        engine.current?.update(base, pose, dusk)
+      },
+    )
+    controller.current = driver
+    return () => {
+      driver.destroy()
+      el.style.removeProperty('--warm-ink')
+      el.style.removeProperty('--night-weight')
+      for (const name of applied) el.style.removeProperty('--' + name)
+      controller.current = null
+    }
+  }, [])
+  const ready = useRef(false)
+  useLayoutEffect(() => {
+    controller.current?.update(
+      lights.indexOf(light),
+      sun,
+      ready.current && !exploring,
+    )
+    ready.current = !!now
+  }, [light, sun, exploring, path, now])
   function select(key: Choice) {
     explore(null)
     setChoice(key)
@@ -173,9 +237,9 @@ export function Lakeshore({ children }: { children: ReactNode }) {
   const cv = path === '/lakeshore/cv'
   return (
     <Context.Provider
-      value={{ now, choice: activeChoice, sun, light, select, explore }}
+      value={{ now, choice: activeChoice, sun, light, select, explore, attach }}
     >
-      <div className="lake" data-light={light} id="lake-top">
+      <div className="lake" ref={root} id="lake-top">
         <header className="shoreNav">
           <Link className="sj" href="/lakeshore" aria-label="Stephen Joly home">
             SJ

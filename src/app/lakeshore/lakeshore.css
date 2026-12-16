@@ -1,4 +1,5 @@
 .lake {
+  --night-weight: 0%;
   --shadow: 0 0 0 1px var(--lakeEdge), 0 5px 16px -5px var(--lakeDepth),
     0 12px 28px -11px var(--lakeDepth), inset 0 2px 1px var(--white),
     inset 0 -3px 6px var(--smalt);
@@ -25,6 +26,7 @@
   overflow-x: clip;
 }
 .lake[data-light='night'] {
+  --night-weight: 100%;
   color-scheme: dark;
   --water: #335276;
   --lakesky: #192a50;
@@ -96,15 +98,22 @@
   white-space: nowrap;
 }
 .lake .solid {
-  background: linear-gradient(155deg, var(--plate), var(--nib));
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--plate), var(--moon) var(--night-weight)),
+    color-mix(
+      in srgb,
+      var(--warm-ink, var(--nib)),
+      var(--night-cta) var(--night-weight)
+    )
+  );
   color: var(--white);
   box-shadow:
     0 6px 19px var(--lakeDepth),
     inset 0 1px 2px var(--film);
 }
 .lake[data-light='night'] .solid {
-  background: linear-gradient(170deg, var(--moon), var(--harbour));
-  color: var(--linen);
+  color: var(--inkHour);
   box-shadow:
     0 0 20px -4px var(--cityEdge),
     inset 0 2px 1px var(--white);
@@ -157,7 +166,11 @@
 }
 .lake .shoreNav nav a:is([aria-current], :hover),
 .lake .picker button[aria-pressed='true'][data-choice='auto'] {
-  background: linear-gradient(155deg, var(--white), var(--mist));
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--white), var(--lakeRim) var(--night-weight)),
+    color-mix(in srgb, var(--mist), var(--lakeRim) var(--night-weight))
+  );
   box-shadow:
     0 1px 6px var(--lakeDepth),
     inset 0 1px 1px var(--white);
@@ -536,10 +549,6 @@
 
 .lake {
   color-scheme: light;
-}
-.lake[data-light='night'] .shoreNav nav a:is([aria-current], :hover),
-.lake[data-light='night'] .picker [aria-pressed='true'][data-choice='auto'] {
-  background: var(--lakeRim);
 }
 .lake .headingLine,
 .lake footer,

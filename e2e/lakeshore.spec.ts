@@ -73,6 +73,73 @@ test('Live, presets and the clock agree on the displayed scene', async ({
   )
 })
 
+test('scrubbing across civil dusk keeps the sky continuous in both directions', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  await page.locator('.solar > button').click()
+  const slider = page.getByRole('slider', { name: 'Preview Toronto time' })
+  async function sample(minute: number) {
+    await slider.fill(String(minute))
+    return page
+      .locator('canvas.waterfront')
+      .evaluate((el: HTMLCanvasElement) => ({
+        depth: Number(el.dataset.twilight),
+        sky: Array.from(el.getContext('2d')!.getImageData(50, 16, 1, 1).data),
+      }))
+  }
+  // Dec 15 in Toronto. The sun crosses −6° between 5:14 and 5:15 pm.
+  const frames = []
+  for (const minute of [
+    1001, 1016, 1028, 1033, 1034, 1035, 1040, 1050, 1068, 1076,
+  ]) {
+    const frame = await sample(minute)
+    if (frames.length)
+      expect(frame.depth).toBeGreaterThan(frames[frames.length - 1].depth)
+    frames.push(frame)
+  }
+  expect(frames[0].depth).toBe(0)
+  expect(frames[frames.length - 1].depth).toBe(1)
+  for (const step of [4, 5]) {
+    const before = frames[step - 1].sky
+    const after = frames[step].sky
+    expect(before[0]).toBeGreaterThan(after[0])
+    for (const [channel, value] of before.entries()) {
+      expect(Math.abs(value - after[channel])).toBeLessThan(14)
+    }
+  }
+  expect(await sample(1034)).toEqual(frames[4])
+})
+
+test('a Night transition can reverse from its current sky', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await start(page, '2026-12-15T21:40:00Z')
+  const lake = page.locator('canvas.waterfront')
+  await page.locator('[data-choice="sunset"]').click()
+  await expect(lake).toHaveAttribute('data-twilight', '0.0000')
+  await page.locator('[data-choice="night"]').click()
+  await page.waitForFunction(
+    () => {
+      const depth = Number(
+        document.querySelector<HTMLCanvasElement>('canvas.waterfront')?.dataset
+          .twilight,
+      )
+      return depth > 0.2 && depth < 0.9
+    },
+    undefined,
+    { timeout: 3500 },
+  )
+  await page.locator('[data-choice="sunset"]').click()
+  await expect(lake).toHaveAttribute('data-twilight', '0.0000')
+  await expect(lake).toHaveAttribute('data-light', 'sunset')
+  await page.locator('[data-choice="night"]').click()
+  await expect(lake).toHaveAttribute('data-twilight', '1.0000')
+  await expect(lake).toHaveAttribute('data-light', 'night')
+})
+
 test('Toronto time stays local abroad, including the two 1:30s in autumn', async ({
   browser,
 }) => {
