@@ -56,12 +56,22 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
   const offset = p.arc == null ? null : Math.round((p.t - day.begin) / minute)
   const graph = useMemo(() => plot(day), [day])
   const range = useRef<HTMLInputElement>(null)
+  const pointer = useRef<number | null>(null)
   // Match the track's two SVG margins. Clicking the current minute should
   // enter preview even when the native thumb has not changed its value.
   function seek(input: HTMLInputElement, clientX: number) {
     const box = input.getBoundingClientRect()
-    const fraction = (((clientX - box.left) * 300) / box.width - 8) / 284
-    explore(previewSun(day, (fraction * day.span) / minute))
+    const x = clientX - box.left
+    // A CSS pixel can span five minutes. Make the three landmarks easy
+    // to hit even when touch coordinates are rounded to physical pixels.
+    // Use Toronto noon's graph position, including on 23- and 25-hour days.
+    const landmark = [day.rise, day.noon, day.set].find(
+      (t) => Math.abs(x - (graph.x(t) * box.width) / 300) <= 2,
+    )
+    const fraction = ((x * 300) / box.width - 8) / 284
+    const elapsed =
+      landmark === undefined ? fraction * day.span : landmark - day.begin
+    explore(previewSun(day, elapsed / minute))
   }
   function jump(t: number) {
     range.current?.focus({ preventScroll: true })
@@ -151,6 +161,7 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
             const input = event.currentTarget
             input.focus({ preventScroll: true })
             input.setPointerCapture(event.pointerId)
+            pointer.current = event.pointerId
             seek(input, event.clientX)
           }}
           onPointerMove={(event) => {
@@ -160,9 +171,16 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
             )
               seek(event.currentTarget, event.clientX)
           }}
-          onChange={(e) =>
-            explore(previewSun(day, e.currentTarget.valueAsNumber))
-          }
+          onLostPointerCapture={(event) => {
+            if (event.pointerId === pointer.current) pointer.current = null
+          }}
+          onChange={(event) => {
+            // Touch browsers also fire a native range input after pointerdown.
+            // Keep that second event from moving the marker off the target.
+            // Keyboard and assistive input still use the native minute step.
+            if (pointer.current === null)
+              explore(previewSun(day, event.currentTarget.valueAsNumber))
+          }}
         />
       </div>
       <div>

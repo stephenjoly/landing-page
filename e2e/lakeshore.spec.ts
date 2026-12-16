@@ -79,6 +79,7 @@ test('Toronto time stays local abroad, including the two 1:30s in autumn', async
   const context = await browser.newContext({
     timezoneId: 'Asia/Tokyo',
     reducedMotion: 'reduce',
+    hasTouch: true,
     viewport: { width: 390, height: 844 },
   })
   try {
@@ -112,6 +113,10 @@ test('Toronto time stays local abroad, including the two 1:30s in autumn', async
     await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
     await expect(slider).toHaveAttribute('max', '1439')
     await expect(slider).toHaveValue('1')
+    await slider.tap()
+    await expect(slider).toHaveValue('720')
+    await slider.press('ArrowRight')
+    await expect(slider).toHaveValue('721')
   } finally {
     await context.close()
   }
@@ -145,6 +150,8 @@ test('A real drag follows the arc, even without WebGL', async ({ page }) => {
     .toBeGreaterThan(850)
   await move(0.5)
   await expect(canvas).toHaveAttribute('data-sun-x', '720.00')
+  await move(0.5 - 1 / box.width)
+  await expect(page.getByRole('slider')).toHaveValue('720')
   await move(0.65)
   await expect
     .poll(async () =>
@@ -153,6 +160,18 @@ test('A real drag follows the arc, even without WebGL', async ({ page }) => {
     .toBeLessThan(600)
   await page.mouse.up()
   await expect(canvas).toHaveAttribute('data-light', 'daylight')
+  // Target one pixel inside each marker. The keyboard must still be
+  // able to move one minute away from a snapped value.
+  const markers = page.locator('.sunTrack svg > circle')
+  for (const [i, value] of [336, 1263].entries()) {
+    const dot = await markers.nth(i).boundingBox()
+    if (!dot) throw Error('Missing horizon marker')
+    await page.mouse.click(dot.x + dot.width / 2 + 1, dot.y + dot.height / 2)
+    const slider = page.getByRole('slider')
+    await expect(slider).toHaveValue(String(value))
+    await slider.press('ArrowRight')
+    await expect(slider).toHaveValue(String(value + 1))
+  }
 })
 
 test('Off the clock responds to a two-finger scroll, zoom and Escape', async ({
