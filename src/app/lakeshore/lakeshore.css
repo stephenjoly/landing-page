@@ -697,6 +697,17 @@
   box-shadow: 0 2px 14px var(--lakeDepth);
   background: white;
 }
+/* Extend the original SVG fills to the edges of each rounded tile. */
+.lake :is(.lakeRole, .cvEntry) img[data-employer='Dayforce'] {
+  padding: 0;
+  background: linear-gradient(138.3deg, #2d5eea 16.3%, #22b8f5 83.7%);
+}
+.lake :is(.lakeRole, .cvEntry) img[data-employer='Deloitte Canada'] {
+  padding: 0;
+  background: #000;
+  outline: 1px solid rgb(255 255 255 / 16%);
+  outline-offset: -1px;
+}
 .lake .lakeRole > div {
   flex: 1;
   display: flex;

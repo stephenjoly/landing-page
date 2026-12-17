@@ -123,7 +123,13 @@ export default function LakeshoreHome() {
             <h2>Experience</h2>
             {roles.map((job) => (
               <div className="lakeRole" key={job.name}>
-                <Image src={job.logo} width={24} height={24} alt="" />
+                <Image
+                  data-employer={job.name}
+                  src={job.logo}
+                  width={40}
+                  height={40}
+                  alt=""
+                />
                 <div>
                   <strong>{job.name}</strong>
                   <small>{job.time}</small>

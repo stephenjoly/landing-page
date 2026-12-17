@@ -19,7 +19,15 @@ function RecordLine({ entry }: { entry: Entry }) {
   const logo = logos[entry.title]
   return (
     <article id={entry.id} className={'cvEntry' + (logo ? ' hasLogo' : '')}>
-      {logo && <Image src={logo} width={58} height={58} alt="" />}
+      {logo && (
+        <Image
+          data-employer={entry.title}
+          src={logo}
+          width={58}
+          height={58}
+          alt=""
+        />
+      )}
       <div>
         <div className="entryHeading">
           <h3>{entry.title}</h3>
