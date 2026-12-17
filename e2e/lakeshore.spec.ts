@@ -288,7 +288,7 @@ test('The four routes fit a phone and preserve the selected lighting', async ({
   await page.getByRole('button', { name: '7 days' }).click()
   await page.getByRole('button', { name: /GitHub contributions/ }).click()
   await expect(page.locator('figcaption')).toContainText('GitHub contributions')
-  await expect(page.locator('figure div span')).toHaveCount(7)
+  await expect(page.locator('figure .column')).toHaveCount(7)
   await checkWidth()
   await nav.getByText('CV').click()
   await expect(page.locator('#dayforce-discover')).toContainText('145')
@@ -343,4 +343,55 @@ test('the Toronto clock stays in sync at noon and across both edges of daylight'
   await expect(c).toHaveAttribute('data-sun-x', '720.00')
   await page.locator('.sunPanel').getByRole('button', { name: /Now/ }).click()
   await expect(c).toHaveAttribute('data-sun-x', '720.00')
+})
+
+test('Lately keeps the range, per-day readout, and model breakdown together', async ({
+  page,
+}) => {
+  await page.goto('/lakeshore/lately')
+  await expect(page.locator('.column')).toHaveCount(30)
+  await expect(
+    page.locator('.activityPage .headingLine small').first(),
+  ).toContainText(/ – /)
+  const chart = page.getByRole('slider', { name: 'Inspect tokens by date' })
+  await chart.focus()
+  await chart.press('Home')
+  await expect(chart).toHaveValue('0')
+  const first = await chart.getAttribute('aria-valuetext')
+  await chart.press('ArrowRight')
+  await expect(chart).not.toHaveAttribute('aria-valuetext', first!)
+  await chart.press('Escape')
+  await expect(page.locator('figcaption')).toContainText(/tokens$/)
+  await page.getByRole('button', { name: '7 days' }).click()
+  await expect(chart).toHaveAttribute('max', '6')
+  await expect(page.locator('.column')).toHaveCount(7)
+  await page.getByRole('button', { name: /Words dictated/ }).click()
+  await expect(page.locator('figcaption')).toContainText(
+    'Words dictated by day',
+  )
+  const family = page.locator('.models details').first()
+  await family.locator('summary').click()
+  await expect(family.locator('p').first()).toContainText(/tokens$/)
+})
+
+test('CV has a single introduction and its own navigation and talks', async ({
+  page,
+}) => {
+  await page.goto('/lakeshore/cv')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Stephen Joly',
+  )
+  const index = page.getByRole('navigation', { name: 'On this page' })
+  await expect(index.getByRole('link')).toHaveCount(9)
+  await index.getByText('Writing & speaking').click()
+  await expect(page.locator('#dayforce-discover')).toBeInViewport()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.locator('.cvContents summary').click()
+  await index.getByText('Education').click()
+  await expect(page.locator('#education h2')).toBeInViewport()
+  await expect(page.locator('.cvContents summary')).toContainText('Education')
+  await expect(page.getByRole('link', { name: 'Résumé PDF' })).toHaveAttribute(
+    'download',
+    '',
+  )
 })

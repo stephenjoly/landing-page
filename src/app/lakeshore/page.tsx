@@ -6,6 +6,7 @@ import { SolarClock } from './SolarClock'
 import { OffClock } from './OffClock'
 import { MatchArt, LibraryArt } from './Art'
 import { ActivityStrip } from './Activity'
+import { getActivity } from './activity-data'
 import dayforce from '@/images/logos/dayforce.svg'
 import agentnoon from '@/images/logos/agentnoon.svg'
 import deloitte from '@/images/logos/deloitte.svg'
@@ -97,7 +98,7 @@ export default function LakeshoreHome() {
             <span>↗</span>
           </a>
         </section>
-        <ActivityStrip />
+        <ActivityStrip data={getActivity()} />
         <div className="lakePair">
           <section>
             <h2>Writing &amp; speaking</h2>

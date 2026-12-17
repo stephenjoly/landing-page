@@ -20,7 +20,8 @@ The four routes are unlisted and ask crawlers to skip indexing. Anyone who knows
 
 - Work reads the existing project catalogue. Case studies open the site's existing project details. The preview CV uses the shorter profile copy in `cv/chapters.ts`, with nine section links, employer logos and the same public résumé PDF. The existing `/cv` is unchanged.
 - Off the clock uses existing site photos. A horizontal trackpad scroll, swipe or arrow key changes the photo. Select a photo to enlarge it. Escape backs out of zoom first.
-- Lately uses deterministic examples from `activity-data.ts`. Live time works independently of these examples. A future data source should expose only intentionally public daily totals by metric and model family. No account access or credentials are needed here.
+- Lately and the home strip read the same dated snapshot. The 7-day and 30-day selectors update totals and model shares. Move over the chart, tap it or use the arrow keys to read daily values. Open a model family for its breakdown.
+- Public builds default to explicitly labelled examples. Local development can read an ignored `output/lakeshore/activity.json` matching the `Snapshot` type in `activity-data.ts`. Use only daily totals, model labels and period counts. Null dictation counts mean no record. This is a snapshot, with no connections to personal accounts. For loopback-only QA, `LAKESHORE_LOCAL_ACTIVITY=1` opts a local build into the same file. Keep this flag off on public builds. Such a local build embeds the snapshot in its HTML and must stay local.
 - A homepage cutover is a separate release decision. Review the preview, confirm the public activity figures and verify the existing public URLs and metadata before changing the entry point.
 
 ## Verification

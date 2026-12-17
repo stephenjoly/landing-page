@@ -33,7 +33,7 @@
   --firstLight: #4c6a94;
   --dayHarbour: #39537b;
   --inkHour: #071120;
-  --lakePaper: #112040;
+  --lakePaper: #101c2e;
 }
 .lake :is(a, button, summary) {
   cursor: pointer;
@@ -773,13 +773,6 @@
   color: var(--secondaryInk);
   font-size: 14px;
 }
-.lake .measures button:is(:hover, [aria-pressed='true']) {
-  background: var(--linen);
-  box-shadow: var(--shadow);
-}
-.lake .measures button[aria-pressed='true'] {
-  outline: 1px solid var(--harbour);
-}
 .lake .activityStrip > small,
 .lake #index > small {
   display: block;
@@ -808,53 +801,6 @@
 }
 .lake .segments button[aria-pressed='false']:hover {
   color: var(--aquaInk);
-}
-.lake .activityChart {
-  margin: 44px 0 86px;
-}
-.lake .activityChart figcaption {
-  font-size: 18px;
-  font-weight: 550;
-}
-.lake .activityChart > div {
-  display: flex;
-  gap: clamp(3px, 1vw, 12px);
-  height: 200px;
-  align-items: flex-end;
-  margin-top: 28px;
-  border-bottom: 1px solid var(--lakeEdge);
-  background: linear-gradient(var(--faintRule) 1px, transparent 1px) 0 0 / 100%
-    25%;
-}
-.lake .activityChart span {
-  flex: 1;
-  border-radius: 8px 8px 0 0;
-  max-width: 65px;
-  margin-inline: auto;
-}
-.lake .modelRow {
-  display: grid;
-  grid-template-columns: 1.2fr 4fr 1fr 1fr;
-  gap: 16px;
-  align-items: center;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--faintRule);
-  text-align: right;
-}
-.lake .modelRow strong {
-  text-align: left;
-  font-weight: 560;
-}
-.lake .modelRow meter {
-  width: 100%;
-  height: 16px;
-  accent-color: var(--harbour);
-}
-.lake .modelRow meter::-webkit-meter-optimum-value {
-  background: var(--harbour);
-}
-.lake .modelRow meter::-moz-meter-bar {
-  background: var(--harbour);
 }
 .lake .projectGrid {
   display: grid;
@@ -1067,11 +1013,6 @@ body:has(.lake dialog[open]) {
   }
   .lake .measures span {
     grid-column: 1;
-  }
-  .lake .modelRow {
-    grid-template-columns: 1fr 1.4fr 1fr 0.9fr;
-    gap: 8px;
-    font-size: 15px;
   }
   .lake .segments button {
     padding-inline: clamp(7px, 2.7vw, 16px);
