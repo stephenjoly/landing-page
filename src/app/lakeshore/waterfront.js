@@ -4,7 +4,6 @@
 export function mountWaterfront(sheet, animated) {
   let g = sheet.getContext('2d')
   let dusk = null,
-    plates = null,
     darkness = 0
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   let pose = null,
@@ -22,28 +21,24 @@ export function mountWaterfront(sheet, animated) {
     epoch = performance.now(),
     motionTime = 0,
     gpu = null
-  let lastSky = '',
-    flight = 0,
-    position = null
-  const poses = [1, 0, -1, null]
+  let lastSky = ''
+  const plates = new Map()
   if (animated && typeof ResizeObserver !== 'undefined') {
     sizing = new ResizeObserver(() => {
-      if (period >= 0 && !flight) draw(period)
+      if (period >= 0) draw(period)
     })
     sizing.observe(sheet)
     sizing.observe(document.documentElement)
   }
-  function draw(index, travel) {
+  function draw(index) {
     // Resize notifications can arrive after the route has been detached
     // but before React has disposed the renderer.
     if (!sheet.isConnected || !sheet.clientWidth) return
     const style = getComputedStyle(sheet)
     if (!style.getPropertyValue('--skySeam').trim()) return
     darkness = dusk?.depth ?? (index === 3 ? 1 : 0)
-    const live = !!pose && index !== 3
-    const field = animated
-      ? Math.min(1, innerWidth / (sheet.clientWidth || innerWidth))
-      : 0.78
+    const daylight = dusk?.daylight ?? (index === 1 ? 1 : 0)
+    const warm = (1 - daylight) * (1 - darkness)
     if (pose) {
       sheet.dataset.solarAltitude = pose.altitude.toFixed(2)
       sheet.dataset.solarAzimuth = ((pose.bearing + 360) % 360).toFixed(2)
@@ -51,19 +46,13 @@ export function mountWaterfront(sheet, animated) {
       delete sheet.dataset.solarAltitude
       delete sheet.dataset.solarAzimuth
     }
-    const arc = travel ?? pose?.arc ?? (pose ? null : poses[index])
-    const onArc = arc != null && index !== 3
-    position = onArc ? arc : null
-    const stamp =
-      index +
-      ':' +
-      darkness.toFixed(5) +
-      ':' +
-      (onArc ? arc.toFixed(5) : '') +
-      ':' +
-      (live ? Math.floor(pose.t / 1000) : 'still') +
-      '/' +
-      field.toFixed(4)
+    const arc = pose?.arc ?? 0
+    const stamp = [
+      index,
+      darkness.toFixed(5),
+      daylight.toFixed(5),
+      index === 3 ? 0 : arc.toFixed(5),
+    ].join(':')
     if (lastSky === stamp) return
     lastSky = stamp
     period = index
@@ -71,10 +60,7 @@ export function mountWaterfront(sheet, animated) {
         dusk?.colours[n] ??
         dusk?.warm[n] ??
         style.getPropertyValue('--' + n).trim(),
-      eve = index === 3,
-      gold = index === 2,
-      dawn = index === 0,
-      day = index === 1
+      eve = index === 3
     const paper = tok('linen'),
       ink = tok('cityInk'),
       blue = tok('cityPlate'),
@@ -87,30 +73,14 @@ export function mountWaterfront(sheet, animated) {
       texture = dusk?.colours.texture ?? tok(eve ? 'cityTeal' : 'cityPlate'),
       orb = tok('cityOrb'),
       sun = tok('citySun')
-    sheet.dataset.light = ['sunrise', 'daylight', 'sunset', 'night'][period]
+    sheet.dataset.light = pose?.phase ?? 'daylight'
+    sheet.dataset.daylight = daylight.toFixed(4)
     const clamp = (n) => Math.min(1, Math.max(0, n))
     const smooth = (n) => {
       const u = clamp(n)
       return u * u * (3 - 2 * u)
     }
-    const altitude = pose?.altitude ?? 0,
-      azimuth = pose?.bearing ?? 0
-    const eastLight = onArc
-      ? smooth(0.5 + arc)
-      : live
-        ? smooth(0.5 + pose.east * 2.5)
-        : 0
-    const height = altitude + 0.833
-    // Keep the illustrated disc visible on the two exact horizon stops.
-    // Outside preview the sun can leave the north-facing field of view.
-    const disc = !live
-      ? 1
-      : onArc
-        ? smooth((height + 1.25) / 1.25)
-        : smooth(height / 2) *
-          smooth((20.2 - height) / 4) *
-          smooth((157 - Math.abs(azimuth)) / 8)
-    const beam = disc * (1 - smooth(darkness / 0.18))
+    const beam = 1 - smooth(darkness / 0.18)
     const lamps = smooth((darkness - 0.025) / 0.79)
     const skyLights = smooth((darkness - 0.37) / 0.58)
     sheet.dataset.twilight = darkness.toFixed(4)
@@ -121,27 +91,13 @@ export function mountWaterfront(sheet, animated) {
         : eve
           ? 'Toronto at night. A rose-lit elevator shaft, golden observation deck and cool lights trace the CN Tower to its tip. City lights ripple across Lake Ontario.'
           : 'Toronto across Lake Ontario.' +
-            (onArc
-              ? live && height < -0.001
-                ? ' The sun is below the horizon.'
-                : Math.abs(arc) < 0.08
-                  ? ' The sun is high above the centre of the skyline.'
-                  : arc > 0
-                    ? ' Sunlight from the right.'
-                    : ' Sunlight from the left.'
-              : live
-                ? height <= 0
-                  ? ' The sun is below the horizon.'
-                  : beam > 0.05
-                    ? azimuth > 0
-                      ? ' Morning light from the right.'
-                      : ' Evening light from the left.'
-                    : ' The sun is outside the panorama.'
-                : dawn
-                  ? ' Sunrise on the right.'
-                  : gold
-                    ? ' Sunset on the left.'
-                    : ' Daylight.'),
+            (darkness > 0
+              ? ' The sun is below the horizon.'
+              : Math.abs(arc) < 0.08
+                ? ' The sun is high above the centre of the skyline.'
+                : arc > 0
+                  ? ' Sunlight from the right.'
+                  : ' Sunlight from the left.'),
     )
     g.setTransform(1, 0, 0, 1, 0, 0)
     g.clearRect(0, 0, sheet.width, sheet.height)
@@ -291,27 +247,10 @@ void main(){
     grad.addColorStop(0.62 - 0.03 * darkness, tok('skyBlush'))
     grad.addColorStop(1, tok('skyHorizon'))
     rect(0, 0, 1440, Y, grad)
-    // Facing north across Lake Ontario, east is on the right.
-    // Live uses solar coordinates. Presets and the time preview show the whole arc.
-    const sunX = onArc
-      ? 720 + 421 * arc
-      : live
-        ? 720 + 4.48 * field * azimuth
-        : 1087
-    const sunY = onArc
-      ? 55 + 65 * arc * arc + 22 * arc ** 14 + 72 * smooth(darkness / 0.22)
-      : live
-        ? Y - height * 11.25
-        : 69
-    if (live && !onArc && index === 1)
-      haze(
-        720 + pose.east * 850,
-        101,
-        525,
-        180,
-        sun,
-        0.24 + 0.3 * Math.abs(pose.east),
-      )
+    // The live clock and dial share the same east-to-west projection.
+    const sunX = 720 + 421 * arc
+    const sunY =
+      55 + 65 * arc * arc + 22 * arc ** 14 + 72 * smooth(darkness / 0.22)
     if (!eve && beam > 0) {
       sheet.dataset.sunX = sunX.toFixed(2)
       sheet.dataset.sunY = sunY.toFixed(2)
@@ -380,12 +319,9 @@ void main(){
     }
     if (!eve) {
       seed = 38779
-      const r = onArc
-        ? 20 + 9 * smooth(Math.abs(arc))
-        : 27 - 6 * smooth((height - 6) / 10)
-      const horizonGlow =
-        (live ? smooth((altitude + 7) / 7) : 1) * (1 - smooth(darkness / 0.64))
-      if (gold || dawn) {
+      const r = 20 + 9 * smooth(Math.abs(arc))
+      const horizonGlow = warm * (1 - smooth(darkness / 0.64))
+      if (horizonGlow > 0) {
         haze(sunX, sunY, 287, 120, sun, 0.73 * horizonGlow)
         haze(sunX, sunY, 139, 111, orb, 0.65 * horizonGlow)
         haze(sunX, sunY, 62, 62, orb, 0.86 * horizonGlow)
@@ -402,20 +338,13 @@ void main(){
           )
         }
       }
-      if (day && beam > 0) {
-        haze(sunX, sunY, 120, 55, orb, 0.26 * beam)
-        haze(sunX, sunY, 52, 41, lit, 0.64 * beam)
+      if (daylight > 0 && beam > 0) {
+        haze(sunX, sunY, 120, 55, orb, 0.26 * beam * daylight)
+        haze(sunX, sunY, 52, 41, lit, 0.64 * beam * daylight)
       }
       if (beam > 0) {
-        ellipse(sunX, sunY, r, r, orb, (day ? 0.98 : 0.99) * beam)
-        ellipse(
-          sunX - 1,
-          sunY - 1,
-          r - 1,
-          r - 1,
-          day ? lit : frost,
-          (day ? 0.46 : 0.5) * beam,
-        )
+        ellipse(sunX, sunY, r, r, orb, 0.99 * beam)
+        ellipse(sunX - 1, sunY - 1, r - 1, r - 1, frost, 0.5 * beam)
       }
     }
     seed = 43771
@@ -449,7 +378,12 @@ void main(){
     // Buildings share a footprint across scenes. During twilight, render
     // their two detailed light passes only once, then mix premultiplied
     // pixels. The sky, the sun and boats remain independent of this cache.
-    function paintCity(eve, tok) {
+    function paintCity(sceneIndex, tok) {
+      const eve = sceneIndex === 3,
+        gold = sceneIndex === 2,
+        dawn = sceneIndex === 0,
+        day = sceneIndex === 1
+      const eastLight = dawn ? 1 : gold ? 0 : 0.5
       const paper = tok('linen'),
         ink = tok('cityInk'),
         blue = tok('cityPlate'),
@@ -956,53 +890,45 @@ void main(){
     }
     // Keep the sky out of the mirrored building pass even at the two
     // endpoints. Otherwise the reflection changes as soon as the cache ends.
-    function renderLayer(context, lit, colour) {
+    function layer(sceneIndex, palette) {
+      if (plates.has(sceneIndex)) return plates.get(sceneIndex)
+      const image = document.createElement('canvas')
+      image.width = sheet.width
+      image.height = sheet.height
       const original = g
-      g = context
-      g.save()
+      g = image.getContext('2d')
       try {
         g.scale(2, 2)
         g.lineJoin = g.lineCap = 'round'
-        paintCity(lit, colour)
+        paintCity(sceneIndex, palette ? (name) => palette[name] : tok)
       } finally {
-        g.restore()
         g = original
       }
+      plates.set(sceneIndex, image)
+      return image
     }
-    if (!dusk) {
-      plates = null
-      print.clearRect(0, 0, scene.width, scene.height)
-      renderLayer(print, eve, tok)
-    } else {
-      if (plates?.base !== index) {
-        const layer = (lit, palette) => {
-          const image = document.createElement('canvas')
-          image.width = sheet.width
-          image.height = sheet.height
-          renderLayer(image.getContext('2d'), lit, (name) => palette[name])
-          return image
-        }
-        plates = {
-          base: index,
-          day: layer(false, dusk.warm),
-          night: layer(true, dusk.night),
-        }
-      }
-      print.save()
-      print.globalCompositeOperation = 'copy'
-      print.globalAlpha = 1 - lamps
-      print.drawImage(plates.day, 0, 0)
+    // Cache only the current pair. The first frame of a new interval
+    // shares its horizon layer with the last frame of the previous one.
+    const other = daylight > 0 ? 1 : 3
+    for (const key of plates.keys())
+      if (key !== index && (!dusk || key !== other)) plates.delete(key)
+    const mix = dusk ? daylight || lamps : 0
+    print.save()
+    print.globalCompositeOperation = 'copy'
+    print.globalAlpha = 1 - mix
+    print.drawImage(layer(index, dusk?.warm), 0, 0)
+    if (mix > 0) {
       print.globalCompositeOperation = 'lighter'
-      print.globalAlpha = lamps
-      print.drawImage(plates.night, 0, 0)
-      print.restore()
+      print.globalAlpha = mix
+      print.drawImage(layer(other, daylight > 0 ? dusk.noon : dusk.night), 0, 0)
     }
+    print.restore()
     g.globalAlpha = 1
     g.drawImage(scene, 0, 0, 1440, 358)
     if (!eve && beam > 0) {
       seed = 49273
-      if (gold || dawn) haze(sunX, Y + 26, 130, 65, halo, 0.64 * beam)
-      else if (onArc) haze(sunX, Y + 20, 84, 65, lit, 0.55 * beam)
+      haze(sunX, Y + 26, 130, 65, halo, 0.64 * beam * warm)
+      haze(sunX, Y + 20, 84, 65, lit, 0.55 * beam * daylight)
       for (let n = 0; n < 380; n++) {
         let d = R(),
           x = sunX + between(-1, 1) * (11 + d * 64),
@@ -1013,7 +939,7 @@ void main(){
           x + between(2, 24),
           y,
           0.28 + R() * 1.25,
-          gold ? orb : paper,
+          orb,
           (1 - d) * R() * 0.92 * beam,
         )
       }
@@ -1104,49 +1030,12 @@ void main(){
   /**
    * @param {number} target
    * @param {import('./solar').Sun|null} solar
-   * @param {{depth:number, colours:Record<string,string>, warm:Record<string,string>, night:Record<string,string>} | null} twilight
+   * @param {{depth:number, daylight:number, noon:Record<string,string>, colours:Record<string,string>, warm:Record<string,string>, night:Record<string,string>} | null} twilight
    */
   function update(target, solar, twilight = null) {
     dusk = twilight
     pose = solar
-    if (flight) {
-      cancelAnimationFrame(flight)
-      flight = 0
-    }
-    const from = position,
-      to = poses[target]
-    if (
-      pose ||
-      dusk ||
-      from == null ||
-      to == null ||
-      from === to ||
-      reduce.matches ||
-      document.hidden ||
-      !visible
-    ) {
-      draw(target)
-      return
-    }
-    const span = Math.abs(to - from) > 0.95 ? 960 : 710
-    const start = performance.now()
-    let prior = -100
-    draw(target, from)
-    const glide = (now) => {
-      flight = 0
-      const t = (now - start) / span
-      if (t >= 1 || reduce.matches || document.hidden || !visible) {
-        draw(target)
-        return
-      }
-      if (now - prior >= 31 && t >= 0) {
-        prior = now
-        const u = t * t * (3 - 2 * t)
-        draw(target, from + (to - from) * u)
-      }
-      flight = requestAnimationFrame(glide)
-    }
-    flight = requestAnimationFrame(glide)
+    draw(target)
   }
   function run(clock) {
     id = 0
@@ -1182,12 +1071,11 @@ void main(){
     update,
     destroy() {
       cancelAnimationFrame(id)
-      cancelAnimationFrame(flight)
       document.removeEventListener('visibilitychange', wake)
       reduce.removeEventListener('change', wake)
       sizing?.disconnect()
       observer?.disconnect()
-      plates = null
+      plates.clear()
       gpu?.dispose()
     },
   }

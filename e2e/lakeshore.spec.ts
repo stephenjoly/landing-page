@@ -308,3 +308,39 @@ test('The four routes fit a phone and preserve the selected lighting', async ({
   await expect(page.getByRole('main')).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('the Toronto clock stays in sync at noon and across both edges of daylight', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page, '2026-12-15T17:00:00Z')
+  const c = page.locator('canvas.waterfront')
+  await expect(c).toHaveAttribute('data-sun-x', '720.00')
+  await page.locator('.solar > button').click()
+  const slider = page.getByRole('slider')
+  for (const [before, after] of [
+    [541, 542],
+    [923, 924],
+  ]) {
+    const read = async (minute: number) => {
+      await slider.fill(String(minute))
+      return c.evaluate((el: HTMLCanvasElement) => ({
+        mix: Number(el.dataset.daylight),
+        tone: getComputedStyle(el).getPropertyValue('--skySeam'),
+        angle: Number(el.dataset.solarAltitude),
+      }))
+    }
+    const a = await read(before),
+      b = await read(after)
+    expect((a.angle - 10) * (b.angle - 10)).toBeLessThanOrEqual(0)
+    expect(a.mix).toBeGreaterThan(0.5)
+    expect(a.mix).toBeLessThan(0.75)
+    expect(Math.abs(a.mix - b.mix)).toBeLessThan(0.02)
+    expect(parseInt(a.tone.slice(1, 3), 16)).toBeGreaterThan(210)
+  }
+  await page.locator('.sunPanel').getByRole('button', { name: /Noon/ }).click()
+  await expect(slider).toHaveValue('720')
+  await expect(c).toHaveAttribute('data-sun-x', '720.00')
+  await page.locator('.sunPanel').getByRole('button', { name: /Now/ }).click()
+  await expect(c).toHaveAttribute('data-sun-x', '720.00')
+})

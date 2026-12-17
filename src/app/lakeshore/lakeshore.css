@@ -383,11 +383,11 @@
 }
 .lake .sunPanel {
   position: absolute;
-  width: min(354px, 100vw - 32px);
+  width: min(382px, 100vw - 32px);
   left: 50%;
   transform: translateX(-50%);
   top: calc(100% + 15px);
-  padding: 20px 24px;
+  padding: 15px 20px 12px;
   font-size: 13px;
   line-height: 1.32;
   letter-spacing: -0.01em;
@@ -424,7 +424,7 @@
 }
 .lake .sunTrack {
   position: relative;
-  margin: 12px 0;
+  margin: 5px 0 6px;
 }
 .lake .sunTrack svg {
   display: block;
@@ -1180,20 +1180,68 @@ body:has(.lake dialog[open]) {
     padding-top: 140px;
   }
 }
+.lake .sunReadout {
+  min-height: 30px;
+  font-size: 13px;
+}
+.lake .sunReadout strong {
+  font-size: 14px;
+}
+.lake .sunReadout button {
+  padding: 6px 12px;
+  color: var(--nib);
+  font-weight: 580;
+}
+.lake .sunPanel .sunStops {
+  border-top: 1px solid var(--lakeEdge);
+  padding-top: 7px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
 .lake .sunPanel .eventTime {
   background: none;
   box-shadow: none;
+  border-radius: 14px;
+  padding: 6px 0;
+  text-align: center;
+  font-size: 12px;
+}
+.lake .sunPanel .eventTime strong {
+  font-size: 14px;
+  margin-top: 1px;
+}
+.lake .sunPanel .eventTime:is(:hover, [aria-pressed='true'], :focus-visible),
+.lake .sunReadout button:hover {
+  background: var(--lakeGlass);
+  box-shadow: inset 0 0 0 1px var(--lakeEdge);
+}
+.lake .sunTrack {
   border-radius: 12px;
-  padding: 3px 0;
-  text-align: left;
 }
-.lake .sunPanel .eventTime:last-child {
-  text-align: right;
+@media (max-width: 420px) {
+  .lake .sunReadout strong,
+  .lake .sunReadout {
+    font-size: 12px;
+  }
+  .lake .sunPanel .eventTime strong {
+    font-size: 13px;
+  }
 }
-.lake .sunPanel .eventTime:hover strong {
-  color: var(--aquaInk);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+@media (prefers-reduced-motion: no-preference) {
+  .lake .sunPanel {
+    animation: showSun 0.18s ease-out;
+  }
+  @keyframes showSun {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }
 .lakeCV #dayforce-discover {
   scroll-margin-top: 8rem;

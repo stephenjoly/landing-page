@@ -3,6 +3,10 @@ const assert = require('node:assert/strict')
 const {
   solar,
   torontoDay,
+  sceneSun,
+  atPosition,
+  scenePosition,
+  nightLevel,
   previewSun,
   presetSun,
   minute,
@@ -72,7 +76,10 @@ test('Presets follow the same clock and slider on every Toronto date in 2026', (
     assert.equal(dawn.t, day.rise)
     assert.equal(dusk.t, day.set)
     assert.equal(time.format(noon.t), '12:00 PM')
-    assert.equal(time.format(night.t), '10:00 PM')
+    assert.ok(night.t >= day.end - 2 * hourMs)
+    assert.ok(night.altitude <= nightLevel)
+    if (night.t > day.end - 2 * hourMs)
+      assert.ok(solar(night.t - minute).altitude > nightLevel)
     assert.equal(night.phase, 'night')
     for (const position of [dawn, noon, dusk, night]) {
       assert.deepEqual(
@@ -80,5 +87,22 @@ test('Presets follow the same clock and slider on every Toronto date in 2026', (
         position,
       )
     }
+  }
+})
+
+test('Live, scrubbing and preset animation share a continuous path in all seasons', () => {
+  for (const date of ['2026-12-21', '2026-03-08', '2026-06-21', '2026-11-01']) {
+    const day = torontoDay(Date.parse(date + 'T16:00:00Z'))
+    let previous = -2
+    for (let t = day.begin; t < day.end; t += minute) {
+      const live = sceneSun(day, t)
+      const v = scenePosition(day, live)
+      assert.ok(v >= previous && v - previous < 0.021)
+      previous = v
+      const preview = previewSun(day, (t - day.begin) / minute)
+      assert.ok(Math.abs(live.arc - preview.arc) < 0.003)
+      if (Math.abs(v) < 2) assert.ok(Math.abs(t - atPosition(day, v).t) < 0.01)
+    }
+    assert.equal(sceneSun(day, day.noon).arc, 0)
   }
 })

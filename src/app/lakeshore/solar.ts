@@ -85,11 +85,12 @@ export function solar(t: number): Sun {
 }
 
 export const horizon = -0.833
-function crossing(a: number, b: number, rising: boolean) {
+export const nightLevel = -12
+function crossing(a: number, b: number, rising: boolean, threshold = horizon) {
   // Bisect on the upper limb crossing the horizon, including mean refraction.
   for (let i = 0; i < 22; i++) {
     const m = (a + b) / 2
-    if (solar(m).altitude < horizon === rising) a = m
+    if (solar(m).altitude < threshold === rising) a = m
     else b = m
   }
   return (a + b) / 2
@@ -112,33 +113,67 @@ export function torontoDay(t: number) {
     end,
     noon,
     span,
+    firstLight: crossing(begin, noon, true, nightLevel),
+    dark: crossing(noon, end, false, nightLevel),
     rise: crossing(begin, noon, true),
     set: crossing(noon, end, false),
   }
 }
 export type SolarDay = ReturnType<typeof torontoDay>
 
-// Fixed scenes use Toronto civil time. Night is 10 PM, after summer twilight.
+// In June it can still be twilight at 10 pm. Wait for the first full
+// night minute so returning to the dial cannot change the scene.
 export function presetSun(day: SolarDay, choice: Light) {
   const t = {
     sunrise: day.rise,
     daylight: day.noon,
     sunset: day.set,
-    night: day.end - 2 * hourMs,
+    night: Math.max(
+      day.end - 2 * hourMs,
+      Math.ceil(day.dark / minute) * minute,
+    ),
   }[choice]
   return previewSun(day, (t - day.begin) / minute)
 }
 
 export function previewSun(day: SolarDay, offset: number): Sun {
-  const { begin, span, rise, set, noon } = day
+  const { begin, span, rise, set } = day
   let t =
     begin +
     Math.max(0, Math.min(span / minute - 1, Math.round(offset))) * minute
   if (Math.abs(t - rise) < minute / 2) t = rise
   if (Math.abs(t - set) < minute / 2) t = set
+  return sceneSun(day, t)
+}
+
+// The panorama folds the whole visible day into the same arc in Live,
+// on the dial and on preset changes. Compass readings remain astronomical.
+export function sceneSun(day: SolarDay, t: number) {
+  const { rise, set, noon } = day
   const arc = (noon - t) / (t < noon ? noon - rise : set - noon)
   return { ...solar(t), arc: Math.max(-1, Math.min(1, arc)) }
 }
+// Give each twilight just as much animation time as half of daylight.
+// This keeps blue hour visible even on a long summer day.
+export function scenePosition(day: SolarDay, p: Sun) {
+  if (p.t < day.rise)
+    return -1 - Math.min(1, (day.rise - p.t) / (day.rise - day.firstLight))
+  if (p.t > day.set)
+    return 1 + Math.min(1, (p.t - day.set) / (day.dark - day.set))
+  return -(p.arc ?? 0)
+}
+
+export function atPosition(day: SolarDay, value: number) {
+  const { firstLight, rise, noon, set, dark } = day
+  const t =
+    value < -1
+      ? rise + (value + 1) * (rise - firstLight)
+      : value > 1
+        ? set + (value - 1) * (dark - set)
+        : noon + value * (value < 0 ? noon - rise : set - noon)
+  return sceneSun(day, t)
+}
+
 export function compass(bearing: number) {
   return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][
     Math.round((bearing + 360) / 45) % 8

@@ -13,7 +13,15 @@ import {
 } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { lights, solar, type Light, type Choice, type Sun } from './solar'
+import {
+  lights,
+  sceneSun,
+  torontoDay,
+  presetSun,
+  type Light,
+  type Choice,
+  type Sun,
+} from './solar'
 import { mountWaterfront } from './waterfront'
 import { createTwilight, paletteKeys } from './twilight'
 import { socialProfiles } from '@/lib/socialProfiles'
@@ -34,7 +42,7 @@ type Lighting = {
   sun: Sun | null
   light: Light
   select: (p: Choice) => void
-  explore: (p: Sun | null) => void
+  explore: (p: Sun | null, glide?: boolean) => void
 }
 const Context = createContext<Lighting | null>(null)
 export function useLight() {
@@ -143,7 +151,12 @@ export function Lakeshore({ children }: { children: ReactNode }) {
   const controller = useRef<ReturnType<typeof createTwilight> | null>(null)
   const [now, setNow] = useState<number | null>(null)
   const [choice, setChoice] = useState<Choice>('auto')
-  const [exploring, explore] = useState<Sun | null>(null)
+  const [exploring, setExploring] = useState<Sun | null>(null)
+  const glide = useRef(false)
+  const explore = useCallback((point: Sun | null, animate = false) => {
+    glide.current = animate
+    setExploring(point)
+  }, [])
   useEffect(() => {
     function update() {
       if (!document.hidden) setNow(Date.now())
@@ -167,10 +180,19 @@ export function Lakeshore({ children }: { children: ReactNode }) {
       window.removeEventListener('pageshow', update)
     }
   }, [])
-  const live = useMemo(() => (now ? solar(now) : null), [now])
+  const day = useMemo(() => (now ? torontoDay(now) : null), [now])
   const activeChoice = exploring ? null : choice
-  const sun = exploring ?? (choice === 'auto' ? live : null)
-  const light = sun?.phase ?? (choice === 'auto' ? 'daylight' : choice)
+  const sun = useMemo(
+    () =>
+      exploring ??
+      (now && day
+        ? choice === 'auto'
+          ? sceneSun(day, now)
+          : presetSun(day, choice)
+        : null),
+    [exploring, choice, now, day],
+  )
+  const light = sun?.phase ?? 'daylight'
   useLayoutEffect(() => {
     const el = root.current!
     const palettes = lights.map((name) => {
@@ -180,6 +202,7 @@ export function Lakeshore({ children }: { children: ReactNode }) {
         paletteKeys.map((k) => [k, css.getPropertyValue('--' + k).trim()]),
       )
     })
+    el.dataset.light = 'daylight'
     const applied = new Set<string>()
     const driver = createTwilight(
       palettes,
@@ -190,7 +213,10 @@ export function Lakeshore({ children }: { children: ReactNode }) {
       ) => {
         el.dataset.light = dusk && dusk.depth >= 0.46 ? 'night' : lights[base]
         if (dusk) {
-          el.style.setProperty('--warm-ink', dusk.warm.nib)
+          el.style.setProperty(
+            '--warm-ink',
+            dusk.daylight ? dusk.colours.nib : dusk.warm.nib,
+          )
           el.style.setProperty(
             '--night-weight',
             (100 * dusk.depth).toFixed(2) + '%',
@@ -219,13 +245,14 @@ export function Lakeshore({ children }: { children: ReactNode }) {
   }, [])
   const ready = useRef(false)
   useLayoutEffect(() => {
+    if (!day || !sun) return
     controller.current?.update(
-      lights.indexOf(light),
+      day,
       sun,
-      ready.current && !exploring,
+      ready.current && (!exploring || glide.current),
     )
-    ready.current = !!now
-  }, [light, sun, exploring, path, now])
+    ready.current = true
+  }, [day, sun, exploring, path])
   function select(key: Choice) {
     explore(null)
     setChoice(key)

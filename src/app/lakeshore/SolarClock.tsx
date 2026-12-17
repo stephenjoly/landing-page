@@ -6,7 +6,6 @@ import {
   dateLabel,
   horizon,
   minute,
-  presetSun,
   previewSun,
   solar,
   time,
@@ -52,8 +51,9 @@ function plot(day: SolarDay) {
 }
 
 function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
-  const { explore, select } = useLight()
-  const offset = p.arc == null ? null : Math.round((p.t - day.begin) / minute)
+  const { explore, select, choice } = useLight()
+  const offset =
+    choice === 'auto' ? null : Math.round((p.t - day.begin) / minute)
   const graph = useMemo(() => plot(day), [day])
   const range = useRef<HTMLInputElement>(null)
   const pointer = useRef<number | null>(null)
@@ -75,7 +75,7 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
   }
   function jump(t: number) {
     range.current?.focus({ preventScroll: true })
-    explore(previewSun(day, (t - day.begin) / minute))
+    explore(previewSun(day, (t - day.begin) / minute), true)
   }
   useEffect(() => () => explore(null), [explore])
   const clock = day.span > 1440 * minute ? fallTime : time
@@ -84,28 +84,58 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
   )
   const x = graph.x(p.t),
     y = graph.y(p.altitude)
-  const up = p.altitude >= horizon
+  const up = p.altitude >= horizon - 0.0001
+  const phase =
+    p.t < day.firstLight || p.t > day.dark
+      ? 'Night'
+      : p.t < day.rise
+        ? p.altitude < -6
+          ? 'Blue hour'
+          : 'Dawn'
+        : p.t > day.set
+          ? p.altitude < -6
+            ? 'Blue hour'
+            : 'Afterglow'
+          : p.altitude < 6
+            ? 'Golden hour'
+            : 'Daylight'
   const pos =
     Math.abs(p.t - day.rise) < 30000
       ? 'Sunrise'
       : Math.abs(p.t - day.set) < 30000
         ? 'Sunset'
-        : up
-          ? Math.max(0, Math.round(p.altitude)) +
-            '° high · ' +
-            compass(p.bearing)
-          : 'Below the horizon'
+        : phase + ' · ' + Math.round(p.altitude) + '° ' + compass(p.bearing)
   return (
-    <div className="sunPanel">
-      <div>
-        <strong>
-          {offset === null ? dateLabel.format(p.t) : 'Preview · ' + label}
-        </strong>
-        <span>{pos}</span>
+    <div className="sunPanel" role="group" aria-label="Toronto sun path">
+      <div className="sunReadout">
+        <strong>{pos}</strong>
+        {offset === null ? (
+          <span>{dateLabel.format(p.t)}</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              range.current?.focus({ preventScroll: true })
+              select('auto')
+            }}
+          >
+            <span aria-hidden="true">↺ </span>Now
+          </button>
+        )}
       </div>
       <div className="sunTrack">
         <svg viewBox="0 0 300 84" fill="none" aria-hidden="true">
           <defs>
+            <linearGradient
+              id="sun-arc"
+              gradientUnits="userSpaceOnUse"
+              x1={graph.x(day.rise)}
+              x2={graph.x(day.set)}
+            >
+              <stop stopColor="var(--dawnChip)" />
+              <stop offset=".48" stopColor="var(--duskGold)" />
+              <stop offset="1" stopColor="var(--duskChip)" />
+            </linearGradient>
             <linearGradient id="daylight-wash" x1="0" y1="0" x2="0" y2="1">
               <stop stopColor="var(--duskGold)" stopOpacity=".5" />
               <stop offset="1" stopColor="var(--duskGold)" stopOpacity=".05" />
@@ -125,14 +155,19 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
             strokeWidth="1.6"
             strokeDasharray=".55 4.2"
           />
-          <path d={graph.above} stroke="var(--duskChip)" strokeWidth="2.3" />
+          <path
+            d={graph.above}
+            stroke="url(#sun-arc)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
           {[day.rise, day.set].map((t) => (
             <circle
               key={t}
               cx={graph.x(t)}
               cy={graph.zero}
               r="3.7"
-              fill="var(--duskChip)"
+              fill={t === day.rise ? 'var(--dawnChip)' : 'var(--duskChip)'}
               stroke="var(--linen)"
               strokeWidth="1.5"
             />
@@ -140,10 +175,16 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
           <path d={'M' + x + ' 3V81'} stroke="currentColor" opacity=".46" />
           <g
             transform={'translate(' + x + ' ' + y + ')'}
-            fill={up ? 'var(--duskChip)' : 'var(--harbour)'}
+            fill={
+              up
+                ? p.t < day.noon
+                  ? 'var(--dawnChip)'
+                  : 'var(--duskChip)'
+                : 'var(--harbour)'
+            }
           >
             <circle r="13" opacity=".17" />
-            <circle r="7.2" stroke="var(--white)" strokeWidth="2.25" />
+            <circle r="7.2" stroke="var(--linen)" strokeWidth="2.25" />
           </g>
         </svg>
         <input
@@ -183,34 +224,25 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
           }}
         />
       </div>
-      <div>
-        <button
-          className="eventTime"
-          type="button"
-          onClick={() => jump(day.rise)}
-        >
-          Sunrise<strong>{time.format(day.rise + 30000)}</strong>
-        </button>
-        {offset === null ? (
-          <span>Drag to preview</span>
-        ) : (
+      <div className="sunStops">
+        {(
+          [
+            ['Sunrise', day.rise],
+            ['Noon', day.noon],
+            ['Sunset', day.set],
+          ] as const
+        ).map(([name, t]) => (
           <button
+            key={name}
             type="button"
-            onClick={() => {
-              range.current?.focus({ preventScroll: true })
-              select('auto')
-            }}
+            className="eventTime"
+            onClick={() => jump(t)}
+            aria-pressed={Math.abs(p.t - t) < 30000}
           >
-            Now
+            {name}
+            <strong>{time.format(t + 30000)}</strong>
           </button>
-        )}
-        <button
-          className="eventTime"
-          type="button"
-          onClick={() => jump(day.set)}
-        >
-          Sunset<strong>{time.format(day.set + 30000)}</strong>
-        </button>
+        ))}
       </div>
     </div>
   )
@@ -246,10 +278,10 @@ export function SolarClock() {
       document.removeEventListener('keydown', escape)
     }
   }, [open, explore])
-  const position =
-    sun ?? (day && choice && choice !== 'auto' ? presetSun(day, choice) : null)
-  const preview = position?.arc != null
-  const displayed = preview ? Math.round(position.t / minute) * minute : now
+  const position = sun
+  const preview = position !== null && choice !== 'auto'
+  const displayed =
+    preview && position ? Math.round(position.t / minute) * minute : now
   const label = displayed ? time.format(displayed) : 'Local time'
   const [, h, m] = label.match(/(\d+):(\d+)/) ?? ['', '0', '0']
   return (
@@ -259,6 +291,12 @@ export function SolarClock() {
         ref={trigger}
         title="Explore today's sun path"
         aria-expanded={open}
+        aria-label={
+          (preview ? 'Preview' : 'Live') +
+          ', Toronto ' +
+          label +
+          '. Explore the sun path'
+        }
         onClick={() => setOpen(!open)}
       >
         <svg
@@ -279,7 +317,7 @@ export function SolarClock() {
           <path d="M12 12V4" transform={'rotate(' + +m * 6 + ' 12 12)'} />
         </svg>
         Toronto <time>{label}</time>
-        {!open && preview && <small>Preview</small>}
+        {preview && <small>Preview</small>}
         <svg
           width="12"
           height="12"

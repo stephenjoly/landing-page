@@ -1,7 +1,9 @@
+import { atPosition, scenePosition, horizon, nightLevel } from './solar'
+
 // The four picker labels are independent of the continuous light level.
 // At the upper-limb horizon use the golden scene. By -12° the sky is dark.
 export function twilightDepth(altitude) {
-  return Math.max(0, Math.min(1, (-0.833 - altitude) / (12 - 0.833)))
+  return Math.max(0, Math.min(1, (horizon - altitude) / (horizon - nightLevel)))
 }
 
 const blend = (from, to, t) =>
@@ -32,6 +34,7 @@ const foreground = ['#100f22', '#ffffff']
 const details = [
   'white',
   'lakeGlass',
+  'lakePaper',
   'lakeGlaze',
   'lakeRim',
   'lakeEdge',
@@ -54,7 +57,7 @@ const details = [
 ]
 
 /** Prepare the control points once. Palette inputs are CSS hex colours. */
-export function twilightRamp(warm, night) {
+export function twilightRamp(warm, night, morning = false) {
   const detailsRGB = details.map((key) => {
     const from = rgb(warm[key])
     const to = rgb(night[key])
@@ -66,11 +69,23 @@ export function twilightRamp(warm, night) {
     ['cloud', rgb(warm.cityFace), rgb(night.cityEdge)],
     ['texture', rgb(warm.cityPlate), rgb(night.cityTeal)],
   )
+  const tints = morning
+    ? {
+        ...stops,
+        skyCrown: ['#869bd9', '#1b3569'],
+        skyMiddle: ['#c7bee3', '#344880'],
+        skySeam: ['#efbace', '#61598d'],
+        skyBlush: ['#ff9eba', '#ac6f9b'],
+        skyHorizon: ['#ffdbc8', '#fa90a1'],
+        linen: ['#dccce2', '#2b3457'],
+        mist: ['#eee0ef', '#414c74'],
+      }
+    : stops
   const keys = [...fields, ...inks]
   const colours = Object.fromEntries(
     keys.map((key) => [
       key,
-      [rgb(warm[key]), ...(stops[key] ?? foreground).map(rgb), rgb(night[key])],
+      [rgb(warm[key]), ...(tints[key] ?? foreground).map(rgb), rgb(night[key])],
     ]),
   )
   return (depth) => {
@@ -115,57 +130,73 @@ export const paletteKeys = [
   'dawnChip',
 ]
 
-// A single clock paints the page and waterfront. Scrubbing is direct.
-// A preset change starts at the last painted colour, even on a reversal.
+function daylightRamp(warm, noon) {
+  const pairs = paletteKeys.map((key) => [key, rgb(warm[key]), rgb(noon[key])])
+  return (amount) =>
+    Object.fromEntries(
+      pairs.map(([key, from, to]) => [key, hex(blend(from, to, amount))]),
+    )
+}
+
+// One animation owns both the sun and the colours. Direct manipulation
+// bypasses the animation, as do normal ticks and reduced motion.
 export function createTwilight(palettes, paint) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const ramps = palettes.slice(0, 3).map((p) => twilightRamp(p, palettes[3]))
-  let depth = null,
-    base = 2,
-    animation = 0,
-    previous = null
-  function update(index, sun, animate = true) {
-    cancelAnimationFrame(animation)
-    const target = sun ? twilightDepth(sun.altitude) : index === 3 ? 1 : 0
-    const origin = depth
-    if (target < 1) base = sun && target > 0 ? (sun.east > 0 ? 0 : 2) : index
-    const source = target === 1 ? previous : sun
-    if (target < 1) previous = sun
-    function show(value) {
-      depth = value
-      const mixed = value > 0 && value < 1
-      paint(
-        value === 1 ? 3 : base,
-        value === 1 ? sun : source,
-        mixed
-          ? {
-              depth: value,
-              colours: ramps[base](value),
-              warm: palettes[base],
-              night: palettes[3],
-            }
-          : null,
-      )
-    }
+  const night = palettes[3],
+    noon = palettes[1]
+  const dusk = palettes
+    .slice(0, 3)
+    .map((p, i) => twilightRamp(p, night, i === 0))
+  const day = palettes.slice(0, 3).map((p) => daylightRamp(p, noon))
+  let position = null,
+    animation = 0
+  function show(p, where) {
+    position = where
+    const depth = twilightDepth(p.altitude)
+    const side = where < 0 ? 0 : 2
+    const u = Math.max(0, Math.min(1, (p.altitude - horizon) / (18 - horizon)))
+    const daylight = u * u * (3 - 2 * u)
     if (
-      origin == null ||
+      depth >= 1 - 1e-6 ||
+      daylight === 1 ||
+      (depth < 1e-6 && daylight < 1e-6)
+    ) {
+      paint(depth > 0.99 ? 3 : daylight === 1 ? 1 : side, p, null)
+      return
+    }
+    const warm = palettes[side]
+    const colours = depth > 0 ? dusk[side](depth) : day[side](daylight)
+    paint(side, p, { depth, daylight, warm, night, noon, colours })
+  }
+  /** @param {import('./solar').SolarDay} bounds @param {import('./solar').Sun} sun */
+  function update(bounds, sun, animate = true) {
+    cancelAnimationFrame(animation)
+    let goal = scenePosition(bounds, sun)
+    let from = position
+    // Midnight is one continuous scene. Travel by the nearest horizon.
+    if (Math.abs(from) === 2) from = goal < 0 ? -2 : 2
+    if (Math.abs(goal) === 2 && from !== null) goal = from < 0 ? -2 : 2
+    const distance = Math.abs(goal - from)
+    if (
+      from === null ||
       !animate ||
       reduced.matches ||
       document.hidden ||
-      Math.abs(target - origin) < 0.035
+      distance < 0.015
     ) {
-      show(target)
+      show(sun, goal)
       return
     }
     const start = performance.now()
-    const duration = 1450 * Math.sqrt(Math.abs(target - origin))
+    const duration = Math.min(2250, 1450 * Math.sqrt(distance))
     function step(now) {
       const u = Math.max(0, (now - start) / duration)
       if (u >= 1 || reduced.matches || document.hidden) {
-        show(target)
+        show(sun, goal)
         return
       }
-      show(origin + (target - origin) * u * u * (3 - 2 * u))
+      const where = from + (goal - from) * u * u * (3 - 2 * u)
+      show(atPosition(bounds, where), where)
       animation = requestAnimationFrame(step)
     }
     animation = requestAnimationFrame(step)
