@@ -2,7 +2,7 @@
 
 Use the Node version in `.nvmrc`, run `npm ci` and `npm run dev`, then open [Lakeshore](http://localhost:3000/lakeshore). The first build downloads DM Sans and EB Garamond through Next's font loader. Visitors get the fonts from this site.
 
-The four routes are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
+The five routes are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
 
 ## Try the Toronto clock
 
@@ -19,6 +19,7 @@ The four routes are unlisted and ask crawlers to skip indexing. Anyone who knows
 ## Content and release boundaries
 
 - Work reads the existing project catalogue. Case studies open the site's existing project details. The preview CV uses the shorter profile copy in `cv/chapters.ts`, with nine section links, employer logos and the same public résumé PDF. The existing `/cv` is unchanged.
+- Get in touch stays within the preview at `/lakeshore/contact`. The time above the form is always Toronto's current time, even with a manually selected lighting preset. It reuses the site's existing contact validation, endpoint and confirmation. Playwright simulates both failure and success without sending mail.
 - Off the clock uses existing site photos. A horizontal trackpad scroll, swipe or arrow key changes the photo. Select a photo to enlarge it. Escape backs out of zoom first.
 - Lately and the home strip read the same dated snapshot. The 7-day and 30-day selectors update totals and model shares. Move over the chart, tap it or use the arrow keys to read daily values. Open a model family for its breakdown.
 - Public builds default to explicitly labelled examples. Local development can read an ignored `output/lakeshore/activity.json` matching the `Snapshot` type in `activity-data.ts`. Use only daily totals, model labels and period counts. Null dictation counts mean no record. This is a snapshot, with no connections to personal accounts. For loopback-only QA, `LAKESHORE_LOCAL_ACTIVITY=1` opts a local build into the same file. Keep this flag off on public builds. Such a local build embeds the snapshot in its HTML and must stay local.

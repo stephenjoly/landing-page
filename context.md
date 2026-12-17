@@ -48,11 +48,13 @@ The project is primarily a frontend application. The contact form uses a Next.js
 
 ## Routes
 
-- `/lakeshore`, `/lakeshore/work`, `/lakeshore/lately`, `/lakeshore/cv`
+- `/lakeshore`, `/lakeshore/work`, `/lakeshore/lately`, `/lakeshore/cv`, `/lakeshore/contact`
   Unlisted, noindex design preview with its own navigation. The Toronto clock
   uses the observer's UTC instant and Toronto's coordinates. Live mode follows
   solar elevation and bearing. Live, presets and the draggable time preview
-  share a stylized arc with noon centred above the city. The site keeps its existing
+  share a stylized arc with noon centred above the city. The preview has its own
+  CV layout, dated activity charts and a themed version of the shared contact form.
+  The site keeps its existing
   public entry points and contact, article, project and résumé destinations.
   See [the preview notes](docs/lakeshore.md) for data sources and checks.
 - `/`

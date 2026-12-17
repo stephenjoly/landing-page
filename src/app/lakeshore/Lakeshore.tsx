@@ -262,6 +262,7 @@ export function Lakeshore({ children }: { children: ReactNode }) {
     } catch {}
   }
   const cv = path === '/lakeshore/cv'
+  const contact = path === '/lakeshore/contact'
   return (
     <Context.Provider
       value={{ now, choice: activeChoice, sun, light, select, explore, attach }}
@@ -284,9 +285,17 @@ export function Lakeshore({ children }: { children: ReactNode }) {
           </nav>
           <div className="navTools">
             {path !== '/lakeshore' && <LightingMenu />}
-            <a
-              className={cv ? 'pill solid' : 'pill frost'}
-              href={cv ? '/files/Stephen%20Joly%20-%20Resume.pdf' : '/contact'}
+            <Link
+              className={cv || contact ? 'pill solid' : 'pill frost'}
+              href={
+                cv
+                  ? '/files/Stephen%20Joly%20-%20Resume.pdf'
+                  : contact
+                    ? '#contact-top'
+                    : '/lakeshore/contact'
+              }
+              aria-current={contact ? 'page' : undefined}
+              prefetch={cv ? false : undefined}
               download={cv || undefined}
               aria-label={cv ? 'Résumé PDF' : 'Get in touch'}
             >
@@ -311,14 +320,16 @@ export function Lakeshore({ children }: { children: ReactNode }) {
                 )}
               </svg>
               <span>{cv ? 'Résumé PDF' : 'Get in touch'}</span>
-            </a>
+            </Link>
           </div>
         </header>
         <main>{children}</main>
         <footer className="lakeWidth">
-          <Link className="pill solid" href="/contact">
-            Send a message
-          </Link>
+          {!contact && (
+            <Link className="pill solid" href="/lakeshore/contact">
+              Send a message
+            </Link>
+          )}
           {socialProfiles
             .filter((p) => p.label !== 'X')
             .map((p) => (

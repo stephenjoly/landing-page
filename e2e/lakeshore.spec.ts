@@ -67,10 +67,9 @@ test('Live, presets and the clock agree on the displayed scene', async ({
   await expect(slider).toHaveValue('1358')
   await page.locator('.lakeHero').click({ position: { x: 88, y: 150 } })
   await expect(slider).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Live' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(
+    page.getByRole('button', { name: 'Live', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('scrubbing across civil dusk keeps the sky continuous in both directions', async ({
@@ -394,4 +393,59 @@ test('CV has a single introduction and its own navigation and talks', async ({
     'download',
     '',
   )
+})
+
+test('Get in touch stays in Lakeshore and preserves the draft on delivery errors', async ({
+  page,
+}) => {
+  let requests = 0
+  await page.route('**/api/contact', async (route) => {
+    requests++
+    expect(route.request().method()).toBe('POST')
+    expect(route.request().postDataJSON()).toMatchObject({
+      name: 'Visitor',
+      email: 'hello@example.com',
+      message: 'A question about the portfolio.',
+    })
+    await route.fulfill(
+      requests === 1
+        ? { status: 503, json: { ok: false, error: 'Please retry.' } }
+        : {
+            status: 200,
+            json: { ok: true, deliveredAt: '2026-12-15T17:00:00Z' },
+          },
+    )
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  await page.getByRole('link', { name: 'Get in touch' }).click()
+  await expect(page).toHaveURL(/\/lakeshore\/contact$/)
+  await expect(page.locator('.reachTime')).toContainText('10:38 PM')
+  await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+    'data-light',
+    'night',
+  )
+  const submit = page.getByRole('button', { name: /Send message/ })
+  await submit.click()
+  await expect(page.getByLabel('Name', { exact: true })).toBeFocused()
+  expect(requests).toBe(0)
+  await page.getByLabel('Name', { exact: true }).fill('Visitor')
+  await page.getByLabel('Email', { exact: true }).fill('hello@example.com')
+  const message = page.getByLabel('Message', { exact: true })
+  await message.fill('A question about the portfolio.')
+  await submit.click()
+  await expect(page.getByText('Please retry.')).toBeVisible()
+  await expect(message).toHaveValue('A question about the portfolio.')
+  await submit.click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Thanks, Visitor',
+  )
+  await page.getByRole('button', { name: 'Send another message' }).click()
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('')
+  expect(requests).toBe(2)
+  await page.goto('/contact')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Let’s start a conversation.',
+  )
+  await expect(page.locator('.lake')).toHaveCount(0)
 })
