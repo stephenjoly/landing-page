@@ -1,6 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 type Series = (number | null)[]
 export type Family = {
   name: string
@@ -66,15 +63,12 @@ function example(): Snapshot {
   }
 }
 
+// Opt in only for a local preview. Reading a file in the app also makes
+// the standalone server trace and copy it, even on an unused code path.
 export function getActivity(): Snapshot {
-  if (
-    process.env.NODE_ENV !== 'development' &&
-    process.env.LAKESHORE_LOCAL_ACTIVITY !== '1'
-  )
-    return example()
-  const file = join(process.cwd(), 'output', 'lakeshore', 'activity.json')
-  if (!existsSync(file)) return example()
-  const data: Snapshot = JSON.parse(readFileSync(file, 'utf8'))
+  const snapshot = process.env.LAKESHORE_ACTIVITY_JSON
+  if (!snapshot) return example()
+  const data: Snapshot = JSON.parse(snapshot)
   // Allow only the fields plotted on the two pages into the browser bundle.
   const counts = (values: Series, length = 30) => {
     if (

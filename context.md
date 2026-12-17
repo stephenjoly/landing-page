@@ -54,8 +54,8 @@ The project is primarily a frontend application. The contact form uses a Next.js
   solar elevation and bearing. Live, presets and the draggable time preview
   share a stylized arc with noon centred above the city. The preview has its own
   CV layout, dated activity charts and a themed version of the shared contact form.
-  The site keeps its existing
-  public entry points and contact, article, project and résumé destinations.
+  Existing public destinations are unchanged. Activity defaults to labelled
+  examples. Keep the optional local snapshot out of public builds.
   See [the preview notes](docs/lakeshore.md) for data sources and checks.
 - `/`
   Homepage with intro copy, social links, photos, selected coding projects, a consulting-project carousel, recent articles, and a compact career summary.
