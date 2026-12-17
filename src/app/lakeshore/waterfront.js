@@ -47,11 +47,13 @@ export function mountWaterfront(sheet, animated) {
       delete sheet.dataset.solarAzimuth
     }
     const arc = pose?.arc ?? 0
+    const moonArc = pose?.moonArc ?? 0
     const stamp = [
       index,
       darkness.toFixed(5),
       daylight.toFixed(5),
-      index === 3 ? 0 : arc.toFixed(5),
+      arc.toFixed(5),
+      moonArc.toFixed(5),
     ].join(':')
     if (lastSky === stamp) return
     lastSky = stamp
@@ -80,9 +82,10 @@ export function mountWaterfront(sheet, animated) {
       const u = clamp(n)
       return u * u * (3 - 2 * u)
     }
-    const beam = 1 - smooth(darkness / 0.18)
+    const beam = 1 - smooth((darkness - 0.12) / 0.35)
     const lamps = smooth((darkness - 0.025) / 0.79)
     const skyLights = smooth((darkness - 0.37) / 0.58)
+    const moonlight = smooth((darkness - 0.18) / 0.57)
     sheet.dataset.twilight = darkness.toFixed(4)
     sheet.setAttribute(
       'aria-label',
@@ -247,20 +250,24 @@ void main(){
     grad.addColorStop(0.62 - 0.03 * darkness, tok('skyBlush'))
     grad.addColorStop(1, tok('skyHorizon'))
     rect(0, 0, 1440, Y, grad)
-    // The live clock and dial share the same east-to-west projection.
-    const sunX = 720 + 421 * arc
-    const sunY =
-      55 + 65 * arc * arc + 22 * arc ** 14 + 72 * smooth(darkness / 0.22)
-    if (!eve && beam > 0) {
+    // Continue the path below the rooftops. Only the afterglow and lake
+    // dim. The opaque city pass masks the disk as it crosses each roof.
+    const sunX = 720 + (421 + 108 * darkness) * arc
+    const sunY = 55 + 65 * arc * arc + 22 * arc ** 14 + 215 * darkness
+    const r = 20 + 9 * smooth(Math.abs(arc))
+    const aboveWater = sunY - r < Y
+    if (aboveWater) {
       sheet.dataset.sunX = sunX.toFixed(2)
       sheet.dataset.sunY = sunY.toFixed(2)
     } else {
       delete sheet.dataset.sunX
       delete sheet.dataset.sunY
     }
-    if (skyLights > 0) {
-      const moonX = 1087,
-        moonY = 69
+    const moonX = 720 + 460 * moonArc
+    const moonY = 51 + 64 * moonArc ** 2 + 76 * moonArc ** 12
+    if (moonlight > 0) {
+      sheet.dataset.moonX = moonX.toFixed(2)
+      sheet.dataset.moonY = moonY.toFixed(2)
       const {
         cityGlass: glass,
         cityGlow: halo,
@@ -283,24 +290,27 @@ void main(){
         let x = R() * 1440,
           y = between(3, 151),
           radius = between(0.22, 0.87)
-        if (Math.abs(moonX - x) < 27 || Math.abs(420 - x) < 4) continue
+        // Consume the same random samples even when the moon covers a star.
+        const brightness = between(0.23, 0.69)
+        const clear = smooth((Math.hypot(moonX - x, moonY - y) - 18) / 16)
+        if (Math.abs(420 - x) < 4) continue
         ellipse(
           x,
           y,
           radius,
           radius,
           frost,
-          skyLights * between(0.23, 0.69) * (1 - (0.48 * y) / 152),
+          skyLights * clear * brightness * (1 - (0.48 * y) / 152),
         )
-        if (i % 12 === 0) haze(x, y, 4, 4, edge, 0.53 * skyLights)
+        if (i % 12 === 0) haze(x, y, 4, 4, edge, 0.53 * skyLights * clear)
       }
-      haze(moonX, moonY, 117, 68, sun, 0.14 * skyLights)
-      haze(moonX, moonY, 52, 52, sun, 0.24 * skyLights)
+      haze(moonX, moonY, 117, 68, sun, 0.14 * moonlight)
+      haze(moonX, moonY, 52, 52, sun, 0.24 * moonlight)
       g.save()
       g.translate(moonX, moonY)
       g.rotate(-0.55)
       g.fillStyle = orb
-      g.globalAlpha = skyLights
+      g.globalAlpha = moonlight
       g.shadowColor = orb
       g.shadowBlur = 15
       g.beginPath()
@@ -316,15 +326,18 @@ void main(){
       g.closePath()
       g.fill()
       g.restore()
+    } else {
+      delete sheet.dataset.moonX
+      delete sheet.dataset.moonY
     }
     if (!eve) {
       seed = 38779
-      const r = 20 + 9 * smooth(Math.abs(arc))
       const horizonGlow = warm * (1 - smooth(darkness / 0.64))
       if (horizonGlow > 0) {
-        haze(sunX, sunY, 287, 120, sun, 0.73 * horizonGlow)
-        haze(sunX, sunY, 139, 111, orb, 0.65 * horizonGlow)
-        haze(sunX, sunY, 62, 62, orb, 0.86 * horizonGlow)
+        const glowY = Math.min(Y, sunY)
+        haze(sunX, glowY, 287, 120, sun, 0.73 * horizonGlow)
+        haze(sunX, glowY, 139, 111, orb, 0.65 * horizonGlow)
+        haze(sunX, glowY, 62, 62, orb, 0.86 * horizonGlow)
         for (let n = 0; n < 9; n++) {
           const y = between(95, 179),
             l = between(20, 250)
@@ -342,9 +355,14 @@ void main(){
         haze(sunX, sunY, 120, 55, orb, 0.26 * beam * daylight)
         haze(sunX, sunY, 52, 41, lit, 0.64 * beam * daylight)
       }
-      if (beam > 0) {
-        ellipse(sunX, sunY, r, r, orb, 0.99 * beam)
-        ellipse(sunX - 1, sunY - 1, r - 1, r - 1, frost, 0.5 * beam)
+      if (aboveWater) {
+        g.save()
+        g.beginPath()
+        g.rect(0, 0, 1440, Y)
+        g.clip()
+        ellipse(sunX, sunY, r, r, orb, 1)
+        ellipse(sunX - 1, sunY - 1, r - 1, r - 1, frost, 0.5)
+        g.restore()
       }
     }
     seed = 43771
@@ -352,7 +370,11 @@ void main(){
       let cx = between(35, 1410),
         cy = between(44, 166),
         len = between(19, 72)
-      const moonClear = Math.abs(cx - 1087) < 58 ? 1 - skyLights : 1
+      const moonClear =
+        1 -
+        moonlight *
+          smooth((100 - Math.abs(cx - moonX)) / 50) *
+          smooth((42 - Math.abs(cy - moonY)) / 22)
       for (let i = 0; i < 8; i++) {
         let x = cx + between(-len * 0.6, len * 0.4),
           y = cy + between(-3, 3)
@@ -941,6 +963,27 @@ void main(){
           0.28 + R() * 1.25,
           orb,
           (1 - d) * R() * 0.92 * beam,
+        )
+      }
+    }
+    if (skyLights > 0) {
+      // A narrow broken reflection travels with the crescent. Both water
+      // renderers pick it up from this same layer.
+      const moonTint = dusk?.night.cityOrb ?? orb
+      seed = 60217
+      haze(moonX, Y + 45, 57, 52, moonTint, 0.12 * skyLights)
+      for (let n = 0; n < 114; n++) {
+        const d = R()
+        const x = moonX + between(-1, 1) * (6 + 30 * d)
+        const y = Y + 5 + d * 90
+        stroke(
+          x - 3,
+          y,
+          x + between(0, 9),
+          y,
+          0.8,
+          moonTint,
+          (1 - d) * R() * 0.54 * skyLights,
         )
       }
     }

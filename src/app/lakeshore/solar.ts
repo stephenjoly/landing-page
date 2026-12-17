@@ -11,6 +11,7 @@ export type Sun = {
   east: number
   phase: Light
   arc?: number
+  moonArc?: number
 }
 export const hourMs = 3_600_000
 export const minute = 60_000
@@ -149,22 +150,59 @@ export function previewSun(day: SolarDay, offset: number): Sun {
 // The panorama folds the whole visible day into the same arc in Live,
 // on the dial and on preset changes. Compass readings remain astronomical.
 export function sceneSun(day: SolarDay, t: number) {
-  const { rise, set, noon } = day
+  const { begin, rise, noon, set, end } = day
   const arc = (noon - t) / (t < noon ? noon - rise : set - noon)
-  return { ...solar(t), arc: Math.max(-1, Math.min(1, arc)) }
+  // The illustrated crescent rises opposite the setting sun. Both sides
+  // of local midnight meet at zero, including on 23- and 25-hour days.
+  const moonArc =
+    t >= set
+      ? (end - t) / (end - set)
+      : t <= rise
+        ? (begin - t) / (rise - begin)
+        : 0
+  return { ...solar(t), arc: Math.max(-1, Math.min(1, arc)), moonArc }
 }
-// Give each twilight just as much animation time as half of daylight.
-// This keeps blue hour visible even on a long summer day.
+// Start the dark hours at twilight's speed, then accelerate through the
+// longer stretch to midnight. Linear interpolation here made the moon
+// suddenly move five times faster at the end of a winter twilight.
+function nightElapsed(u: number, twilight: number, span: number) {
+  return u * (twilight + u * (span - twilight))
+}
+
+// Invert nightElapsed so an interrupted glide can resume from any instant.
+function nightProgress(elapsed: number, twilight: number, span: number) {
+  return (
+    (2 * elapsed) /
+    (twilight + Math.sqrt(twilight ** 2 + 4 * (span - twilight) * elapsed))
+  )
+}
+
+// Each twilight gets as much animation time as half of daylight.
+// Keep the dark hours on the same track so the moon can keep moving.
+// -3 and +3 are midnight, ±2 are blue hour's outer limits, ±1 the horizons.
 export function scenePosition(day: SolarDay, p: Sun) {
-  if (p.t < day.rise)
-    return -1 - Math.min(1, (day.rise - p.t) / (day.rise - day.firstLight))
-  if (p.t > day.set)
-    return 1 + Math.min(1, (p.t - day.set) / (day.dark - day.set))
+  const { begin, firstLight, rise, set, dark, end } = day
+  if (p.t < firstLight)
+    return (
+      -2 -
+      nightProgress(firstLight - p.t, rise - firstLight, firstLight - begin)
+    )
+  if (p.t < rise) return -1 - (rise - p.t) / (rise - firstLight)
+  if (p.t > dark) return 2 + nightProgress(p.t - dark, dark - set, end - dark)
+  if (p.t > set) return 1 + (p.t - set) / (dark - set)
   return -(p.arc ?? 0)
 }
 
 export function atPosition(day: SolarDay, value: number) {
-  const { firstLight, rise, noon, set, dark } = day
+  const { begin, firstLight, rise, noon, set, dark, end } = day
+  if (value < -2)
+    return sceneSun(
+      day,
+      firstLight -
+        nightElapsed(-value - 2, rise - firstLight, firstLight - begin),
+    )
+  if (value > 2)
+    return sceneSun(day, dark + nightElapsed(value - 2, dark - set, end - dark))
   const t =
     value < -1
       ? rise + (value + 1) * (rise - firstLight)

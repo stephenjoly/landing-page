@@ -171,12 +171,13 @@ export function createTwilight(palettes, paint) {
   /** @param {import('./solar').SolarDay} bounds @param {import('./solar').Sun} sun */
   function update(bounds, sun, animate = true) {
     cancelAnimationFrame(animation)
-    let goal = scenePosition(bounds, sun)
-    let from = position
-    // Midnight is one continuous scene. Travel by the nearest horizon.
-    if (Math.abs(from) === 2) from = goal < 0 ? -2 : 2
-    if (Math.abs(goal) === 2 && from !== null) goal = from < 0 ? -2 : 2
-    const distance = Math.abs(goal - from)
+    const goal = scenePosition(bounds, sun)
+    const from = position
+    // Follow the shorter path around the clock, including across midnight.
+    let travel = goal - from
+    if (travel > 3) travel -= 6
+    if (travel < -3) travel += 6
+    const distance = Math.abs(travel)
     if (
       from === null ||
       !animate ||
@@ -188,14 +189,16 @@ export function createTwilight(palettes, paint) {
       return
     }
     const start = performance.now()
-    const duration = Math.min(2250, 1450 * Math.sqrt(distance))
+    const duration = Math.min(2400, 1750 * Math.sqrt(distance))
     function step(now) {
       const u = Math.max(0, (now - start) / duration)
       if (u >= 1 || reduced.matches || document.hidden) {
         show(sun, goal)
         return
       }
-      const where = from + (goal - from) * u * u * (3 - 2 * u)
+      let where = from + travel * u * u * (3 - 2 * u)
+      if (where > 3) where -= 6
+      if (where < -3) where += 6
       show(atPosition(bounds, where), where)
       animation = requestAnimationFrame(step)
     }

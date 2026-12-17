@@ -93,7 +93,7 @@ test('Presets follow the same clock and slider on every Toronto date in 2026', (
 test('Live, scrubbing and preset animation share a continuous path in all seasons', () => {
   for (const date of ['2026-12-21', '2026-03-08', '2026-06-21', '2026-11-01']) {
     const day = torontoDay(Date.parse(date + 'T16:00:00Z'))
-    let previous = -2
+    let previous = -3
     for (let t = day.begin; t < day.end; t += minute) {
       const live = sceneSun(day, t)
       const v = scenePosition(day, live)
@@ -101,8 +101,25 @@ test('Live, scrubbing and preset animation share a continuous path in all season
       previous = v
       const preview = previewSun(day, (t - day.begin) / minute)
       assert.ok(Math.abs(live.arc - preview.arc) < 0.003)
-      if (Math.abs(v) < 2) assert.ok(Math.abs(t - atPosition(day, v).t) < 0.01)
+      assert.ok(Math.abs(t - atPosition(day, v).t) < 0.01)
     }
     assert.equal(sceneSun(day, day.noon).arc, 0)
+  }
+})
+
+test('The moon crosses midnight without a jump, including the two clock changes', () => {
+  for (const date of ['2026-12-21', '2026-03-08', '2026-06-21', '2026-11-01']) {
+    const day = torontoDay(Date.parse(date + 'T16:00:00Z'))
+    const previous = torontoDay(day.begin - minute)
+    assert.equal(sceneSun(previous, previous.set).moonArc, 1)
+    assert.equal(sceneSun(day, day.rise).moonArc, -1)
+    assert.equal(atPosition(previous, 3).moonArc, atPosition(day, -3).moonArc)
+    let last = 1
+    for (let t = previous.set + minute; t < day.rise; t += minute) {
+      const { moonArc } = sceneSun(t < day.begin ? previous : day, t)
+      assert.ok(moonArc < last && last - moonArc < 0.007)
+      last = moonArc
+    }
+    assert.ok(last < -0.99)
   }
 })

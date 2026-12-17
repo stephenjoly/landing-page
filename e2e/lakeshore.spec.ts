@@ -111,6 +111,52 @@ test('scrubbing across civil dusk keeps the sky continuous in both directions', 
   expect(await sample(1034)).toEqual(frames[4])
 })
 
+test('the sun sets behind roofs and the crescent travels through midnight', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  await page.locator('.solar > button').click()
+  const slider = page.getByRole('slider')
+  const canvas = page.locator('canvas.waterfront')
+  const sample = async (minute: number) => {
+    await slider.fill(String(minute))
+    return canvas.evaluate((el: HTMLCanvasElement) => {
+      const { sunX, sunY, moonX, moonY } = el.dataset
+      const context = el.getContext('2d')!
+      // The portion above the roof stays bright as the building hides the base.
+      const green = (y: number) =>
+        context.getImageData(284 * 2, y * 2, 1, 1).data[1]
+      return {
+        x: Number(sunX),
+        y: Number(sunY),
+        moon: Number(moonX),
+        height: Number(moonY),
+        sky: green(161),
+        building: green(178),
+      }
+    })
+  }
+  const sunset = await sample(1001)
+  const partial = await sample(1015)
+  expect(partial.x).toBeLessThan(sunset.x)
+  expect(partial.y).toBeGreaterThan(sunset.y + 30)
+  expect(partial.sky).toBeGreaterThan(230)
+  expect(partial.building).toBeLessThan(215)
+  expect((await sample(1021)).sky).toBeLessThan(200)
+  const dusk = await sample(1050)
+  const night = await sample(1200)
+  const midnight = await sample(0)
+  const morning = await sample(180)
+  expect(dusk.moon).toBeGreaterThan(night.moon)
+  expect(night.moon).toBeGreaterThan(midnight.moon)
+  expect(midnight.moon).toBe(720)
+  expect(midnight.height).toBeLessThan(night.height)
+  expect(morning.moon).toBeLessThan(midnight.moon)
+  expect(morning.height).toBeGreaterThan(midnight.height)
+  expect(await sample(1015)).toEqual(partial)
+})
+
 test('a Night transition can reverse from its current sky', async ({
   page,
 }) => {

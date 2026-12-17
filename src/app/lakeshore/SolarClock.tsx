@@ -61,17 +61,23 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
   // enter preview even when the native thumb has not changed its value.
   function seek(input: HTMLInputElement, clientX: number) {
     const box = input.getBoundingClientRect()
-    const x = clientX - box.left
+    let x = clientX - box.left
     // A CSS pixel can span five minutes. Make the three landmarks easy
     // to hit even when touch coordinates are rounded to physical pixels.
     // Use Toronto noon's graph position, including on 23- and 25-hour days.
-    const landmark = [day.rise, day.noon, day.set].find(
-      (t) => Math.abs(x - (graph.x(t) * box.width) / 300) <= 2,
-    )
+    // Ease back to the regular scale outside the two-pixel target. A
+    // hard snap would skip the first ten minutes of a setting sun.
+    for (const t of [day.rise, day.noon, day.set]) {
+      const mark = (graph.x(t) * box.width) / 300
+      const delta = x - mark
+      const distance = Math.abs(delta)
+      if (distance >= 12) continue
+      const u = Math.max(0, (distance - 2) / 10)
+      x = mark + delta * u * (2 - u)
+      break
+    }
     const fraction = ((x * 300) / box.width - 8) / 284
-    const elapsed =
-      landmark === undefined ? fraction * day.span : landmark - day.begin
-    explore(previewSun(day, elapsed / minute))
+    explore(previewSun(day, (fraction * day.span) / minute))
   }
   function jump(t: number) {
     range.current?.focus({ preventScroll: true })
