@@ -285,7 +285,7 @@ export function Lakeshore({ children }: { children: ReactNode }) {
           <div className="navTools">
             {path !== '/lakeshore' && <LightingMenu />}
             <a
-              className="pill frost"
+              className={cv ? 'pill solid' : 'pill frost'}
               href={cv ? '/files/Stephen%20Joly%20-%20Resume.pdf' : '/contact'}
               download={cv || undefined}
               aria-label={cv ? 'Résumé PDF' : 'Get in touch'}

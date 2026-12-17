@@ -899,21 +899,6 @@
   grid-column: 1/-1;
   max-width: 680px;
 }
-.lake .cvHeading {
-  text-align: center;
-}
-.lake .cvHeading .waterline {
-  width: min(760px, 100%);
-  aspect-ratio: 4;
-  margin: 8px auto 56px;
-  mask-image: linear-gradient(90deg, transparent, #000 18% 82%, transparent),
-    linear-gradient(transparent, #000 26% 76%, transparent);
-  mask-composite: intersect;
-}
-.lake .cvHeading .pageTitle {
-  margin-top: 10px;
-}
-
 .lake dialog {
   position: fixed;
   inset: 0;
@@ -1242,9 +1227,6 @@ body:has(.lake dialog[open]) {
       translate: 0 0;
     }
   }
-}
-.lakeCV #dayforce-discover {
-  scroll-margin-top: 8rem;
 }
 .lakeCV #dayforce-discover:target {
   background: var(--mist);

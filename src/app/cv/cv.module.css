@@ -825,38 +825,3 @@
     transform: none;
   }
 }
-
-/* The unlisted Lakeshore route renders the same CV and section navigation. */
-:global(.lake .lakeCV) .page {
-  --heading: var(--nib);
-  --strong: var(--nib);
-  --body: var(--peat);
-  --muted: var(--secondaryInk);
-  --page-bg: var(--linen);
-  --surface: var(--mist);
-  --surface-ring: var(--lakeEdge);
-  --rule: var(--faintRule);
-  --rule-strong: var(--lakeEdge);
-  --marker: var(--harbour);
-  --accent: var(--harbour);
-  --accent-hover: var(--aquaInk);
-  --accent-text: var(--linen);
-  --nav-active: var(--harbour);
-  --font-sans: var(--lake-sans);
-  --soft: var(--mist);
-  --zinc-700: var(--peat);
-  --zinc-300: var(--peat);
-  --logo-bg: white;
-  margin-top: 0;
-  color-scheme: inherit;
-}
-:global(.lake .lakeCV) .intro h1 {
-  font-size: 2.5rem;
-  font-weight: 480;
-}
-:global(.lakeCV) .cv-section {
-  scroll-margin-top: 6.5rem;
-}
-:global(.lakeCV) .toc {
-  top: 6rem;
-}

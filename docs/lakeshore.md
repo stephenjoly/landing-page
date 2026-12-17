@@ -18,7 +18,7 @@ The four routes are unlisted and ask crawlers to skip indexing. Anyone who knows
 
 ## Content and release boundaries
 
-- Work reads the existing project catalogue. Case studies open the site's existing project details. The CV renders the original CV component, including its section links and public résumé PDF.
+- Work reads the existing project catalogue. Case studies open the site's existing project details. The preview CV uses the shorter profile copy in `cv/chapters.ts`, with nine section links, employer logos and the same public résumé PDF. The existing `/cv` is unchanged.
 - Off the clock uses existing site photos. A horizontal trackpad scroll, swipe or arrow key changes the photo. Select a photo to enlarge it. Escape backs out of zoom first.
 - Lately uses deterministic examples from `activity-data.ts`. Live time works independently of these examples. A future data source should expose only intentionally public daily totals by metric and model family. No account access or credentials are needed here.
 - A homepage cutover is a separate release decision. Review the preview, confirm the public activity figures and verify the existing public URLs and metadata before changing the entry point.
