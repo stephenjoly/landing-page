@@ -1,0 +1,125 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const {
+  solar,
+  torontoDay,
+  sceneSun,
+  atPosition,
+  scenePosition,
+  nightLevel,
+  previewSun,
+  presetSun,
+  minute,
+  hourMs,
+  time,
+  compass,
+} = require('../src/app/lakeshore/solar.ts')
+
+test('Toronto solar times agree with winter and summer almanac values within a minute', () => {
+  for (const [day, rise, set, peak] of [
+    ['2026-12-15', '12:44', '21:41', 23.06],
+    ['2026-06-21', '09:36', '01:02', 69.78],
+  ]) {
+    const bounds = torontoDay(Date.parse(day + 'T16:00Z'))
+    const expectedRise = Date.parse(day + 'T' + rise + 'Z')
+    let expectedSet = Date.parse(day + 'T' + set + 'Z')
+    if (expectedSet < expectedRise) expectedSet += 24 * hourMs
+    assert.ok(Math.abs(bounds.rise - expectedRise) < minute)
+    assert.ok(Math.abs(bounds.set - expectedSet) < minute)
+    assert.equal(time.format(bounds.noon), '12:00 PM')
+    const midday = solar((bounds.rise + bounds.set) / 2)
+    assert.ok(Math.abs(midday.altitude - peak) < 0.1)
+    assert.equal(compass(midday.bearing), 'S')
+    assert.ok(solar(bounds.rise).bearing > 0)
+    assert.ok(solar(bounds.set).bearing < 0)
+    assert.equal(solar(bounds.begin).phase, 'night')
+    assert.equal(solar(bounds.rise).phase, 'sunrise')
+    assert.equal(solar(bounds.set).phase, 'sunset')
+  }
+})
+test('The local day crosses UTC midnight and daylight saving without dropping a minute', () => {
+  for (const [iso, hours] of [
+    ['2026-03-08', 23],
+    ['2026-11-01', 25],
+    ['2026-07-01', 24],
+  ]) {
+    const day = torontoDay(Date.parse(iso + 'T15:00Z'))
+    assert.equal(day.span, hours * hourMs)
+    assert.equal(time.format(day.begin), '12:00 AM')
+    assert.deepEqual(torontoDay(day.end - 1), day)
+    assert.equal(time.format(previewSun(day, 2000).t), '11:59 PM')
+    assert.equal(torontoDay(day.end).begin, day.end)
+    assert.equal(previewSun(day, (day.noon - day.begin) / minute).arc, 0)
+  }
+})
+test('The illustrative preview moves east to centre to west while live bearings stay astronomical', () => {
+  const day = torontoDay(Date.parse('2026-06-21T16:00Z'))
+  let previous = 1
+  for (let offset = 0; offset < 1440; offset++) {
+    const sun = previewSun(day, offset)
+    assert.ok(Number.isFinite(sun.arc) && sun.arc <= previous && sun.arc >= -1)
+    assert.equal(sun.bearing, solar(sun.t).bearing)
+    previous = sun.arc
+  }
+  assert.equal(previous, -1)
+  assert.equal(solar(day.noon).arc, undefined)
+})
+
+test('Presets follow the same clock and slider on every Toronto date in 2026', () => {
+  for (let d = 0; d < 365; d++) {
+    const day = torontoDay(Date.UTC(2026, 0, d + 1, 16))
+    const dawn = presetSun(day, 'sunrise')
+    const noon = presetSun(day, 'daylight')
+    const dusk = presetSun(day, 'sunset')
+    const night = presetSun(day, 'night')
+    assert.deepEqual([dawn.arc, noon.arc, dusk.arc], [1, 0, -1])
+    assert.equal(dawn.t, day.rise)
+    assert.equal(dusk.t, day.set)
+    assert.equal(time.format(noon.t), '12:00 PM')
+    assert.ok(night.t >= day.end - 2 * hourMs)
+    assert.ok(night.altitude <= nightLevel)
+    if (night.t > day.end - 2 * hourMs)
+      assert.ok(solar(night.t - minute).altitude > nightLevel)
+    assert.equal(night.phase, 'night')
+    for (const position of [dawn, noon, dusk, night]) {
+      assert.deepEqual(
+        previewSun(day, Math.round((position.t - day.begin) / minute)),
+        position,
+      )
+    }
+  }
+})
+
+test('Live, scrubbing and preset animation share a continuous path in all seasons', () => {
+  for (const date of ['2026-12-21', '2026-03-08', '2026-06-21', '2026-11-01']) {
+    const day = torontoDay(Date.parse(date + 'T16:00:00Z'))
+    let previous = -3
+    for (let t = day.begin; t < day.end; t += minute) {
+      const live = sceneSun(day, t)
+      const v = scenePosition(day, live)
+      assert.ok(v >= previous && v - previous < 0.021)
+      previous = v
+      const preview = previewSun(day, (t - day.begin) / minute)
+      assert.ok(Math.abs(live.arc - preview.arc) < 0.003)
+      assert.ok(Math.abs(t - atPosition(day, v).t) < 0.01)
+    }
+    assert.equal(sceneSun(day, day.noon).arc, 0)
+  }
+})
+
+test('The moon crosses midnight without a jump, including the two clock changes', () => {
+  for (const date of ['2026-12-21', '2026-03-08', '2026-06-21', '2026-11-01']) {
+    const day = torontoDay(Date.parse(date + 'T16:00:00Z'))
+    const previous = torontoDay(day.begin - minute)
+    assert.equal(sceneSun(previous, previous.set).moonArc, 1)
+    assert.equal(sceneSun(day, day.rise).moonArc, -1)
+    assert.equal(atPosition(previous, 3).moonArc, atPosition(day, -3).moonArc)
+    let last = 1
+    for (let t = previous.set + minute; t < day.rise; t += minute) {
+      const { moonArc } = sceneSun(t < day.begin ? previous : day, t)
+      assert.ok(moonArc < last && last - moonArc < 0.007)
+      last = moonArc
+    }
+    assert.ok(last < -0.99)
+  }
+})

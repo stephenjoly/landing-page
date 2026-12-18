@@ -1,0 +1,33 @@
+# Lakeshore preview
+
+Use the Node version in `.nvmrc`, run `npm ci` and `npm run dev`, then open [Lakeshore](http://localhost:3000/lakeshore). The first build downloads DM Sans and EB Garamond through Next's font loader. Visitors get the fonts from this site.
+
+The six routes are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
+
+## Try the Toronto clock
+
+- Select **Sunrise**, **Noon**, **Sunset** or **Night** using the swatches at the water's edge. The clock marks this as a preview. The same setting follows you between preview pages for the current tab.
+- Open the Toronto clock. Drag or tap the chart, use the arrow keys to move one minute at a time, or jump to sunrise, noon or sunset. The chart shows actual solar elevation. The illustration uses a compressed arc from the right at sunrise through the top centre at 12 PM Toronto time to the left at sunset. Night previews 10 PM or, on long summer days, the first full minute of darkness after that.
+- Escape, the clock button and a click outside the chart dismiss a temporary scrub and restore the prior choice. **Now** or **Live** clears the preset and follows the current time.
+- The horizon markers begin the illustrated sunrise and sunset transitions. The sun sinks behind the buildings on the left while the sky passes through a peach afterglow and blue hour. Its reflection fades as the last light leaves the water. Dawn mirrors this on the right with a cooler pink and blue palette. Morning and evening colours blend into daylight up to 18° of elevation. Dragging the dial paints each moment directly. Presets follow the shorter path around the clock in up to 2.4 seconds, or switch immediately with reduced motion enabled.
+- The crescent rises on the right in the evening, reaches the centre at local midnight and sets on the left at dawn. Its position and reflection follow elapsed time between sunset, midnight and sunrise. This is an illustration, independent of astronomical moonrise and lunar phase.
+- Live mode uses the device's UTC instant and Toronto's coordinates (43.65° N, 79.38° W). The illustrated view faces north. Live and Preview share the same east-to-west arc so switching between them at the same time keeps the sun in place. The dial gives the calculated compass direction and elevation. The illustration centres civil noon, which can differ from solar noon. The moon and tower colours are illustrative.
+
+`src/app/lakeshore/solar.ts` calculates position from the [US Naval Observatory solar approximation](https://aa.usno.navy.mil/faq/sun_approx) and [horizon coordinates](https://aa.usno.navy.mil/faq/alt_az). Sunrise and sunset use a solar centre elevation of −0.833°. Each local midnight is calculated independently using `America/Toronto`. The chart spans 23, 24 or 25 hours and distinguishes EDT from EST in the repeated hour. Time updates every 15 seconds while visible and on return to the tab.
+
+`waterfront.js` draws the city on a canvas and uses WebGL for the water when available. A 2D path works without WebGL. Reduced motion disables the continuous animation and preset glide. The CV uses a still version of the same scene. The skyline caches at most two city layers as the light changes.
+
+## Content and release boundaries
+
+- The glass highlight slides between the five navigation links and stretches slightly in transit. It follows pending navigation, keyboard input and browser history. Reduced motion switches the highlight instantly.
+- About at `/lakeshore/about` pairs the existing portrait with a short bio, a link to the preview CV and the same Off the clock gallery as Home. All five navigation links use text labels. On phones, the lighting control on inner pages takes the place of the SJ monogram so the links stay centred.
+- Work reads the existing project catalogue. Case studies open the site's existing project details. The preview CV uses the shorter profile copy in `cv/chapters.ts`, with nine section links, employer logos and the same public résumé PDF. The existing `/cv` is unchanged.
+- Get in touch stays within the preview at `/lakeshore/contact`. The time above the form is always Toronto's current time, even with a manually selected lighting preset. It reuses the site's existing contact validation, endpoint and confirmation. Playwright simulates both failure and success without sending mail.
+- Off the clock uses existing site photos. A horizontal trackpad scroll, swipe or arrow key changes the photo. Select a photo to enlarge it. Escape backs out of zoom first.
+- Lately and the home strip read the same dated snapshot. The 7-day and 30-day selectors update totals and model shares. Move over the chart, tap it or use the arrow keys to read daily values. Open a model family for its breakdown.
+- The default build uses labelled examples. For local QA, supply a JSON snapshot matching the `Snapshot` type in `activity-data.ts` through the process environment. For example, run `LAKESHORE_ACTIVITY_JSON="$(cat output/lakeshore/activity.json)" npm run dev -- --hostname 127.0.0.1` with a local, ignored snapshot file. Null dictation counts indicate missing days. The app has no connection to personal accounts. Both pages embed the supplied totals and model labels, so use the variable only on loopback and leave it unset for public builds. The standalone server does not need the source file.
+- A homepage cutover is a separate release decision. Review the preview, confirm the public activity figures and verify the existing public URLs and metadata before changing the entry point.
+
+## Verification
+
+Run `npm run lint`, `npm run typecheck`, `npm run test:contact`, `npm run test:runtime`, `npm run test:e2e` and `npm run build`. Playwright uses Chromium on localhost. The runtime suite includes the Toronto almanac checks, calendar transitions and a year of preset comparisons.

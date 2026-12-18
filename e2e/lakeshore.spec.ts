@@ -1,0 +1,588 @@
+import { test, expect, type Page } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/*', (route) =>
+    ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
+      ? route.continue()
+      : route.abort(),
+  )
+})
+
+async function start(page: Page, utc = '2026-12-16T03:38:00Z') {
+  await page.clock.setFixedTime(new Date(utc))
+  await page.goto('/lakeshore')
+  await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+    'data-solar-altitude',
+    /\d/,
+  )
+}
+
+test('Live, presets and the clock agree on the displayed scene', async ({
+  page,
+}) => {
+  await start(page)
+  const lake = page.locator('canvas.waterfront')
+  const clock = page.locator('.solar > button')
+  const pick = (name: string) =>
+    page.getByRole('button', { name, exact: true }).click()
+  await expect(clock).toContainText('10:38 PM')
+  await expect(lake).toHaveAttribute('data-light', 'night')
+  await expect(lake).not.toHaveAttribute('data-sun-x', /./)
+  await pick('Sunrise')
+  await expect(lake).toHaveAttribute('data-sun-x', '1141.00')
+  await expect(clock).toContainText('7:44 AM')
+  await pick('Noon')
+  await expect(lake).toHaveAttribute('data-sun-x', '720.00')
+  await expect(lake).toHaveAttribute('data-sun-y', '55.00')
+  await expect(clock).toContainText('12:00 PM')
+  await pick('Sunset')
+  await expect(lake).toHaveAttribute('data-sun-x', '299.00')
+  await expect(clock).toContainText('4:41 PM')
+  await clock.click()
+  const slider = page.getByRole('slider', { name: 'Preview Toronto time' })
+  await expect(slider).toHaveValue('1001')
+  await slider.fill('720')
+  await expect(lake).toHaveAttribute('data-sun-x', '720.00')
+  await slider.press('ArrowRight')
+  await expect(clock).toContainText('12:01 PM')
+  await page.keyboard.press('Escape')
+  await expect(slider).toHaveCount(0)
+  await expect(clock).toBeFocused()
+  await expect(lake).toHaveAttribute('data-sun-x', '299.00')
+  await clock.click()
+  await page
+    .locator('.sunPanel')
+    .getByRole('button', { name: /Sunrise/ })
+    .click()
+  await expect(slider).toHaveValue('464')
+  await expect(lake).toHaveAttribute('data-sun-x', '1141.00')
+  await page
+    .locator('.sunPanel')
+    .getByRole('button', { name: /Sunset/ })
+    .click()
+  await expect(lake).toHaveAttribute('data-sun-x', '299.00')
+  await pick('Now')
+  await expect(lake).toHaveAttribute('data-light', 'night')
+  await expect(clock).toContainText('10:38 PM')
+  await expect(slider).toHaveValue('1358')
+  await page.locator('.lakeHero').click({ position: { x: 88, y: 150 } })
+  await expect(slider).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Live', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('scrubbing across civil dusk keeps the sky continuous in both directions', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  await page.locator('.solar > button').click()
+  const slider = page.getByRole('slider', { name: 'Preview Toronto time' })
+  async function sample(minute: number) {
+    await slider.fill(String(minute))
+    return page
+      .locator('canvas.waterfront')
+      .evaluate((el: HTMLCanvasElement) => ({
+        depth: Number(el.dataset.twilight),
+        sky: Array.from(el.getContext('2d')!.getImageData(50, 16, 1, 1).data),
+      }))
+  }
+  // Dec 15 in Toronto. The sun crosses −6° between 5:14 and 5:15 pm.
+  const frames = []
+  for (const minute of [
+    1001, 1016, 1028, 1033, 1034, 1035, 1040, 1050, 1068, 1076,
+  ]) {
+    const frame = await sample(minute)
+    if (frames.length)
+      expect(frame.depth).toBeGreaterThan(frames[frames.length - 1].depth)
+    frames.push(frame)
+  }
+  expect(frames[0].depth).toBe(0)
+  expect(frames[frames.length - 1].depth).toBe(1)
+  for (const step of [4, 5]) {
+    const before = frames[step - 1].sky
+    const after = frames[step].sky
+    expect(before[0]).toBeGreaterThan(after[0])
+    for (const [channel, value] of before.entries()) {
+      expect(Math.abs(value - after[channel])).toBeLessThan(14)
+    }
+  }
+  expect(await sample(1034)).toEqual(frames[4])
+})
+
+test('the sun sets behind roofs and the crescent travels through midnight', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  await page.locator('.solar > button').click()
+  const slider = page.getByRole('slider')
+  const canvas = page.locator('canvas.waterfront')
+  const sample = async (minute: number) => {
+    await slider.fill(String(minute))
+    return canvas.evaluate((el: HTMLCanvasElement) => {
+      const { sunX, sunY, moonX, moonY } = el.dataset
+      const context = el.getContext('2d')!
+      // The portion above the roof stays bright as the building hides the base.
+      const green = (y: number) =>
+        context.getImageData(284 * 2, y * 2, 1, 1).data[1]
+      return {
+        x: Number(sunX),
+        y: Number(sunY),
+        moon: Number(moonX),
+        height: Number(moonY),
+        sky: green(161),
+        building: green(178),
+      }
+    })
+  }
+  const sunset = await sample(1001)
+  const partial = await sample(1015)
+  expect(partial.x).toBeLessThan(sunset.x)
+  expect(partial.y).toBeGreaterThan(sunset.y + 30)
+  expect(partial.sky).toBeGreaterThan(230)
+  expect(partial.building).toBeLessThan(215)
+  expect((await sample(1021)).sky).toBeLessThan(200)
+  const dusk = await sample(1050)
+  const night = await sample(1200)
+  const midnight = await sample(0)
+  const morning = await sample(180)
+  expect(dusk.moon).toBeGreaterThan(night.moon)
+  expect(night.moon).toBeGreaterThan(midnight.moon)
+  expect(midnight.moon).toBe(720)
+  expect(midnight.height).toBeLessThan(night.height)
+  expect(morning.moon).toBeLessThan(midnight.moon)
+  expect(morning.height).toBeGreaterThan(midnight.height)
+  expect(await sample(1015)).toEqual(partial)
+})
+
+test('a Night transition can reverse from its current sky', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await start(page, '2026-12-15T21:40:00Z')
+  const lake = page.locator('canvas.waterfront')
+  await page.locator('[data-choice="sunset"]').click()
+  await expect(lake).toHaveAttribute('data-twilight', '0.0000')
+  await page.locator('[data-choice="night"]').click()
+  await page.waitForFunction(
+    () => {
+      const depth = Number(
+        document.querySelector<HTMLCanvasElement>('canvas.waterfront')?.dataset
+          .twilight,
+      )
+      return depth > 0.2 && depth < 0.9
+    },
+    undefined,
+    { timeout: 3500 },
+  )
+  await page.locator('[data-choice="sunset"]').click()
+  await expect(lake).toHaveAttribute('data-twilight', '0.0000')
+  await expect(lake).toHaveAttribute('data-light', 'sunset')
+  await page.locator('[data-choice="night"]').click()
+  await expect(lake).toHaveAttribute('data-twilight', '1.0000')
+  await expect(lake).toHaveAttribute('data-light', 'night')
+})
+
+test('Toronto time stays local abroad, including the two 1:30s in autumn', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    timezoneId: 'Asia/Tokyo',
+    reducedMotion: 'reduce',
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+  })
+  try {
+    const page = await context.newPage()
+    await page.route('**/*', (route) =>
+      route.request().url().startsWith('http://127.0.0.1:')
+        ? route.continue()
+        : route.abort(),
+    )
+    await start(page, '2026-11-01T05:30:00Z')
+    await page.locator('.solar > button').click()
+    const slider = page.getByRole('slider')
+    await expect(slider).toHaveAttribute('max', '1499')
+    await expect(slider).toHaveValue('90')
+    await expect(slider).toHaveAttribute('aria-valuetext', /1:30 AM EDT/)
+    await slider.fill('150')
+    await expect(slider).toHaveAttribute('aria-valuetext', /1:30 AM EST/)
+    await slider.fill('780')
+    await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+      'data-sun-x',
+      '720.00',
+    )
+    await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+      'data-renderer',
+      'ink',
+    )
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390)
+    await page.clock.setFixedTime(new Date('2026-11-02T05:01:00Z'))
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
+    await expect(slider).toHaveAttribute('max', '1439')
+    await expect(slider).toHaveValue('1')
+    await slider.tap()
+    await expect(slider).toHaveValue('720')
+    await slider.press('ArrowRight')
+    await expect(slider).toHaveValue('721')
+  } finally {
+    await context.close()
+  }
+})
+
+test('A real drag follows the arc, even without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value: function (kind: string, ...args: unknown[]) {
+        return kind.startsWith('webgl')
+          ? null
+          : Reflect.apply(get, this, [kind, ...args])
+      },
+    })
+  })
+  await start(page, '2026-06-21T12:00:00Z')
+  const canvas = page.locator('canvas.waterfront')
+  await expect(canvas).toHaveAttribute('data-renderer', 'ink')
+  await page.locator('.solar > button').click()
+  const box = await page.getByRole('slider').boundingBox()
+  if (!box) throw Error('Missing time slider')
+  const move = (x: number) =>
+    page.mouse.move(box.x + x * box.width, box.y + box.height / 2)
+  await move(0.35)
+  await page.mouse.down()
+  await expect
+    .poll(async () =>
+      parseFloat((await canvas.getAttribute('data-sun-x')) ?? ''),
+    )
+    .toBeGreaterThan(850)
+  await move(0.5)
+  await expect(canvas).toHaveAttribute('data-sun-x', '720.00')
+  await move(0.5 - 1 / box.width)
+  await expect(page.getByRole('slider')).toHaveValue('720')
+  await move(0.65)
+  await expect
+    .poll(async () =>
+      parseFloat((await canvas.getAttribute('data-sun-x')) ?? ''),
+    )
+    .toBeLessThan(600)
+  await page.mouse.up()
+  await expect(canvas).toHaveAttribute('data-light', 'daylight')
+  // Target one pixel inside each marker. The keyboard must still be
+  // able to move one minute away from a snapped value.
+  const markers = page.locator('.sunTrack svg > circle')
+  for (const [i, value] of [336, 1263].entries()) {
+    const dot = await markers.nth(i).boundingBox()
+    if (!dot) throw Error('Missing horizon marker')
+    await page.mouse.click(dot.x + dot.width / 2 + 1, dot.y + dot.height / 2)
+    const slider = page.getByRole('slider')
+    await expect(slider).toHaveValue(String(value))
+    await slider.press('ArrowRight')
+    await expect(slider).toHaveValue(String(value + 1))
+  }
+})
+
+test('Off the clock responds to a two-finger scroll, zoom and Escape', async ({
+  page,
+}) => {
+  await start(page)
+  await page.getByRole('button', { name: /Off the clock/ }).click()
+  const album = page.getByRole('dialog', { name: 'Off the clock' })
+  await expect(album).toContainText('Limestone cove')
+  await album.hover()
+  await page.mouse.wheel(90, 0)
+  await expect(album).toContainText('Hydrangea trail')
+  await page.keyboard.press('ArrowRight')
+  await expect(album).toContainText('On the slopes')
+  await album.getByRole('button', { name: 'Enlarge photo' }).click()
+  await expect(album).toHaveAttribute('data-zoom', 'true')
+  await expect(album).toContainText('Four helmets')
+  await page.keyboard.press('Escape')
+  await expect(album).toHaveAttribute('data-zoom', 'false')
+  await page.keyboard.press('Escape')
+  await expect(album).toBeHidden()
+})
+
+test('The glass highlight stretches, retargets mid-slide and follows Back', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await start(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const current = nav.locator('[aria-current="page"]')
+  const glass = current.locator('.navPill')
+  const bounds = () =>
+    glass.evaluate((el) => {
+      const { x, width } = el.getBoundingClientRect()
+      return { x, width }
+    })
+  // Freeze each slide before paint so this also works on slow CI runners.
+  await nav.evaluate((row) => {
+    new MutationObserver(() => {
+      for (const a of row.getAnimations({ subtree: true })) {
+        if (a.id !== 'lakeshore-nav' || a.playState === 'paused') continue
+        a.pause()
+        a.currentTime = Number(a.effect?.getTiming().duration) * 0.32
+      }
+    }).observe(row, { subtree: true, attributes: true })
+  })
+  const home = await bounds()
+  await nav.getByText('About').click()
+  await expect(current).toHaveText('About')
+  const moving = await bounds()
+  const about = await current.boundingBox()
+  if (!about) throw Error('Missing About link')
+  expect(moving.x).toBeGreaterThan(home.x)
+  expect(moving.x).toBeLessThan(about.x)
+  expect(moving.width).toBeGreaterThan(Math.max(home.width, about.width))
+
+  await nav.getByText('CV').press('Enter')
+  await expect(current).toHaveText('CV')
+  await glass.evaluate((el) => {
+    el.getAnimations()[0].currentTime = 0
+  })
+  const resumed = await bounds()
+  expect(Math.abs(resumed.x - moving.x)).toBeLessThan(1)
+  expect(Math.abs(resumed.width - moving.width)).toBeLessThan(1)
+  await glass.evaluate((el) => el.getAnimations()[0].finish())
+  const cv = await bounds()
+  await page.goBack()
+  await expect(current).toHaveText('About')
+  const back = await bounds()
+  expect(back.x).toBeLessThan(cv.x)
+  expect(back.x).toBeGreaterThan(about.x)
+})
+
+test('About keeps the portrait in the page and the five links centred', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const links = nav.getByRole('link')
+  await expect(links).toHaveText(['Home', 'About', 'Work', 'Lately', 'CV'])
+  await expect(nav.locator('img')).toHaveCount(0)
+  await nav.getByRole('link', { name: 'About' }).click()
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('About')
+  expect(
+    await nav.evaluate((row) =>
+      row
+        .getAnimations({ subtree: true })
+        .some((a) => a.id === 'lakeshore-nav'),
+    ),
+  ).toBe(false)
+  const portrait = page.getByRole('img', { name: 'Portrait of Stephen Joly' })
+  await expect(portrait).toBeVisible()
+  await portrait.evaluate((img: HTMLImageElement) => img.decode())
+  for (const width of [1360, 901, 501, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    const box = await nav.boundingBox()
+    if (!box) throw Error('Missing navigation')
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1)
+    for (const link of await links.all()) await expect(link).toBeInViewport()
+  }
+  await page.locator('summary[aria-label="Choose lighting"]').click()
+  await page.getByRole('button', { name: 'Night', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Off the clock/ }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Off the clock' }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'View my CV' }).click()
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('CV')
+  await expect(page.locator('.lake')).toHaveAttribute('data-light', 'night')
+})
+
+test('The main routes fit a phone and preserve the selected lighting', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await start(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const checkWidth = async () =>
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(375)
+  await checkWidth()
+  await page.getByRole('button', { name: 'Noon' }).click()
+  await nav.getByText('Work').click()
+  await expect(page.locator('.projectGrid a')).toHaveCount(4)
+  await page.getByRole('button', { name: /Software/ }).click()
+  await page.getByRole('searchbox').fill('Social Knowledge')
+  await expect(page.locator('.projectRow')).toHaveCount(1)
+  await page.getByRole('button', { name: /Consulting/ }).click()
+  await expect(page.locator('.projectGrid a')).toHaveCount(3)
+  await checkWidth()
+  await nav.getByText('Lately').click()
+  await page.getByRole('button', { name: '7 days' }).click()
+  await page.getByRole('button', { name: /GitHub contributions/ }).click()
+  await expect(page.locator('figcaption')).toContainText('GitHub contributions')
+  await expect(page.locator('figure .column')).toHaveCount(7)
+  await checkWidth()
+  await nav.getByText('CV').click()
+  await expect(page.locator('#dayforce-discover')).toContainText('145')
+  await expect(page.locator('#education')).toBeAttached()
+  await expect(page.locator('.lake')).toHaveAttribute('data-light', 'daylight')
+  await checkWidth()
+  await nav.getByText('Home').click()
+  await expect(
+    page.getByRole('link', { name: /redacted résumé/ }),
+  ).toHaveAttribute('download', '')
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute(
+    'content',
+    /noindex/,
+  )
+  await page.goto('/')
+  await expect(page.locator('.lake')).toHaveCount(0)
+  await expect(page.getByRole('main')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('the Toronto clock stays in sync at noon and across both edges of daylight', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page, '2026-12-15T17:00:00Z')
+  const c = page.locator('canvas.waterfront')
+  await expect(c).toHaveAttribute('data-sun-x', '720.00')
+  await page.locator('.solar > button').click()
+  const slider = page.getByRole('slider')
+  for (const [before, after] of [
+    [541, 542],
+    [923, 924],
+  ]) {
+    const read = async (minute: number) => {
+      await slider.fill(String(minute))
+      return c.evaluate((el: HTMLCanvasElement) => ({
+        mix: Number(el.dataset.daylight),
+        tone: getComputedStyle(el).getPropertyValue('--skySeam'),
+        angle: Number(el.dataset.solarAltitude),
+      }))
+    }
+    const a = await read(before),
+      b = await read(after)
+    expect((a.angle - 10) * (b.angle - 10)).toBeLessThanOrEqual(0)
+    expect(a.mix).toBeGreaterThan(0.5)
+    expect(a.mix).toBeLessThan(0.75)
+    expect(Math.abs(a.mix - b.mix)).toBeLessThan(0.02)
+    expect(parseInt(a.tone.slice(1, 3), 16)).toBeGreaterThan(210)
+  }
+  await page.locator('.sunPanel').getByRole('button', { name: /Noon/ }).click()
+  await expect(slider).toHaveValue('720')
+  await expect(c).toHaveAttribute('data-sun-x', '720.00')
+  await page.locator('.sunPanel').getByRole('button', { name: /Now/ }).click()
+  await expect(c).toHaveAttribute('data-sun-x', '720.00')
+})
+
+test('Lately keeps the range, per-day readout, and model breakdown together', async ({
+  page,
+}) => {
+  await page.goto('/lakeshore/lately')
+  await expect(page.locator('.column')).toHaveCount(30)
+  await expect(
+    page.locator('.activityPage .headingLine small').first(),
+  ).toContainText(/ – /)
+  const chart = page.getByRole('slider', { name: 'Inspect tokens by date' })
+  await chart.focus()
+  await chart.press('Home')
+  await expect(chart).toHaveValue('0')
+  const first = await chart.getAttribute('aria-valuetext')
+  await chart.press('ArrowRight')
+  await expect(chart).not.toHaveAttribute('aria-valuetext', first!)
+  await chart.press('Escape')
+  await expect(page.locator('figcaption')).toContainText(/tokens$/)
+  await page.getByRole('button', { name: '7 days' }).click()
+  await expect(chart).toHaveAttribute('max', '6')
+  await expect(page.locator('.column')).toHaveCount(7)
+  await page.getByRole('button', { name: /Words dictated/ }).click()
+  await expect(page.locator('figcaption')).toContainText(
+    'Words dictated by day',
+  )
+  const family = page.locator('.models details').first()
+  await family.locator('summary').click()
+  await expect(family.locator('p').first()).toContainText(/tokens$/)
+})
+
+test('CV has a single introduction and its own navigation and talks', async ({
+  page,
+}) => {
+  await page.goto('/lakeshore/cv')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Stephen Joly',
+  )
+  const index = page.getByRole('navigation', { name: 'On this page' })
+  await expect(index.getByRole('link')).toHaveCount(9)
+  await index.getByText('Writing & speaking').click()
+  await expect(page.locator('#dayforce-discover')).toBeInViewport()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.locator('.cvContents summary').click()
+  await index.getByText('Education').click()
+  await expect(page.locator('#education h2')).toBeInViewport()
+  await expect(page.locator('.cvContents summary')).toContainText('Education')
+  await expect(page.getByRole('link', { name: 'Résumé PDF' })).toHaveAttribute(
+    'download',
+    '',
+  )
+})
+
+test('Get in touch stays in Lakeshore and preserves the draft on delivery errors', async ({
+  page,
+}) => {
+  let requests = 0
+  await page.route('**/api/contact', async (route) => {
+    requests++
+    expect(route.request().method()).toBe('POST')
+    expect(route.request().postDataJSON()).toMatchObject({
+      name: 'Visitor',
+      email: 'hello@example.com',
+      message: 'A question about the portfolio.',
+    })
+    await route.fulfill(
+      requests === 1
+        ? { status: 503, json: { ok: false, error: 'Please retry.' } }
+        : {
+            status: 200,
+            json: { ok: true, deliveredAt: '2026-12-15T17:00:00Z' },
+          },
+    )
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  await page.getByRole('link', { name: 'Get in touch' }).click()
+  await expect(page).toHaveURL(/\/lakeshore\/contact$/)
+  await expect(page.locator('.reachTime')).toContainText('10:38 PM')
+  await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+    'data-light',
+    'night',
+  )
+  const submit = page.getByRole('button', { name: /Send message/ })
+  await submit.click()
+  await expect(page.getByLabel('Name', { exact: true })).toBeFocused()
+  expect(requests).toBe(0)
+  await page.getByLabel('Name', { exact: true }).fill('Visitor')
+  await page.getByLabel('Email', { exact: true }).fill('hello@example.com')
+  const message = page.getByLabel('Message', { exact: true })
+  await message.fill('A question about the portfolio.')
+  await submit.click()
+  await expect(page.getByText('Please retry.')).toBeVisible()
+  await expect(message).toHaveValue('A question about the portfolio.')
+  await submit.click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Thanks, Visitor',
+  )
+  await page.getByRole('button', { name: 'Send another message' }).click()
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('')
+  expect(requests).toBe(2)
+  await page.goto('/contact')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Let’s start a conversation.',
+  )
+  await expect(page.locator('.lake')).toHaveCount(0)
+})

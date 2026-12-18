@@ -1,0 +1,72 @@
+.lake .lakeInner.lakeAbout {
+  padding: 141px 22px 12px;
+  text-align: center;
+}
+.lake .aboutPortrait {
+  width: 174px;
+  margin: auto;
+  padding: 5px;
+  border-radius: 44px;
+  background: var(--glass);
+  border: 1px solid var(--lakeRim);
+  box-shadow:
+    0 4px 10px -3px var(--softShadow),
+    0 16px 40px -9px var(--lakeDepth),
+    inset 0 1px 1px var(--white);
+  transform: rotate(-3deg);
+}
+.lake .aboutPortrait img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 38px;
+}
+.lake .lakeInner.lakeAbout h1 {
+  margin-top: 29px;
+  font-size: clamp(43px, 13vw, 78px);
+}
+.lake .aboutStory {
+  max-width: 555px;
+  margin: 30px auto 0;
+  color: var(--peat);
+  font-size: 18px;
+  line-height: 1.63;
+  text-align: left;
+  letter-spacing: -0.016em;
+  text-wrap: pretty;
+}
+.lake .aboutStory p + p {
+  margin-top: 18px;
+}
+.lake .lakeAbout .heroActions {
+  gap: 14px;
+  padding-inline: 0;
+  margin-top: 36px;
+}
+.lake .lakeAbout .heroActions .pill {
+  min-height: 48px;
+}
+.lake .lakeAbout .galleryButton img {
+  width: 28px;
+  height: 28px;
+}
+@media (max-width: 640px) {
+  .lake .lakeInner.lakeAbout {
+    padding-top: 115px;
+  }
+  .lake .aboutPortrait {
+    width: 146px;
+  }
+  .lake .aboutStory {
+    font-size: 16.5px;
+  }
+  .lake .lakeAbout .heroActions {
+    gap: 8px;
+    margin-inline: -10px;
+  }
+  .lake .lakeAbout .heroActions .pill {
+    padding-inline: 12px;
+    gap: 6px;
+    font-size: 14px;
+  }
+}
