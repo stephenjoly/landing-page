@@ -307,7 +307,41 @@ test('Off the clock responds to a two-finger scroll, zoom and Escape', async ({
   await expect(album).toBeHidden()
 })
 
-test('The four routes fit a phone and preserve the selected lighting', async ({
+test('About keeps the portrait in the page and the five links centred', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const links = nav.getByRole('link')
+  await expect(links).toHaveText(['Home', 'About', 'Work', 'Lately', 'CV'])
+  await expect(nav.locator('img')).toHaveCount(0)
+  await nav.getByRole('link', { name: 'About' }).click()
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('About')
+  const portrait = page.getByRole('img', { name: 'Portrait of Stephen Joly' })
+  await expect(portrait).toBeVisible()
+  await portrait.evaluate((img: HTMLImageElement) => img.decode())
+  for (const width of [1360, 901, 501, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    const box = await nav.boundingBox()
+    if (!box) throw Error('Missing navigation')
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1)
+    for (const link of await links.all()) await expect(link).toBeInViewport()
+  }
+  await page.locator('summary[aria-label="Choose lighting"]').click()
+  await page.getByRole('button', { name: 'Night', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Off the clock/ }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Off the clock' }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'View my CV' }).click()
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('CV')
+  await expect(page.locator('.lake')).toHaveAttribute('data-light', 'night')
+})
+
+test('The main routes fit a phone and preserve the selected lighting', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })

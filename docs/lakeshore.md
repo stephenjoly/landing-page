@@ -2,7 +2,7 @@
 
 Use the Node version in `.nvmrc`, run `npm ci` and `npm run dev`, then open [Lakeshore](http://localhost:3000/lakeshore). The first build downloads DM Sans and EB Garamond through Next's font loader. Visitors get the fonts from this site.
 
-The five routes are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
+The six routes are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
 
 ## Try the Toronto clock
 
@@ -19,6 +19,7 @@ The five routes are unlisted and ask crawlers to skip indexing. Anyone who knows
 
 ## Content and release boundaries
 
+- About at `/lakeshore/about` pairs the existing portrait with a short bio, a link to the preview CV and the same Off the clock gallery as Home. All five navigation links use text labels. On phones, the lighting control on inner pages takes the place of the SJ monogram so the links stay centred.
 - Work reads the existing project catalogue. Case studies open the site's existing project details. The preview CV uses the shorter profile copy in `cv/chapters.ts`, with nine section links, employer logos and the same public résumé PDF. The existing `/cv` is unchanged.
 - Get in touch stays within the preview at `/lakeshore/contact`. The time above the form is always Toronto's current time, even with a manually selected lighting preset. It reuses the site's existing contact validation, endpoint and confirmation. Playwright simulates both failure and success without sending mail.
 - Off the clock uses existing site photos. A horizontal trackpad scroll, swipe or arrow key changes the photo. Select a photo to enlarge it. Escape backs out of zoom first.

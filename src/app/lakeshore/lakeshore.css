@@ -454,6 +454,16 @@
     width: var(--pano);
   }
 }
+@media (max-width: 900px) {
+  .lake .navTools .pill {
+    padding: 0;
+    width: 42px;
+    min-height: 42px;
+  }
+  .lake .navTools .pill span {
+    display: none;
+  }
+}
 @media (max-width: 800px) {
   .lakeHero {
     --inset: clamp(0px, 96px - 10vw, 40px);
@@ -479,9 +489,7 @@
     padding-block: 12px;
     height: 74px;
     margin-bottom: -74px;
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
+    gap: 8px;
   }
   .lake .sj {
     font-size: 34px;
@@ -494,21 +502,43 @@
   }
   .lake .shoreNav nav a {
     font-size: 14px;
-    padding-inline: clamp(6px, 2.25vw, 18px);
+    padding-inline: clamp(8px, 5vw - 16px, 18px);
   }
-  .lake .navTools .pill {
-    padding: 0;
-    width: 42px;
-    min-height: 42px;
+}
+/* Keep the same centred link row on every phone page. Inner pages use
+   the left slot for lighting. Home already has its own lighting picker. */
+@media (max-width: 500px) {
+  .lake .shoreNav {
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    gap: 6px;
   }
-  .lake .navTools .pill span {
+  .lake .sj {
+    justify-self: center;
+  }
+  .lake .shoreNav:has(.lightMenu) .sj {
     display: none;
+  }
+  .lake .lightMenu {
+    position: absolute;
+    left: 0;
+    top: 16px;
+  }
+  .lake .lightMenu .picker {
+    left: 0;
+    right: auto;
+  }
+  .lake .shoreNav nav {
+    grid-column: 2;
+    width: min(100%, 300px);
+    justify-self: center;
+  }
+  .lake .shoreNav nav a {
+    flex: 1 1 auto;
+    min-width: 32px;
+    padding-inline: 0;
   }
 }
 @media (max-width: 445px) {
-  .lake .shoreNav:has(.lightMenu) nav a {
-    padding-inline: 6px;
-  }
   .lake .sunPanel {
     padding: 16px;
   }
@@ -517,11 +547,12 @@
   }
 }
 @media (max-width: 365px) {
-  .lake .shoreNav:has(.lightMenu) .sj {
-    display: none;
+  .lake .shoreNav {
+    width: calc(100% - 16px);
+    gap: 4px;
   }
   .lake .shoreNav nav a {
-    padding-inline: 6px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

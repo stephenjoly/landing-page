@@ -134,6 +134,7 @@ function LightingMenu() {
 
 const nav = [
   ['Home', ''],
+  ['About', '/about'],
   ['Work', '/work'],
   ['Lately', '/lately'],
   ['CV', '/cv'],
