@@ -159,12 +159,25 @@
   display: flex;
   gap: 4px;
   padding: 4px;
+  isolation: isolate;
 }
 .lake .shoreNav nav a {
+  position: relative;
   border-radius: 999px;
   min-height: 42px;
 }
-.lake .shoreNav nav a:is([aria-current], :hover),
+.lake .navPill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.lake .shoreNav nav a:not([aria-current]):hover {
+  color: var(--aquaInk);
+}
+.lake .shoreNav nav:not(:has([data-pending])) a[aria-current] .navPill,
+.lake .navPill[data-pending],
 .lake .picker button[aria-pressed='true'][data-choice='auto'] {
   background: linear-gradient(
     155deg,

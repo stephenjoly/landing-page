@@ -19,6 +19,7 @@ The six routes are unlisted and ask crawlers to skip indexing. Anyone who knows 
 
 ## Content and release boundaries
 
+- The glass highlight slides between the five navigation links and stretches slightly in transit. It follows pending navigation, keyboard input and browser history. Reduced motion switches the highlight instantly.
 - About at `/lakeshore/about` pairs the existing portrait with a short bio, a link to the preview CV and the same Off the clock gallery as Home. All five navigation links use text labels. On phones, the lighting control on inner pages takes the place of the SJ monogram so the links stay centred.
 - Work reads the existing project catalogue. Case studies open the site's existing project details. The preview CV uses the shorter profile copy in `cv/chapters.ts`, with nine section links, employer logos and the same public résumé PDF. The existing `/cv` is unchanged.
 - Get in touch stays within the preview at `/lakeshore/contact`. The time above the form is always Toronto's current time, even with a manually selected lighting preset. It reuses the site's existing contact validation, endpoint and confirmation. Playwright simulates both failure and success without sending mail.

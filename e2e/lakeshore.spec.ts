@@ -307,6 +307,56 @@ test('Off the clock responds to a two-finger scroll, zoom and Escape', async ({
   await expect(album).toBeHidden()
 })
 
+test('The glass highlight stretches, retargets mid-slide and follows Back', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await start(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const current = nav.locator('[aria-current="page"]')
+  const glass = current.locator('.navPill')
+  const bounds = () =>
+    glass.evaluate((el) => {
+      const { x, width } = el.getBoundingClientRect()
+      return { x, width }
+    })
+  // Freeze each slide before paint so this also works on slow CI runners.
+  await nav.evaluate((row) => {
+    new MutationObserver(() => {
+      for (const a of row.getAnimations({ subtree: true })) {
+        if (a.id !== 'lakeshore-nav' || a.playState === 'paused') continue
+        a.pause()
+        a.currentTime = Number(a.effect?.getTiming().duration) * 0.32
+      }
+    }).observe(row, { subtree: true, attributes: true })
+  })
+  const home = await bounds()
+  await nav.getByText('About').click()
+  await expect(current).toHaveText('About')
+  const moving = await bounds()
+  const about = await current.boundingBox()
+  if (!about) throw Error('Missing About link')
+  expect(moving.x).toBeGreaterThan(home.x)
+  expect(moving.x).toBeLessThan(about.x)
+  expect(moving.width).toBeGreaterThan(Math.max(home.width, about.width))
+
+  await nav.getByText('CV').press('Enter')
+  await expect(current).toHaveText('CV')
+  await glass.evaluate((el) => {
+    el.getAnimations()[0].currentTime = 0
+  })
+  const resumed = await bounds()
+  expect(Math.abs(resumed.x - moving.x)).toBeLessThan(1)
+  expect(Math.abs(resumed.width - moving.width)).toBeLessThan(1)
+  await glass.evaluate((el) => el.getAnimations()[0].finish())
+  const cv = await bounds()
+  await page.goBack()
+  await expect(current).toHaveText('About')
+  const back = await bounds()
+  expect(back.x).toBeLessThan(cv.x)
+  expect(back.x).toBeGreaterThan(about.x)
+})
+
 test('About keeps the portrait in the page and the five links centred', async ({
   page,
 }) => {
@@ -318,6 +368,13 @@ test('About keeps the portrait in the page and the five links centred', async ({
   await expect(nav.locator('img')).toHaveCount(0)
   await nav.getByRole('link', { name: 'About' }).click()
   await expect(nav.locator('[aria-current="page"]')).toHaveText('About')
+  expect(
+    await nav.evaluate((row) =>
+      row
+        .getAnimations({ subtree: true })
+        .some((a) => a.id === 'lakeshore-nav'),
+    ),
+  ).toBe(false)
   const portrait = page.getByRole('img', { name: 'Portrait of Stephen Joly' })
   await expect(portrait).toBeVisible()
   await portrait.evaluate((img: HTMLImageElement) => img.decode())

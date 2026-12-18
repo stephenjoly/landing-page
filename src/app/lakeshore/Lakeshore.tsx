@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react'
 import { usePathname } from 'next/navigation'
-import Link from 'next/link'
+import Link, { useLinkStatus } from 'next/link'
 import {
   lights,
   sceneSun,
@@ -139,6 +139,88 @@ const nav = [
   ['Lately', '/lately'],
   ['CV', '/cv'],
 ]
+
+// A pending Link can move the glass before its page finishes loading.
+// aria-current always describes the page that has actually opened.
+function NavPill({ sync }: { sync: () => void }) {
+  const { pending } = useLinkStatus()
+  useLayoutEffect(sync, [pending, sync])
+  return (
+    <span
+      className="navPill"
+      aria-hidden="true"
+      data-pending={pending || undefined}
+    />
+  )
+}
+
+function MainNavigation({ path }: { path: string }) {
+  const row = useRef<HTMLElement>(null)
+  const previous = useRef<HTMLSpanElement | null>(null)
+
+  const sync = useCallback(() => {
+    if (!row.current) return
+    const next =
+      row.current.querySelector<HTMLSpanElement>('.navPill[data-pending]') ??
+      row.current.querySelector<HTMLSpanElement>('a[aria-current] .navPill')
+    const last = previous.current
+    previous.current = next
+    if (!last || last === next) return
+
+    // Read the glass where it actually is before interrupting a move.
+    // The links stay still and supply the final geometry at every width.
+    const from = last.getBoundingClientRect()
+    last.getAnimations?.().forEach((animation) => animation.cancel())
+    if (
+      !next?.animate ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
+
+    const to = next.getBoundingClientRect()
+    if (!from.width || !to.width) return
+    const delta = from.left + from.width / 2 - (to.left + to.width / 2)
+    const distance = Math.abs(delta)
+    const stretch = Math.min(distance * 0.32, to.width * 0.42)
+    const midWidth = Math.min(
+      (from.width + to.width) / 2 + stretch,
+      to.width * 1.55,
+    )
+    next.animate(
+      [
+        {
+          transform: `translateX(${delta}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+        },
+        {
+          transform: `translateX(${delta / 2}px) scale(${midWidth / to.width}, 0.95)`,
+        },
+        { transform: 'translateX(0) scale(1)' },
+      ],
+      {
+        id: 'lakeshore-nav',
+        duration: Math.min(460, 320 + distance * 0.55),
+        easing: 'cubic-bezier(0.3, 0.04, 0.2, 1)',
+      },
+    )
+  }, [])
+  useLayoutEffect(sync, [path, sync])
+
+  return (
+    <nav ref={row} aria-label="Main" className="frost">
+      {nav.map(([title, url]) => (
+        <Link
+          key={title}
+          href={'/lakeshore' + url}
+          aria-current={path === '/lakeshore' + url ? 'page' : undefined}
+        >
+          <NavPill sync={sync} />
+          {title}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
 export function Lakeshore({ children }: { children: ReactNode }) {
   const path = usePathname()
   const root = useRef<HTMLDivElement>(null)
@@ -273,17 +355,7 @@ export function Lakeshore({ children }: { children: ReactNode }) {
           <Link className="sj" href="/lakeshore" aria-label="Stephen Joly home">
             SJ
           </Link>
-          <nav aria-label="Main" className="frost">
-            {nav.map(([title, url]) => (
-              <Link
-                key={title}
-                href={'/lakeshore' + url}
-                aria-current={path === '/lakeshore' + url ? 'page' : undefined}
-              >
-                {title}
-              </Link>
-            ))}
-          </nav>
+          <MainNavigation path={path} />
           <div className="navTools">
             {path !== '/lakeshore' && <LightingMenu />}
             <Link
