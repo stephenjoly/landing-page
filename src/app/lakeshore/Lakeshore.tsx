@@ -355,7 +355,11 @@ export function Lakeshore({ children }: { children: ReactNode }) {
           <Link className="sj" href="/lakeshore" aria-label="Stephen Joly home">
             SJ
           </Link>
-          <MainNavigation path={path} />
+          <MainNavigation
+            path={
+              path.startsWith('/lakeshore/work/') ? '/lakeshore/work' : path
+            }
+          />
           <div className="navTools">
             {path !== '/lakeshore' && <LightingMenu />}
             <Link
@@ -410,9 +414,9 @@ export function Lakeshore({ children }: { children: ReactNode }) {
                 {p.label} ↗
               </a>
             ))}
-          <a href="#lake-top" className="frost pill">
+          <Link href="#lake-top" className="frost pill">
             Back to top
-          </a>
+          </Link>
         </footer>
       </div>
     </Context.Provider>

@@ -393,21 +393,21 @@ export function Activity({ data }: { data: Snapshot }) {
         <Families summary={summary} />
         <section className="practice">
           <h2>AI in practice</h2>
-          <a href="/projects?tab=consulting&case=job-architecture-total-rewards">
+          <Link href="/lakeshore/work/job-architecture-total-rewards">
             <h3>Matching jobs for a pay review ↗</h3>
             <p>
               I used Python and generative AI to match roles across employers.
               The tool reached 90% accuracy and saved over $17,000 on the
               project.
             </p>
-          </a>
-          <a href="https://github.com/stephenjoly/social-knowledge">
+          </Link>
+          <Link href="/lakeshore/work/social-knowledge">
             <h3>Searching my video archive ↗</h3>
             <p>
               I built Social Knowledge to transcribe saved videos. Now I can
               find a clip by searching for a phrase I remember.
             </p>
-          </a>
+          </Link>
           <small>
             {data.example
               ? 'These figures are examples. No personal accounts are connected.'

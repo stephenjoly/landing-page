@@ -2,7 +2,7 @@
 
 Use the Node version in `.nvmrc`, run `npm ci` and `npm run dev`, then open [Lakeshore](http://localhost:3000/lakeshore). The first build downloads DM Sans and EB Garamond through Next's font loader. Visitors get the fonts from this site.
 
-The six routes are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
+The six main pages and the individual project stories are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
 
 ## Try the Toronto clock
 
@@ -17,11 +17,19 @@ The six routes are unlisted and ask crawlers to skip indexing. Anyone who knows 
 
 `waterfront.js` draws the city on a canvas and uses WebGL for the water when available. A 2D path works without WebGL. Reduced motion disables the continuous animation and preset glide. The CV uses a still version of the same scene. The skyline caches at most two city layers as the light changes.
 
+## Work
+
+The Work page features three consulting case studies and the Social Knowledge app. The index starts with eight entries. Search checks the full selected category, including collapsed rows. Filters, expansion and search text stay in memory while a reader visits stories within Work.
+
+The build generates `/lakeshore/work/[slug]` from the 29 consulting records in `src/app/projects/data.ts` and the Social Knowledge entry. Edit the four featured narratives in `src/app/lakeshore/work/stories.tsx`. The other consulting articles render the existing brief, contributions and outcome. Other software entries retain their own external links or in-progress status. Home and Lately open the corresponding Lakeshore stories. The public `/projects` reader and its deep links are unchanged.
+
+The airport scene is an original illustration of an unnamed airport. The inbox image comes from the [Social Knowledge demo](https://github.com/stephenjoly/social-knowledge/blob/main/docs/screenshots/inbox-framed.png) and uses synthetic clips. Keep estimated annual savings separate from measured project outcomes. The CRM calculator illustrates processing time at two hours or 15 seconds per run and excludes review and delivery.
+
 ## Content and release boundaries
 
 - The glass highlight slides between the five navigation links and stretches slightly in transit. It follows pending navigation, keyboard input and browser history. Reduced motion switches the highlight instantly.
 - About at `/lakeshore/about` pairs the existing portrait with a short bio, a link to the preview CV and the same Off the clock gallery as Home. All five navigation links use text labels. On phones, the lighting control on inner pages takes the place of the SJ monogram so the links stay centred.
-- Work reads the existing project catalogue. Case studies open the site's existing project details. The preview CV uses the shorter profile copy in `cv/chapters.ts`, with nine section links, employer logos and the same public résumé PDF. The existing `/cv` is unchanged.
+- The preview CV uses the shorter profile copy in `cv/chapters.ts`, with nine section links, employer logos and the same public résumé PDF. The existing `/cv` is unchanged.
 - Get in touch stays within the preview at `/lakeshore/contact`. The time above the form is always Toronto's current time, even with a manually selected lighting preset. It reuses the site's existing contact validation, endpoint and confirmation. Playwright simulates both failure and success without sending mail.
 - Off the clock uses existing site photos. A horizontal trackpad scroll, swipe or arrow key changes the photo. Select a photo to enlarge it. Escape backs out of zoom first.
 - Lately and the home strip read the same dated snapshot. The 7-day and 30-day selectors update totals and model shares. Move over the chart, tap it or use the arrow keys to read daily values. Open a model family for its breakdown.

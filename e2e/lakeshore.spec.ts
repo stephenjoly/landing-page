@@ -398,6 +398,114 @@ test('About keeps the portrait in the page and the five links centred', async ({
   await expect(page.locator('.lake')).toHaveAttribute('data-light', 'night')
 })
 
+test('The featured Work stories keep the Lakeshore navigation and lighting', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const current = nav.locator('[aria-current="page"]')
+  const base = '/lakeshore/work/'
+  const openStudy = async (slug: string) => {
+    await expect(page).toHaveURL(new RegExp(base + slug + '$'))
+    await expect(current).toHaveText('Work')
+    await expect(page.locator('.lake')).toHaveAttribute('data-light', 'night')
+    await expect(page.locator('meta[name=robots]')).toHaveAttribute(
+      'content',
+      /noindex/,
+    )
+    await expect(page.locator('article h1')).toBeInViewport()
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390)
+  }
+  await page.getByRole('button', { name: 'Night', exact: true }).click()
+  await page
+    .getByRole('link', { name: /Matching jobs across employers/ })
+    .click()
+  await openStudy('job-architecture-total-rewards')
+  await expect(page.locator('.studyText')).toContainText(
+    '18 collective agreements',
+  )
+  await expect(page.locator('.studyNote')).toContainText('projected')
+  await page.getByRole('link', { name: /Read next/ }).click()
+  await openStudy('crm-reporting-automation')
+  const runs = page.getByRole('slider', { name: /Report runs/ })
+  await expect(page.locator('.timeStudy dd')).toHaveText(['2 hours', '15 sec'])
+  await runs.press('ArrowRight')
+  await expect(page.locator('.timeStudy dd')).toHaveText(['4 hours', '30 sec'])
+  await runs.press('End')
+  await expect(page.locator('.timeStudy dd')).toHaveText([
+    '104 hours',
+    '13 min',
+  ])
+  await page.getByRole('link', { name: /Read next/ }).click()
+  await openStudy('social-knowledge')
+  await expect(
+    page.getByRole('link', { name: /View on GitHub/ }),
+  ).toHaveAttribute('href', 'https://github.com/stephenjoly/social-knowledge')
+  await page.getByRole('link', { name: /Read next/ }).click()
+  await openStudy('airport-workforce-readiness')
+  await expect(page.locator('.studySteps li')).toHaveCount(3)
+  await nav.getByText('Lately').click()
+  await expect(page.locator('.practice a')).toHaveCount(2)
+  await expect(page.locator('.practice a').first()).toHaveAttribute(
+    'href',
+    base + 'job-architecture-total-rewards',
+  )
+  await expect(page.locator('.practice a').last()).toHaveAttribute(
+    'href',
+    base + 'social-knowledge',
+  )
+})
+
+test('The Work index keeps its filters and position in the catalogue on Back', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/lakeshore/work')
+  await page.getByRole('button', { name: /Consulting/ }).click()
+  await expect(page.locator('.projectGrid a')).toHaveCount(3)
+  await page.getByRole('link', { name: /Index \(29\)/ }).click()
+  const expand = page.getByRole('button', { name: /Show all 29/ })
+  await expand.click()
+  const links = page.locator('.projectRow a')
+  const hrefs = await links.evaluateAll((nodes) =>
+    nodes.map((n) => n.getAttribute('href')),
+  )
+  expect(new Set(hrefs).size).toBe(29)
+  expect(
+    hrefs.every((value) => value?.startsWith('/lakeshore/work/')),
+  ).toBeTruthy()
+  const search = page.getByRole('searchbox')
+  await search.fill('compliance transformation')
+  await expect(links).toHaveCount(1)
+  await links.first().click()
+  await expect(page.locator('article h1')).toHaveText(
+    'Global compliance transformation',
+  )
+  await expect(page.locator('article')).toContainText('393')
+  await page.goBack()
+  await expect(search).toHaveValue('compliance transformation')
+  await expect(
+    page.getByRole('button', { name: /Consulting/ }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await search.clear()
+  await expect(links).toHaveCount(29)
+  await search.fill('no-such-project')
+  await expect(page.locator('#index')).toContainText('No projects matched')
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.locator('#index [role=status]')).toContainText(
+    '38 projects',
+  )
+  await search.fill('Social Knowledge')
+  await expect(links).toHaveAttribute(
+    'href',
+    '/lakeshore/work/social-knowledge',
+  )
+})
+
 test('The main routes fit a phone and preserve the selected lighting', async ({
   page,
 }) => {

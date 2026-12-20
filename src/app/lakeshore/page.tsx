@@ -65,7 +65,7 @@ export default function LakeshoreHome() {
           </div>
           <Link
             className="lakeStory"
-            href="/projects?tab=consulting&case=job-architecture-total-rewards"
+            href="/lakeshore/work/job-architecture-total-rewards"
           >
             <div className="art">
               <MatchArt />
@@ -80,10 +80,7 @@ export default function LakeshoreHome() {
             </div>
             <span>↗</span>
           </Link>
-          <a
-            className="lakeStory"
-            href="https://github.com/stephenjoly/social-knowledge"
-          >
+          <Link className="lakeStory" href="/lakeshore/work/social-knowledge">
             <div className="art">
               <LibraryArt />
             </div>
@@ -96,7 +93,7 @@ export default function LakeshoreHome() {
               </p>
             </div>
             <span>↗</span>
-          </a>
+          </Link>
         </section>
         <ActivityStrip data={getActivity()} />
         <div className="lakePair">

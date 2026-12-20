@@ -572,7 +572,6 @@
   .lake .pill,
   .lake .picker span,
   .lake .lakeStory .art,
-  .lake .projectGrid .art,
   .lake .lakeLead :is(h1, p) {
     transition:
       transform 0.22s ease,
@@ -612,16 +611,14 @@
   font-size: 15px;
   font-weight: 540;
 }
-.lake
-  :is(.headingLine, .lakePair, .projectGrid, .projectRow, footer)
-  a:not(.pill):hover,
+.lake :is(.headingLine, .lakePair, footer) a:not(.pill):hover,
 .lake .lakeStory:hover h3 {
   color: var(--aquaInk);
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
 }
-.lake :is(.lakePair, .lakeStory, .projectRow, .projectGrid) p {
+.lake :is(.lakePair, .lakeStory) p {
   color: var(--secondaryInk);
   margin-top: 8px;
   text-wrap: pretty;
@@ -659,57 +656,52 @@
   width: 100%;
   height: 100%;
 }
-.lake .libraryArt {
-  background: radial-gradient(
-      ellipse at 30% 100%,
-      var(--cityEdge),
-      transparent 75%
-    ),
-    linear-gradient(140deg, var(--lakesky), var(--water));
-  padding: 6% 12% 0;
-  color: var(--nib);
-  font-size: 3cqw;
+.lake .art img {
+  object-fit: cover;
 }
-.lake .libraryArt > div {
-  background: var(--linen);
-  padding: 6% 8%;
-  box-shadow: var(--shadow);
-  border-radius: 5cqw;
+.lake .art .archivePrint {
+  object-position: 50% 0;
 }
-.lake .libraryArt strong {
-  display: block;
-  font: 550 5cqw var(--lake-serif);
+.lake .matchPrint,
+.lake .timePrint {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
 }
-.lake .libraryArt span {
-  display: block;
-  background: var(--mist);
-  color: var(--secondaryInk);
-  margin: 4% auto;
-  border-radius: 999px;
-  padding: 0.8cqw 2.2cqw;
+.lake .matchPrint {
+  background: radial-gradient(ellipse at 12% 112%, #2b8cbd, transparent 65%),
+    radial-gradient(ellipse at 90% -20%, #6265ab, transparent 67%), #0c2552;
 }
-.lake .libraryArt div div {
-  display: flex;
-  align-items: center;
-  gap: 2cqw;
-  border-top: 1px solid var(--faintRule);
-  padding: 1.7cqw 0;
+.lake .matchPrint svg,
+.lake .timePrint svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
 }
-.lake .libraryArt i {
-  background: linear-gradient(
-    130deg,
-    #6197ce,
-    #134783 35%,
-    #f6b683 60%,
-    #193b71
-  );
-  background-size: 200%;
-  width: 10cqw;
-  height: 6cqw;
-  border-radius: 1.5cqw;
+.lake .matchPrint span {
+  font: italic 480 22cqw/1 var(--lake-serif);
+  color: #fff;
+  letter-spacing: -0.07em;
+  text-shadow:
+    0 2px 12px #071a46ba,
+    0 0 32px #00123880;
+  font-variant-numeric: lining-nums;
 }
-.lake .libraryArt small {
-  margin-left: auto;
+.lake .matchPrint em {
+  font-size: 0.74em;
+  margin-left: 0.06em;
+}
+.lake .timePrint {
+  color: #132947;
+  background: radial-gradient(ellipse at 30% 10%, #ffe7b2, transparent 70%),
+    linear-gradient(150deg, #ffd899, #ed9867);
+}
+.lake .timePrint span {
+  font: italic 520 7cqw/1 var(--lake-serif);
+  letter-spacing: -0.045em;
+  transform: translateY(75%);
 }
 .lake .lakePair {
   display: grid;
@@ -828,8 +820,7 @@
   color: var(--secondaryInk);
   font-size: 14px;
 }
-.lake .activityStrip > small,
-.lake #index > small {
+.lake .activityStrip > small {
   display: block;
   margin-block: 14px;
   color: var(--secondaryInk);
@@ -856,49 +847,6 @@
 }
 .lake .segments button[aria-pressed='false']:hover {
   color: var(--aquaInk);
-}
-.lake .projectGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 52px 32px;
-}
-.lake .projectGrid h2 {
-  margin-top: 22px;
-  font-size: 32px;
-}
-.lake .projectGrid a:hover p {
-  text-decoration: none;
-}
-.lake #index {
-  scroll-margin-top: 112px;
-  margin-top: 96px;
-}
-.lake #index input {
-  max-width: 100%;
-  border-radius: 99px;
-  background: var(--mist);
-  padding: 12px 18px;
-  color: var(--nib);
-}
-.lake #index input::placeholder {
-  color: var(--secondaryInk);
-}
-.lake .projectRow {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  column-gap: 20px;
-  border-top: 1px solid var(--faintRule);
-  padding: 24px 0;
-}
-.lake .projectRow :is(a, strong) {
-  font-weight: 560;
-  font-size: 20px;
-  letter-spacing: -0.03em;
-}
-.lake .projectRow p {
-  grid-column: 1/-1;
-  max-width: 680px;
 }
 .lake dialog {
   position: fixed;
@@ -1028,7 +976,6 @@ body:has(.lake dialog[open]) {
 }
 @media (max-width: 700px) {
   .lake .lakePair,
-  .lake .projectGrid,
   .lake .measures {
     grid-template-columns: 1fr;
   }

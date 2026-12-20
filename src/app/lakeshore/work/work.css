@@ -1,0 +1,602 @@
+/* Work follows the same 900px column as the rest of Lakeshore. */
+.lake .workPage {
+  padding-top: clamp(120px, 16vh, 144px);
+  overflow: visible;
+}
+.lake .workIntro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 15px;
+  column-gap: 16px;
+  margin-bottom: clamp(26px, 4.4vh, 40px);
+}
+.lake .workIntro .segments {
+  justify-self: end;
+}
+.lake .workIntro > p,
+.lake .storyLabel p {
+  color: var(--secondaryInk);
+  text-wrap: pretty;
+}
+.lake .workIntro > p {
+  font-size: 17px;
+}
+.lake .workIntro > a {
+  justify-self: end;
+  color: var(--harbour);
+  font-size: 15px;
+  font-weight: 540;
+}
+.lake .workIntro > a span {
+  margin-left: 5px;
+}
+.lake .projectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 72px 36px;
+}
+.lake .projectGrid > div:first-child,
+.lake .projectGrid > [data-story='social-knowledge'] {
+  grid-column: 1/-1;
+}
+.lake .workFeature {
+  display: block;
+  border-radius: 24px;
+}
+.lake .workFeature .art {
+  margin-bottom: 24px;
+}
+.lake
+  :is(
+    .projectGrid [data-story='airport-workforce-readiness'] .art,
+    .studyCover
+  ) {
+  border-radius: 32px;
+  aspect-ratio: 2.4;
+}
+.lake .storyLabel h2 {
+  font-size: clamp(28px, 3.5vw, 34px);
+  margin: 9px 0 12px;
+  text-wrap: pretty;
+}
+.lake .storyLabel small {
+  font-size: 14px;
+  font-weight: 520;
+}
+.lake .storyLabel p {
+  max-width: 580px;
+}
+.lake .readStudy {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--harbour);
+  margin-top: 18px;
+}
+.lake .readStudy span {
+  font-size: 1.28em;
+  line-height: 1;
+}
+.lake .projectGrid > div:first-child .storyLabel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 30px;
+}
+.lake .projectGrid > div:first-child .storyLabel h2 {
+  font-size: clamp(34px, 4vw, 47px);
+}
+.lake .projectGrid > div:first-child .readStudy {
+  grid-column: 2;
+  grid-row: 1/4;
+  border-radius: 99px;
+  padding: 14px 21px;
+  margin: 0;
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  color: var(--nib);
+}
+.lake
+  .projectGrid
+  > [data-story='social-knowledge']:not(:first-child)
+  .workFeature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 36px;
+}
+.lake .projectGrid > [data-story='social-knowledge'] .art {
+  aspect-ratio: 1.65;
+  margin-bottom: 0;
+}
+.lake .projectGrid > [data-story='social-knowledge']:first-child .art {
+  aspect-ratio: 2.4;
+  margin-bottom: 24px;
+}
+
+/* Project index */
+.lake #index {
+  scroll-margin-top: 110px;
+  margin-top: 108px;
+}
+.lake #index .headingLine {
+  margin-bottom: 18px;
+}
+.lake .findProject {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px;
+  min-height: 46px;
+  border-radius: 99px;
+  background: var(--mist);
+  color: var(--secondaryInk);
+  max-width: 100%;
+}
+.lake .findProject input {
+  color: var(--nib);
+  outline: none;
+  min-width: 0;
+  width: 210px;
+}
+.lake .findProject:focus-within {
+  outline: 2px solid var(--aquaInk);
+  outline-offset: 3px;
+}
+.lake .findProject input::placeholder {
+  color: var(--secondaryInk);
+}
+.lake .indexCount {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 32px;
+  color: var(--secondaryInk);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.lake .indexCount button {
+  color: var(--harbour);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lake .projectRow {
+  border-block-start: 1px solid var(--faintRule);
+}
+.lake .projectRow > * {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(168px, 30%) 92px 24px;
+  column-gap: 18px;
+  padding-block: 20px;
+}
+.lake .projectRow p {
+  grid-column: 1/-1;
+  margin-top: 6px;
+  max-width: 640px;
+  font-size: 15px;
+  color: var(--secondaryInk);
+}
+.lake .projectRow strong {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  font-weight: 540;
+}
+.lake .projectRow span,
+.lake .projectRow small {
+  color: var(--secondaryInk);
+  font-size: 14px;
+}
+.lake .projectRow small {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.lake .projectRow span.projectArrow {
+  color: var(--harbour);
+  font-size: 20px;
+  text-align: center;
+}
+.lake .projectRow a:hover strong,
+.lake .workFeature:hover h2,
+.lake .continueStudy a:hover h2 {
+  color: var(--harbour);
+}
+.lake .expandIndex {
+  display: flex;
+  width: fit-content;
+  margin: 32px auto 0;
+}
+.lake .workIntro > a:hover,
+.lake .studyRail a:hover,
+.lake .continueStudy > a:last-child:hover {
+  text-underline-offset: 5px;
+  text-decoration: underline;
+}
+/* Case study reader */
+.lake .workStudy {
+  padding-top: 132px;
+}
+.lake .studyRail,
+.lake .continueStudy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 15px;
+}
+.lake .studyRail > span {
+  text-align: right;
+  color: var(--secondaryInk);
+  font-size: 14px;
+}
+.lake .studyRail a,
+.lake .continueStudy > a:last-child {
+  color: var(--harbour);
+  font-weight: 540;
+  white-space: nowrap;
+  padding-block: 12px;
+}
+.lake .studyRail a span {
+  margin-right: 6px;
+}
+.lake .studyHead {
+  text-align: center;
+  margin: 46px auto;
+}
+.lake .studyHead h1 {
+  font-size: clamp(44px, 6.4vw, 67px);
+}
+.lake .studyHead p {
+  max-width: 670px;
+  margin: 22px auto 0;
+  color: var(--secondaryInk);
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.lake .studyText {
+  max-width: 636px;
+  margin: 64px auto 0;
+  font-size: 18px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.lake .studyText h2 {
+  font-size: clamp(31px, 4.25vw, 39px);
+  margin-block: 60px 20px;
+  text-wrap: pretty;
+}
+.lake .studyText :is(p, ul) {
+  margin-block: 18px;
+}
+.lake .studyText ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.lake .studyText ul li {
+  margin-top: 14px;
+  padding-left: 6px;
+}
+.lake .studyText ul ::marker {
+  color: var(--harbour);
+}
+.lake .studySteps {
+  counter-reset: study;
+  margin-top: 28px;
+}
+.lake .studySteps li {
+  counter-increment: study;
+  position: relative;
+  border-block-start: 1px solid var(--faintRule);
+  padding: 21px 0 24px 66px;
+  color: var(--secondaryInk);
+  font-size: 17px;
+}
+.lake .studySteps li:last-child {
+  border-block-end: 1px solid var(--faintRule);
+}
+.lake .studySteps li::before {
+  content: counter(study, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 19px;
+  font: italic 500 33px/1 var(--lake-serif);
+  color: var(--harbour);
+}
+.lake .studySteps h3 {
+  margin-bottom: 7px;
+  color: var(--nib);
+}
+.lake .studyText .studyNote,
+.lake .studyText figcaption {
+  font-size: 15px;
+  color: var(--secondaryInk);
+}
+.lake .studyText .studyNote {
+  border-top: 1px solid var(--faintRule);
+  padding-top: 18px;
+  margin-top: 28px;
+}
+.lake .studyText figure {
+  margin-block: 36px;
+}
+.lake .studyText figcaption {
+  margin-top: 16px;
+  line-height: 1.5;
+}
+.lake .archiveFigure a {
+  display: block;
+  cursor: zoom-in;
+  border-radius: 22px;
+}
+.lake .archiveFigure img {
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.lake .studyText .pill {
+  margin-top: 12px;
+}
+.lake .timeStudy {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--lakeEdge);
+  background: linear-gradient(120deg, var(--skyLight), var(--linen));
+  border-radius: 26px;
+}
+.lake .timeStudy label {
+  font-weight: 570;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lake .timeStudy output {
+  color: var(--harbour);
+}
+.lake .timeStudy input {
+  width: 100%;
+  height: 40px;
+  accent-color: var(--harbour);
+  cursor: pointer;
+}
+.lake .timeStudy dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.lake .timeStudy dt {
+  font-size: 15px;
+  color: var(--secondaryInk);
+}
+.lake .timeStudy dd {
+  font: 500 clamp(26px, 4vw, 42px) / 1.25 var(--lake-serif);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.04em;
+}
+.lake .continueStudy {
+  margin-top: 88px;
+  border-top: 1px solid var(--faintRule);
+  padding-top: 34px;
+}
+.lake .continueStudy > a:first-child {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.lake .continueStudy .art {
+  width: 148px;
+  flex-shrink: 0;
+  border-radius: 15px;
+}
+.lake .continueStudy h2 {
+  font-size: 29px;
+  margin-top: 5px;
+}
+.lake .continueStudy > a:first-child > span {
+  font-size: 22px;
+  color: var(--harbour);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake .projectGrid,
+  .lake .studyHead,
+  .lake .studyCover {
+    animation: workArrival 0.46s cubic-bezier(0.22, 0.68, 0.26, 1) both;
+  }
+  .lake .studyCover {
+    animation-delay: 0.06s;
+  }
+  .lake .workFeature .art > *,
+  .lake .readStudy span,
+  .lake .projectRow span.projectArrow {
+    transition: transform 0.45s cubic-bezier(0.22, 0.68, 0.26, 1);
+  }
+  .lake .workFeature:is(:hover, :focus-visible) .art > * {
+    transform: scale(1.025);
+  }
+  .lake .workFeature:is(:hover, :focus-visible) .readStudy span,
+  .lake .projectRow a:hover span.projectArrow {
+    transform: translateX(4px);
+  }
+}
+@keyframes workArrival {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 820px) {
+  .lake .workIntro {
+    grid-template-columns: 1fr auto;
+  }
+  .lake .workIntro .segments {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .lake .workIntro p {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .lake .workIntro a {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .lake .studyHead {
+    margin: 36px auto;
+  }
+}
+@media (max-width: 700px) {
+  .lake .workPage {
+    padding-top: 110px;
+  }
+  .lake .workIntro {
+    gap: 12px 4px;
+    margin-bottom: 28px;
+  }
+  .lake .workIntro p {
+    font-size: 16px;
+    margin: 0 0 8px;
+  }
+  .lake .workIntro a {
+    font-size: 14px;
+  }
+  .lake .workIntro .segments button {
+    padding: 11px clamp(8px, 3vw, 19px);
+  }
+  .lake .projectGrid,
+  .lake
+    .projectGrid
+    > [data-story='social-knowledge']:not(:first-child)
+    .workFeature {
+    display: block;
+  }
+  .lake .projectGrid > div + div {
+    margin-top: 52px;
+  }
+  .lake .projectGrid > div:first-child .workFeature .art,
+  .lake .projectGrid .workFeature .art,
+  .lake .workStudy .studyCover {
+    aspect-ratio: 1.8;
+    border-radius: 22px;
+    margin-bottom: 19px;
+  }
+  .lake .projectGrid > div:first-child .storyLabel {
+    display: block;
+  }
+  .lake .projectGrid > div:first-child .readStudy {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    color: var(--harbour);
+    margin-top: 14px;
+  }
+  .lake .projectGrid > div:first-child .storyLabel h2,
+  .lake .storyLabel h2 {
+    font-size: 31px;
+    margin-block: 6px 9px;
+  }
+  .lake .projectGrid [data-story='social-knowledge'] .workFeature .art {
+    margin-bottom: 19px;
+  }
+  .lake .storyLabel p {
+    font-size: 16px;
+  }
+  .lake .readStudy {
+    margin-top: 14px;
+  }
+  .lake #index {
+    margin-top: 68px;
+    scroll-margin-top: 86px;
+  }
+  .lake .projectRow > * {
+    grid-template-columns: 1fr auto 20px;
+    gap: 3px 10px;
+    padding: 16px 0;
+  }
+  .lake .projectRow strong {
+    grid-column: 1/3;
+    font-size: 17px;
+  }
+  .lake .projectRow span.projectArrow {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .lake .projectRow :is(small, span) {
+    font-size: 13px;
+  }
+
+  .lake .studyRail {
+    gap: 16px;
+  }
+  .lake .studyRail > span {
+    text-wrap: balance;
+    font-size: 13px;
+  }
+  .lake .workStudy {
+    padding-top: 93px;
+  }
+  .lake .studyHead p {
+    font-size: 17px;
+    margin-top: 16px;
+  }
+  .lake .studyText {
+    margin-top: 36px;
+    font-size: 17px;
+  }
+  .lake .studyText h2 {
+    margin: 42px 0 15px;
+  }
+  .lake .studySteps li {
+    padding-left: 42px;
+    font-size: 16px;
+  }
+  .lake .studySteps li::before {
+    font-size: 26px;
+    top: 22px;
+  }
+  .lake .studySteps h3 {
+    font-size: 19px;
+  }
+  .lake .continueStudy {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 54px;
+    padding-top: 24px;
+  }
+  .lake .continueStudy > a:first-child {
+    gap: 12px;
+  }
+  .lake .continueStudy h2 {
+    font-size: 24px;
+  }
+  .lake .continueStudy .art {
+    width: 90px;
+    aspect-ratio: 1.5;
+  }
+  .lake .timeStudy dl {
+    grid-template-columns: 1fr;
+  }
+  .lake .timeStudy dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lake .timeStudy dt {
+    font-size: 14px;
+  }
+}
+@media (max-width: 440px) {
+  .lake .findProject,
+  .lake .findProject input {
+    width: 100%;
+  }
+  .lake #index .headingLine {
+    margin-bottom: 8px;
+  }
+}

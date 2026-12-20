@@ -56,6 +56,9 @@ The project is primarily a frontend application. The contact form uses a Next.js
   a complementary overnight arc centred at Toronto midnight. The preview has its own
   About page with a portrait, CV layout, dated activity charts and a themed
   version of the shared contact form.
+  The Work index links to static `/lakeshore/work/[slug]` pages for the
+  consulting catalogue and Social Knowledge. Selected projects have individual
+  illustrations and narratives. Keep the public `/projects` links working.
   Existing public destinations are unchanged. Activity defaults to labelled
   examples. Keep the optional local snapshot out of public builds.
   See [the preview notes](docs/lakeshore.md) for data sources and checks.
