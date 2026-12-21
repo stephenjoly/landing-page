@@ -17,6 +17,15 @@ async function start(page: Page, utc = '2026-12-16T03:38:00Z') {
   )
 }
 
+// A desktop scrollbar may reserve part of the viewport even at phone widths.
+async function expectNoHorizontalScroll(page: Page) {
+  const { scrollWidth, contentWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    contentWidth: document.body.clientWidth,
+  }))
+  expect(scrollWidth).toBe(contentWidth)
+}
+
 test('Live, presets and the clock agree on the displayed scene', async ({
   page,
 }) => {
@@ -329,9 +338,7 @@ test('Toronto time stays local abroad, including the two 1:30s in autumn', async
       'data-renderer',
       'ink',
     )
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(390)
+    await expectNoHorizontalScroll(page)
     await page.clock.setFixedTime(new Date('2026-11-02T05:01:00Z'))
     await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
     await expect(slider).toHaveAttribute('max', '1439')
@@ -493,7 +500,8 @@ test('About keeps the portrait in the page and the five links centred', async ({
     await page.setViewportSize({ width, height: 844 })
     const box = await nav.boundingBox()
     if (!box) throw Error('Missing navigation')
-    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1)
+    const contentWidth = await page.evaluate(() => document.body.clientWidth)
+    expect(Math.abs(box.x + box.width / 2 - contentWidth / 2)).toBeLessThan(1)
     for (const link of await links.all()) await expect(link).toBeInViewport()
   }
   await page.locator('summary[aria-label="Choose lighting"]').click()
@@ -527,9 +535,7 @@ test('The featured Work stories keep the Lakeshore navigation and lighting', asy
       /noindex/,
     )
     await expect(page.locator('article h1')).toBeInViewport()
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(390)
+    await expectNoHorizontalScroll(page)
   }
   await page.getByRole('button', { name: 'Night', exact: true }).click()
   await page
@@ -625,11 +631,7 @@ test('The main routes fit a phone and preserve the selected lighting', async ({
   page.on('pageerror', (e) => errors.push(e.message))
   await start(page)
   const nav = page.getByRole('navigation', { name: 'Main' })
-  const checkWidth = async () =>
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(375)
-  await checkWidth()
+  await expectNoHorizontalScroll(page)
   await page.getByRole('button', { name: 'Noon' }).click()
   await nav.getByText('Work').click()
   await expect(page.locator('.projectGrid a')).toHaveCount(4)
@@ -638,18 +640,18 @@ test('The main routes fit a phone and preserve the selected lighting', async ({
   await expect(page.locator('.projectRow')).toHaveCount(1)
   await page.getByRole('button', { name: /Consulting/ }).click()
   await expect(page.locator('.projectGrid a')).toHaveCount(3)
-  await checkWidth()
+  await expectNoHorizontalScroll(page)
   await nav.getByText('Lately').click()
   await page.getByRole('button', { name: '7 days' }).click()
   await page.getByRole('button', { name: /GitHub contributions/ }).click()
   await expect(page.locator('figcaption')).toContainText('GitHub contributions')
   await expect(page.locator('figure .column')).toHaveCount(7)
-  await checkWidth()
+  await expectNoHorizontalScroll(page)
   await nav.getByText('CV').click()
   await expect(page.locator('#dayforce-discover')).toContainText('145')
   await expect(page.locator('#education')).toBeAttached()
   await expect(page.locator('.lake')).toHaveAttribute('data-light', 'daylight')
-  await checkWidth()
+  await expectNoHorizontalScroll(page)
   await nav.getByText('Home').click()
   await expect(
     page.getByRole('link', { name: /redacted résumé/ }),
