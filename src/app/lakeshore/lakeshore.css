@@ -2,6 +2,7 @@
    Keep their shared header centred in the same space on every route. */
 html:has(.lake) {
   scrollbar-gutter: stable;
+  view-transition-name: none;
   background-color: Canvas;
   /* The site's theme is set inline. Match the gutter and native scrollbar
      to the Toronto sky while this preview is mounted. */
@@ -9,6 +10,43 @@ html:has(.lake) {
 }
 html:has(.lake[data-light='night']) {
   color-scheme: dark !important;
+}
+html:has(.lake)::view-transition {
+  pointer-events: none;
+  mask-image: linear-gradient(transparent 82px, black 112px);
+}
+@media (max-width: 800px) {
+  html:has(.lake)::view-transition {
+    mask-image: linear-gradient(transparent 64px, black 90px);
+  }
+}
+@keyframes lakeshore-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(lakeshore-page) {
+    --exit-time: 120ms;
+    animation-duration: var(--exit-time);
+    animation-timing-function: step-end;
+  }
+  ::view-transition-old(lakeshore-page) {
+    animation: lakeshore-fade var(--exit-time) ease-in-out reverse both;
+  }
+  ::view-transition-new(lakeshore-page) {
+    animation: lakeshore-fade 210ms var(--exit-time) ease-out both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(lakeshore-page),
+  ::view-transition-old(lakeshore-page),
+  ::view-transition-new(lakeshore-page) {
+    animation: none;
+  }
 }
 .lake {
   --night-weight: 0%;
@@ -33,7 +71,8 @@ html:has(.lake[data-light='night']) {
     sans-serif;
   color: var(--nib);
   letter-spacing: -0.012em;
-  background: var(--linen);
+  background: var(--linen) linear-gradient(var(--skyCrown), var(--linen)) top /
+    100% 410px no-repeat;
   min-height: 100dvh;
   overflow-x: clip;
 }
@@ -291,7 +330,6 @@ html:has(.lake[data-light='night']) {
   padding-top: 158px;
 }
 .lakeInner {
-  background: linear-gradient(var(--skyCrown), var(--linen) 410px);
   text-align: left;
 }
 .lakeHero {

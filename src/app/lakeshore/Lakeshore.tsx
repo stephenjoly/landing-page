@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  ViewTransition,
   createContext,
   useCallback,
   useState,
@@ -156,6 +157,7 @@ function NavPill({ sync }: { sync: () => void }) {
 }
 
 function MainNavigation({ path }: { path: string }) {
+  const active = path.startsWith('/lakeshore/work/') ? '/lakeshore/work' : path
   const row = useRef<HTMLElement>(null)
   const previous = useRef<HTMLSpanElement | null>(null)
 
@@ -212,13 +214,50 @@ function MainNavigation({ path }: { path: string }) {
         <Link
           key={title}
           href={'/lakeshore' + url}
-          aria-current={path === '/lakeshore' + url ? 'page' : undefined}
+          transitionTypes={
+            path === '/lakeshore' + url ? ['in-page'] : undefined
+          }
+          aria-current={active === '/lakeshore' + url ? 'page' : undefined}
         >
           <NavPill sync={sync} />
           {title}
         </Link>
       ))}
     </nav>
+  )
+}
+
+function PageFade({ children }: { children: ReactNode }) {
+  const path = usePathname()
+  const page = useRef<HTMLDivElement>(null)
+  const lastPath = useRef(path)
+  useLayoutEffect(() => {
+    if (lastPath.current === path) return
+    lastPath.current = path
+    const el = page.current
+    if (
+      !el?.animate ||
+      ('startViewTransition' in document &&
+        el.style.getPropertyValue('view-transition-name')) ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
+    const fade = el.animate([{ opacity: 0 }, { opacity: 1 }], {
+      id: 'lakeshore-enter',
+      duration: 210,
+      easing: 'ease-out',
+    })
+    return () => fade.cancel()
+  }, [path])
+
+  return (
+    <ViewTransition
+      name="lakeshore-page"
+      default="none"
+      update={{ default: 'auto', 'in-page': 'none' }}
+    >
+      <div ref={page}>{children}</div>
+    </ViewTransition>
   )
 }
 
@@ -369,14 +408,15 @@ export function Lakeshore({ children }: { children: ReactNode }) {
     >
       <div className="lake" ref={root} id="lake-top">
         <header className="shoreNav">
-          <Link className="sj" href="/lakeshore" aria-label="Stephen Joly home">
+          <Link
+            className="sj"
+            href="/lakeshore"
+            aria-label="Stephen Joly home"
+            transitionTypes={path === '/lakeshore' ? ['in-page'] : undefined}
+          >
             SJ
           </Link>
-          <MainNavigation
-            path={
-              path.startsWith('/lakeshore/work/') ? '/lakeshore/work' : path
-            }
-          />
+          <MainNavigation path={path} />
           <div className="navTools">
             {path !== '/lakeshore' && <LightingMenu />}
             <Link
@@ -389,6 +429,7 @@ export function Lakeshore({ children }: { children: ReactNode }) {
                     : '/lakeshore/contact'
               }
               aria-current={contact ? 'page' : undefined}
+              transitionTypes={contact ? ['in-page'] : undefined}
               prefetch={cv ? false : undefined}
               download={cv || undefined}
               aria-label={cv ? 'Résumé PDF' : 'Get in touch'}
@@ -417,24 +458,30 @@ export function Lakeshore({ children }: { children: ReactNode }) {
             </Link>
           </div>
         </header>
-        <main>{children}</main>
-        <footer className="lakeWidth">
-          {!contact && (
-            <Link className="pill solid" href="/lakeshore/contact">
-              Send a message
+        <PageFade>
+          <main>{children}</main>
+          <footer className="lakeWidth">
+            {!contact && (
+              <Link className="pill solid" href="/lakeshore/contact">
+                Send a message
+              </Link>
+            )}
+            {socialProfiles
+              .filter((p) => p.label !== 'X')
+              .map((p) => (
+                <a href={p.href} key={p.label}>
+                  {p.label} ↗
+                </a>
+              ))}
+            <Link
+              href="#lake-top"
+              transitionTypes={['in-page']}
+              className="frost pill"
+            >
+              Back to top
             </Link>
-          )}
-          {socialProfiles
-            .filter((p) => p.label !== 'X')
-            .map((p) => (
-              <a href={p.href} key={p.label}>
-                {p.label} ↗
-              </a>
-            ))}
-          <Link href="#lake-top" className="frost pill">
-            Back to top
-          </Link>
-        </footer>
+          </footer>
+        </PageFade>
       </div>
     </Context.Provider>
   )

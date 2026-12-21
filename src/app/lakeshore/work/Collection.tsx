@@ -76,7 +76,7 @@ export function Collection({
               ? 'Selected client engagements from my time at Deloitte Canada.'
               : 'Client work at Deloitte Canada and software I build on my own time.'}
         </p>
-        <Link href="#index">
+        <Link href="#index" transitionTypes={['in-page']}>
           Index ({selected.length}) <span aria-hidden="true">↓</span>
         </Link>
       </header>
