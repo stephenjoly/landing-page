@@ -1083,6 +1083,7 @@ void main(){
     function sailAt(i, x, y) {
       g.drawImage(fleet, i * 160, 0, 160, 200, x - 40, y - 68, 80, 100)
     }
+    const firstPaint = !frame
     frame = (t) => {
       const s = t * 0.001
       g.globalAlpha = 1
@@ -1113,6 +1114,9 @@ void main(){
       g.globalAlpha = 1
     }
     frame(motionTime)
+    // The initial visibility callback can fire before the clock has supplied
+    // a scene. Start here so that a slow first paint never leaves a still lake.
+    if (animated && firstPaint) wake()
     sheet.dataset.renderer = gpu ? 'shader' : 'ink'
   }
 
@@ -1155,7 +1159,6 @@ void main(){
       })
       observer.observe(sheet)
     }
-    wake()
   }
   return {
     update,
