@@ -157,6 +157,41 @@ test('the sun sets behind roofs and the crescent travels through midnight', asyn
   expect(await sample(1015)).toEqual(partial)
 })
 
+test('gulls circle in daylight and the lake clears of sails overnight', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await start(page, '2026-12-21T12:50:00Z')
+  const lake = page.locator('canvas.waterfront')
+  // Sample the sky above the roofs and the strip where the masts cross
+  // the skyline. Neither region includes the animated surface of the lake.
+  const sample = () =>
+    lake.evaluate((canvas: HTMLCanvasElement) => {
+      const ctx = canvas.getContext('2d')!
+      const pixels = (x: number, y: number, w: number, h: number) =>
+        ctx
+          .getImageData(x * 2, y * 2, w * 2, h * 2)
+          .data.reduce((hash, v) => (Math.imul(hash, 31) + v) | 0, 0)
+      return { sky: pixels(770, 48, 220, 70), masts: pixels(890, 208, 320, 22) }
+    })
+  const morning = await sample()
+  await expect.poll(async () => (await sample()).sky).not.toBe(morning.sky)
+  await expect.poll(async () => (await sample()).masts).not.toBe(morning.masts)
+  await page.locator('.solar > button').click()
+  await page.getByRole('slider').fill('1320')
+  await expect(lake).toHaveAttribute('data-twilight', '1.0000')
+  const night = await sample()
+  await page.waitForTimeout(500)
+  expect(await sample()).toEqual(night)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.getByRole('slider').fill('470')
+  await expect(lake).toHaveAttribute('data-light', 'sunrise')
+  const still = await sample()
+  await page.waitForTimeout(300)
+  expect(await sample()).toEqual(still)
+})
+
 test('a Night transition can reverse from its current sky', async ({
   page,
 }) => {

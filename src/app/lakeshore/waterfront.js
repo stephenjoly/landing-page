@@ -1,5 +1,48 @@
+import { horizon } from './solar'
+
+// The gulls share a current over the eastern shore. Stagger their turns
+// and wingbeats so the flock stays loose, even after many laps.
+const gulls = [
+  // centre, orbit radii, initial angle, half wingspan
+  [873, 80, 78, 16, 3.2, 4.3],
+  [877, 84, 64, 16, 3.9, 5.3],
+  [887, 77, 77, 18, 4.6, 3.9],
+  [888, 79, 67, 17, 5.6, 4.8],
+  [893, 85, 79, 13, 0.2, 3.6],
+  [879, 83, 63, 16, 1.4, 5.6],
+  [872, 85, 70, 12, 2.3, 4.4],
+]
+
+function fly(g, seconds, colour, opacity) {
+  g.strokeStyle = colour
+  for (const [cx, cy, rx, ry, phase, size] of gulls) {
+    const angle =
+      phase + seconds * 0.32 + 0.15 * Math.sin(seconds * 0.56 + phase)
+    const depth = Math.sin(angle)
+    const bank = Math.cos(angle)
+    const x = cx + rx * bank
+    const y = cy + ry * depth + 2 * Math.sin(seconds * 0.86 + phase)
+    // A short burst of flapping, followed by a much longer glide.
+    const beat = Math.max(0, Math.sin(seconds * 1.4 + 3 * phase)) ** 4
+    const lift = -0.3 + 0.46 * beat * Math.sin(seconds * 17 + phase)
+    const span = size * (1 + 0.16 * depth)
+    g.save()
+    g.translate(x, y)
+    g.rotate(0.35 * bank)
+    g.scale(span * (1 - 0.22 * bank ** 2), span)
+    g.globalAlpha = opacity * (0.73 + 0.1 * depth)
+    g.lineWidth = 0.98 / span
+    g.beginPath()
+    g.moveTo(-1, lift)
+    g.quadraticCurveTo(-0.34, -0.38, 0, 0.14)
+    g.quadraticCurveTo(0.34, -0.38, 1, lift)
+    g.stroke()
+    g.restore()
+  }
+}
+
 // The skyline is drawn once per lighting change at 2x resolution.
-// Only the water and boats are repainted on animation frames.
+// Only the flock, water and sailboats are repainted on animation frames.
 /** @param {HTMLCanvasElement} sheet @param {boolean} animated */
 export function mountWaterfront(sheet, animated) {
   let g = sheet.getContext('2d')
@@ -14,12 +57,19 @@ export function mountWaterfront(sheet, animated) {
   scene.width = 2880
   scene.height = 716
   const print = scene.getContext('2d')
+  const fleet = document.createElement('canvas')
+  fleet.width = 3 * 160
+  fleet.height = 200
+  const boats = fleet.getContext('2d')
+  boats.scale(2, 2)
+  boats.lineJoin = boats.lineCap = 'round'
   let period = -1,
     frame,
     visible = true,
     last = 0,
     epoch = performance.now(),
     motionTime = 0,
+    flightTime = 0,
     gpu = null
   let lastSky = ''
   const plates = new Map()
@@ -86,6 +136,10 @@ export function mountWaterfront(sheet, animated) {
     const lamps = smooth((darkness - 0.025) / 0.79)
     const skyLights = smooth((darkness - 0.37) / 0.58)
     const moonlight = smooth((darkness - 0.18) / 0.57)
+    // The last sails and gulls fade through civil twilight (sun at −6°).
+    const visibility = pose
+      ? smooth((pose.altitude + 6) / (horizon + 6))
+      : Number(!eve)
     sheet.dataset.twilight = darkness.toFixed(4)
     sheet.setAttribute(
       'aria-label',
@@ -797,21 +851,6 @@ void main(){
         for (let j = 0; j < 3; j++)
           stroke(0, Y - 3 * j, 1440, Y - 3 * j, 0.9, ink, 0.75)
       }
-      if (!eve) {
-        for (let i = 0; i < 7; i++) {
-          let a = between(793, 971),
-            b = between(78, 115),
-            r = between(2.9, 6.2)
-          g.beginPath()
-          g.moveTo(a - r, b - 2)
-          g.quadraticCurveTo(a - 0.25 * r, b - 1, a, b + 1)
-          g.quadraticCurveTo(a + 0.35 * r, b - 2, a + r, b - 1)
-          g.globalAlpha = 0.74
-          g.strokeStyle = ink
-          g.lineWidth = 0.95
-          g.stroke()
-        }
-      }
       let sea = g.createLinearGradient(0, Y, 0, 353)
       sea.addColorStop(0, eve ? far : near)
       sea.addColorStop(0.35, eve ? near : tok('skyMiddle'))
@@ -998,7 +1037,7 @@ void main(){
     print.drawImage(sheet, 0, 0)
     if (gpu) gpu.load(scene)
     function boat(x, y, s) {
-      const ink = eve ? hull : tok('cityHull')
+      const ink = hull
       stroke(x, y, x, y - s, 0.86, ink, 1)
       poly([x - 1, y - s * 0.96, x - 1, y - 4, x - s * 0.46, y - 5], sail, 1)
       poly([x + 2, y - s * 0.83, x + 2, y - 5, x + s * 0.27, y - 6], sail, 1)
@@ -1021,26 +1060,29 @@ void main(){
         ink,
         1,
       )
-      if (lamps > 0) {
-        stroke(x - 1, y - s * 0.96, x - 1, y - 4, 0.9, frost, 0.88 * lamps)
-        stroke(
-          x + 2,
-          y - s * 0.82,
-          x + s * 0.27,
-          y - 6,
-          0.8,
-          frost,
-          0.79 * lamps,
-        )
-        gleam(x, y - s, lit, 0.88 * lamps)
-        gleam(x - s * 0.24, y - 4, lit, 0.82 * lamps)
-      }
       for (let i = 0; i < 23; i++) {
         let Y = y + 2 + R() * s * 0.38
         stroke(x - R() * s * 0.38, Y, x + R() * s * 0.26, Y, 0.6, ink, 0.3)
       }
     }
-    const boatSeed = 62109
+    // Cache each boat with its wake. Compositing the whole silhouette lets
+    // even the overlapping rigging disappear at the same rate as the hull.
+    if (visibility > 0) {
+      const original = g
+      g = boats
+      try {
+        g.clearRect(0, 0, 240, 100)
+        seed = 62109
+        boat(40, 68, 62)
+        boat(120, 68, 34)
+        boat(200, 68, 41)
+      } finally {
+        g = original
+      }
+    }
+    function sailAt(i, x, y) {
+      g.drawImage(fleet, i * 160, 0, 160, 200, x - 40, y - 68, 80, 100)
+    }
     frame = (t) => {
       const s = t * 0.001
       g.globalAlpha = 1
@@ -1052,17 +1094,21 @@ void main(){
           g.drawImage(scene, 0, 462 + 2 * k, 2880, 4, v, 231 + k, 1440, 2)
         }
       }
-      seed = boatSeed
-      boat(
+      if (visibility === 0) return
+      // Restore just the patch of sky covered by the flock before drawing it.
+      g.drawImage(scene, 1540, 96, 440, 140, 770, 48, 220, 70)
+      fly(g, flightTime, ink, visibility)
+      g.globalAlpha = visibility
+      sailAt(
+        0,
         991 + Math.sin(s * 0.027 + 0.5) * 90,
         274 + Math.sin(s * 0.95) * 0.63,
-        62,
       )
-      boat(1173 - Math.sin(s * 0.021) * 65, 250 + Math.sin(s * 1.25) * 0.5, 34)
-      boat(
+      sailAt(1, 1173 - Math.sin(s * 0.021) * 65, 250 + Math.sin(s * 1.25) * 0.5)
+      sailAt(
+        2,
         239 + Math.sin(s * 0.032 - 0.4) * 114,
         267 + Math.sin(s * 1.13) * 0.6,
-        41,
       )
       g.globalAlpha = 1
     }
@@ -1087,6 +1133,7 @@ void main(){
     if (clock - last > 39) {
       const elapsed = Math.min(120, clock - last)
       last = clock
+      flightTime += elapsed / 1000
       motionTime +=
         elapsed * (0.29 + 0.53 * Math.max(0, 1 - (clock - epoch) / 5000))
       frame(motionTime)

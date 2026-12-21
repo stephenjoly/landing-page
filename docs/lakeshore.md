@@ -15,7 +15,7 @@ The six main pages and the individual project stories are unlisted and ask crawl
 
 `src/app/lakeshore/solar.ts` calculates position from the [US Naval Observatory solar approximation](https://aa.usno.navy.mil/faq/sun_approx) and [horizon coordinates](https://aa.usno.navy.mil/faq/alt_az). Sunrise and sunset use a solar centre elevation of −0.833°. Each local midnight is calculated independently using `America/Toronto`. The chart spans 23, 24 or 25 hours and distinguishes EDT from EST in the repeated hour. Time updates every 15 seconds while visible and on return to the tab.
 
-`waterfront.js` draws the city on a canvas and uses WebGL for the water when available. A 2D path works without WebGL. Reduced motion disables the continuous animation and preset glide. The CV uses a still version of the same scene. The skyline caches at most two city layers as the light changes.
+`waterfront.js` draws the city on a canvas and uses WebGL for the water when available. A 2D path works without WebGL. The gulls circle above the eastern waterfront. They fade with the sailboats and their wakes between sunset and the end of civil twilight (−6°) and return at dawn. Reduced motion disables the continuous animation and preset glide. The CV uses a still version of the same scene. The skyline caches at most two city layers as the light changes.
 
 ## Work
 
