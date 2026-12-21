@@ -1,3 +1,15 @@
+/* About can fit on a tall screen while Home and Work still scroll.
+   Keep their shared header centred in the same space on every route. */
+html:has(.lake) {
+  scrollbar-gutter: stable;
+  background-color: Canvas;
+  /* The site's theme is set inline. Match the gutter and native scrollbar
+     to the Toronto sky while this preview is mounted. */
+  color-scheme: light !important;
+}
+html:has(.lake[data-light='night']) {
+  color-scheme: dark !important;
+}
 .lake {
   --night-weight: 0%;
   --shadow: 0 0 0 1px var(--lakeEdge), 0 5px 16px -5px var(--lakeDepth),
