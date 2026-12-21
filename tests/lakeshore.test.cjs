@@ -6,6 +6,7 @@ const {
   sceneSun,
   atPosition,
   scenePosition,
+  solarRoute,
   nightLevel,
   previewSun,
   presetSun,
@@ -105,6 +106,67 @@ test('Live, scrubbing and preset animation share a continuous path in all season
     }
     assert.equal(sceneSun(day, day.noon).arc, 0)
   }
+})
+
+test('Now and presets take the shortest route in elapsed Toronto time', () => {
+  for (const date of ['2026-12-21', '2026-03-08', '2026-06-21', '2026-11-01']) {
+    const day = torontoDay(Date.parse(date + 'T16:00:00Z'))
+    const early = day.begin + 45 * minute
+    const late = day.end - hourMs
+    const daylight = day.set - day.rise
+    for (const [from, to, expected] of [
+      [late, early, 105 * minute],
+      [early, late, -105 * minute],
+      [early, day.begin + 12 * hourMs, 11.25 * hourMs],
+      [
+        day.rise,
+        day.set,
+        daylight > day.span / 2 ? daylight - day.span : daylight,
+      ],
+      [
+        day.begin + 12 * hourMs,
+        day.begin,
+        day.span < 24 * hourMs ? day.span - 12 * hourMs : -12 * hourMs,
+      ],
+    ]) {
+      for (const live of [false, true]) {
+        const route = solarRoute(
+          day,
+          sceneSun(day, from),
+          sceneSun(day, to),
+          live,
+        )
+        assert.ok(Math.abs(route.elapsed - expected) < 0.01)
+        let last = from
+        let travel = 0
+        for (let i = 1; i <= 100; i++) {
+          const t = route.at(i / 100).t
+          let step = t - last
+          if (Math.abs(step) > day.span / 2) step -= Math.sign(step) * day.span
+          assert.equal(Math.sign(step), Math.sign(expected))
+          travel += step
+          last = t
+        }
+        assert.ok(Math.abs(travel - expected) < 0.01)
+      }
+    }
+  }
+})
+
+test('Now eases in and out and can reverse from the last painted frame', () => {
+  const day = torontoDay(Date.parse('2026-11-01T06:30Z'))
+  const start = previewSun(day, 90)
+  const end = previewSun(day, 150)
+  const path = solarRoute(day, start, end, true)
+  assert.equal(path.elapsed, hourMs)
+  assert.ok(path.at(0.1).t - start.t < 0.05 * hourMs)
+  assert.equal(path.at(0.5).t, start.t + hourMs / 2)
+  assert.ok(end.t - path.at(0.9).t < 0.05 * hourMs)
+  const midpoint = path.at(0.4)
+  const back = solarRoute(day, midpoint, start, true)
+  assert.deepEqual(back.at(0), midpoint)
+  assert.deepEqual(back.at(1), start)
+  assert.ok(back.duration < path.duration)
 })
 
 test('The moon crosses midnight without a jump, including the two clock changes', () => {

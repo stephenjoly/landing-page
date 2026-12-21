@@ -212,6 +212,65 @@ export function atPosition(day: SolarDay, value: number) {
   return sceneSun(day, t)
 }
 
+function ease(u: number) {
+  return u * u * (3 - 2 * u)
+}
+
+// Give a long return through sunrise or sunset time to show the colours.
+// Smooth the change in speed on either side of the horizon. The dial and
+// the city still use the same instant throughout the journey.
+function dialTime(day: SolarDay, t: number) {
+  function twilight(a: number, b: number) {
+    const u = (t - a) / (b - a)
+    return ease(Math.min(1, Math.max(0, (u + 0.5) / 2)))
+  }
+  return (
+    t +
+    2 *
+      hourMs *
+      (twilight(day.firstLight, day.rise) + twilight(day.set, day.dark))
+  )
+}
+
+function fromDialTime(day: SolarDay, value: number) {
+  let lo = day.begin,
+    hi = day.end
+  // Invert the monotonic scale to within one millisecond.
+  while (hi - lo > 1) {
+    const mid = (lo + hi) / 2
+    if (dialTime(day, mid) < value) lo = mid
+    else hi = mid
+  }
+  return Math.round((lo + hi) / 2)
+}
+
+// Pick the direction in elapsed Toronto time. The illustrated arc stretches
+// both twilights, so it can't tell us which way around the dial is shorter.
+export function solarRoute(day: SolarDay, from: Sun, to: Sun, live: boolean) {
+  const { begin, end, span } = day
+  const delta = to.t - from.t
+  const wrap = Math.abs(delta) > span / 2 ? -Math.sign(delta) : 0
+  const elapsed = delta + wrap * span
+  const first = live ? begin : -3
+  const last = live ? dialTime(day, end) : 3
+  const start = live ? dialTime(day, from.t) : scenePosition(day, from)
+  const goal = live ? dialTime(day, to.t) : scenePosition(day, to)
+  const distance = goal - start + wrap * (last - first)
+  const duration = live
+    ? 300 + 1100 * Math.sqrt(Math.abs(distance) / (span / 2))
+    : Math.min(2400, 1750 * Math.sqrt(Math.abs(distance)))
+
+  function at(u: number) {
+    if (u <= 0) return from
+    if (u >= 1) return to
+    let p = start + ease(u) * distance
+    if (p < first) p += last - first
+    if (p >= last) p -= last - first
+    return live ? sceneSun(day, fromDialTime(day, p)) : atPosition(day, p)
+  }
+  return { elapsed, duration, at, wrap }
+}
+
 export function compass(bearing: number) {
   return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][
     Math.round((bearing + 360) / 45) % 8

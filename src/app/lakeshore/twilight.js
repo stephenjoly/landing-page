@@ -1,4 +1,4 @@
-import { atPosition, scenePosition, horizon, nightLevel } from './solar'
+import { horizon, minute, nightLevel, solarRoute } from './solar'
 
 // The four picker labels are independent of the continuous light level.
 // At the upper-limb horizon use the golden scene. By -12° the sky is dark.
@@ -148,12 +148,15 @@ export function createTwilight(palettes, paint) {
     .slice(0, 3)
     .map((p, i) => twilightRamp(p, night, i === 0))
   const day = palettes.slice(0, 3).map((p) => daylightRamp(p, noon))
-  let position = null,
+  let current = null,
+    target = null,
+    marker = null,
     animation = 0
-  function show(p, where) {
-    position = where
+  function show(p, bounds, edge = 0) {
+    current = p
+    marker?.(p, edge)
     const depth = twilightDepth(p.altitude)
-    const side = where < 0 ? 0 : 2
+    const side = p.t < bounds.noon ? 0 : 2
     const u = Math.max(0, Math.min(1, (p.altitude - horizon) / (18 - horizon)))
     const daylight = u * u * (3 - 2 * u)
     if (
@@ -169,40 +172,59 @@ export function createTwilight(palettes, paint) {
     paint(side, p, { depth, daylight, warm, night, noon, colours })
   }
   /** @param {import('./solar').SolarDay} bounds @param {import('./solar').Sun} sun */
-  function update(bounds, sun, animate = true) {
+  function update(bounds, sun, animate = true, live = false) {
+    // A background clock tick during a glide should only refine its landing.
+    const moving = animate && !reduced.matches && !document.hidden
+    const ticking = animation && Math.abs(sun.t - target.t) < minute / 2
+    target = sun
+    if (moving && ticking) return
     cancelAnimationFrame(animation)
-    const goal = scenePosition(bounds, sun)
-    const from = position
-    // Follow the shorter path around the clock, including across midnight.
-    let travel = goal - from
-    if (travel > 3) travel -= 6
-    if (travel < -3) travel += 6
-    const distance = Math.abs(travel)
+    animation = 0
     if (
-      from === null ||
-      !animate ||
-      reduced.matches ||
-      document.hidden ||
-      distance < 0.015
+      !moving ||
+      !current ||
+      current.t < bounds.begin ||
+      current.t >= bounds.end
     ) {
-      show(sun, goal)
+      show(sun, bounds)
       return
     }
+    const route = solarRoute(bounds, current, sun, live)
+    if (Math.abs(route.elapsed) < minute / 2) {
+      show(sun, bounds)
+      return
+    }
+    // During a midnight crossing, hand the cursor off between the two
+    // edges. Keep both ends of a short trip at full opacity.
+    const edge = route.wrap
+      ? Math.min(
+          40 * minute,
+          Math.abs(route.elapsed) * 0.16,
+          Math.min(current.t, sun.t) - bounds.begin,
+          bounds.end - Math.max(current.t, sun.t),
+        )
+      : 0
     const start = performance.now()
-    const duration = Math.min(2400, 1750 * Math.sqrt(distance))
     function step(now) {
-      const u = Math.max(0, (now - start) / duration)
+      const u = Math.max(0, (now - start) / route.duration)
       if (u >= 1 || reduced.matches || document.hidden) {
-        show(sun, goal)
+        animation = 0
+        show(target, bounds)
         return
       }
-      let where = from + travel * u * u * (3 - 2 * u)
-      if (where > 3) where -= 6
-      if (where < -3) where += 6
-      show(atPosition(bounds, where), where)
+      show(route.at(u), bounds, edge)
       animation = requestAnimationFrame(step)
     }
     animation = requestAnimationFrame(step)
   }
-  return { update, destroy: () => cancelAnimationFrame(animation) }
+  // The chart can open midway through a transition. Replay the painted
+  // position immediately, then let the same animation drive both surfaces.
+  function follow(draw) {
+    marker = draw
+    if (current) draw(current, 0)
+    return () => {
+      marker = null
+    }
+  }
+  return { update, follow, destroy: () => cancelAnimationFrame(animation) }
 }

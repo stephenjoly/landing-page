@@ -52,7 +52,9 @@ The project is primarily a frontend application. The contact form uses a Next.js
   Unlisted, noindex design preview with its own navigation. The Toronto clock
   uses the observer's UTC instant and Toronto's coordinates. Live mode follows
   solar elevation and bearing. Live, presets and the draggable time preview
-  share a stylized arc with noon centred above the city. The crescent follows
+  share a stylized arc with noon centred above the city. The chart marker and
+  skyline share a single animation. Its direction follows the shortest elapsed
+  time on that Toronto date, including daylight saving changes. The crescent follows
   a complementary overnight arc centred at Toronto midnight. The preview has its own
   About page with a portrait, CV layout, dated activity charts and a themed
   version of the shared contact form.

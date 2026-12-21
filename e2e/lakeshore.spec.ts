@@ -192,6 +192,70 @@ test('gulls circle in daylight and the lake clears of sails overnight', async ({
   expect(await sample()).toEqual(still)
 })
 
+test('Now glides across midnight with the moon and yields to the next scrub', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await start(page, '2026-12-21T05:45:00Z')
+  await page.locator('.solar > button').click()
+  const slider = page.getByRole('slider')
+  await slider.fill('1380') // 11 PM back to 12:45 AM
+  const trip = await page
+    .locator('.sunReadout button')
+    .evaluate(async (button: HTMLButtonElement) => {
+      const line = document.querySelector<SVGGElement>('.sunTrack svg > g')!
+      const sky =
+        document.querySelector<HTMLCanvasElement>('canvas.waterfront')!
+      const samples = []
+      const start = performance.now()
+      button.click()
+      while (performance.now() - start < 3000) {
+        await new Promise(requestAnimationFrame)
+        const x = line.transform.baseVal.getItem(0).matrix.e
+        const minute = Math.round(((x - 8) * 1440) / 284)
+        samples.push({ minute, moon: Number(sky.dataset.moonX) })
+        if (minute === 45) break
+      }
+      return samples
+    })
+  const minutes = trip.map(({ minute }) =>
+    minute < 720 ? minute + 1440 : minute,
+  )
+  expect(minutes.at(-1)).toBe(1485)
+  expect(minutes.every((t, i) => t >= (minutes[i - 1] ?? 1380))).toBe(true)
+  expect(minutes.some((t) => t > 1380 && t < 1440)).toBe(true)
+  expect(minutes.some((t) => t > 1440 && t < 1485)).toBe(true)
+  expect(trip.every(({ moon }) => Number.isFinite(moon))).toBe(true)
+  expect(trip[0].moon).toBeGreaterThan(720)
+  expect(trip.at(-1)!.moon).toBeLessThan(720)
+  await expect(slider).toBeFocused()
+
+  // Start a second glide, then take control before it reaches Now.
+  await slider.fill('620')
+  await page.locator('.sunReadout button').click()
+  await page.waitForFunction(() => {
+    const marker = document.querySelector<SVGGElement>('.sunTrack svg > g')!
+    const x = marker.transform.baseVal.getItem(0).matrix.e
+    return x < 125 && x > 35
+  })
+  await slider.fill('720')
+  await expect(page.locator('canvas.waterfront')).toHaveAttribute(
+    'data-sun-x',
+    '720.00',
+  )
+  await expect(page.locator('.sunTrack svg > g')).toHaveAttribute(
+    'transform',
+    'translate(150 0)',
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('.sunReadout button').click()
+  await expect(slider).toHaveValue('45')
+  await expect(page.locator('.sunTrack svg > g')).toHaveAttribute(
+    'transform',
+    'translate(16.875 0)',
+  )
+})
+
 test('a Night transition can reverse from its current sky', async ({
   page,
 }) => {

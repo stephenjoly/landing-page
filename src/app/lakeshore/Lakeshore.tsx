@@ -37,6 +37,7 @@ const labels = {
 const storeKey = 'lakeshore.light'
 type Lighting = {
   attach: (engine: ReturnType<typeof mountWaterfront> | null) => void
+  follow: (draw: (pose: Sun, edge: number) => void) => (() => void) | undefined
   now: number | null
   choice: Choice | null
   sun: Sun | null
@@ -232,6 +233,11 @@ export function Lakeshore({ children }: { children: ReactNode }) {
     [],
   )
   const controller = useRef<ReturnType<typeof createTwilight> | null>(null)
+  const follow = useCallback(
+    (draw: (pose: Sun, edge: number) => void) =>
+      controller.current?.follow(draw),
+    [],
+  )
   const [now, setNow] = useState<number | null>(null)
   const [choice, setChoice] = useState<Choice>('auto')
   const [exploring, setExploring] = useState<Sun | null>(null)
@@ -333,10 +339,12 @@ export function Lakeshore({ children }: { children: ReactNode }) {
       day,
       sun,
       ready.current && (!exploring || glide.current),
+      activeChoice === 'auto',
     )
     ready.current = true
-  }, [day, sun, exploring, path])
+  }, [day, sun, exploring, path, activeChoice])
   function select(key: Choice) {
+    if (key === 'auto') setNow(Date.now())
     explore(null)
     setChoice(key)
     try {
@@ -348,7 +356,16 @@ export function Lakeshore({ children }: { children: ReactNode }) {
   const contact = path === '/lakeshore/contact'
   return (
     <Context.Provider
-      value={{ now, choice: activeChoice, sun, light, select, explore, attach }}
+      value={{
+        now,
+        choice: activeChoice,
+        sun,
+        light,
+        select,
+        explore,
+        attach,
+        follow,
+      }}
     >
       <div className="lake" ref={root} id="lake-top">
         <header className="shoreNav">

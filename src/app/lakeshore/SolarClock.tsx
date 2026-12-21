@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useState, useRef, useMemo } from 'react'
 import { useLight } from './Lakeshore'
 import {
   compass,
@@ -50,6 +50,50 @@ function plot(day: SolarDay) {
   }
 }
 
+// Only the marker follows animation frames. The native range, accessible
+// label and event buttons keep the requested value for immediate input.
+function SunMarker({
+  day,
+  graph,
+}: {
+  day: SolarDay
+  graph: ReturnType<typeof plot>
+}) {
+  const { follow } = useLight()
+  const [frame, setFrame] = useState<{ pose: Sun; edge: number } | null>(null)
+  useLayoutEffect(
+    () => follow((pose, edge) => setFrame({ pose, edge })),
+    [follow],
+  )
+  if (!frame) return null
+  const { pose, edge } = frame
+  const x = graph.x(pose.t)
+  const y = graph.y(pose.altitude)
+  const midnight = Math.min(pose.t - day.begin, day.end - pose.t)
+  const fade = edge > 0 ? Math.max(0, 1 - midnight / edge) / 2 : 0
+  const fill =
+    pose.altitude < horizon - 0.0001
+      ? 'var(--harbour)'
+      : pose.t < day.noon
+        ? 'var(--dawnChip)'
+        : 'var(--duskChip)'
+  const mark = (left: number, opacity: number) => (
+    <g transform={`translate(${left} 0)`} opacity={opacity}>
+      <path d="M0 3V81" stroke="currentColor" opacity=".46" />
+      <g transform={`translate(0 ${y})`} fill={fill}>
+        <circle r="13" opacity=".17" />
+        <circle r="7.2" stroke="var(--linen)" strokeWidth="2.25" />
+      </g>
+    </g>
+  )
+  return (
+    <>
+      {mark(x, 1 - fade)}
+      {fade > 0 && mark(x < 150 ? x + 284 : x - 284, fade)}
+    </>
+  )
+}
+
 function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
   const { explore, select, choice } = useLight()
   const offset =
@@ -88,9 +132,6 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
   const label = clock.format(
     offset === null ? p.t : day.begin + offset * minute,
   )
-  const x = graph.x(p.t),
-    y = graph.y(p.altitude)
-  const up = p.altitude >= horizon - 0.0001
   const phase =
     p.t < day.firstLight || p.t > day.dark
       ? 'Night'
@@ -178,20 +219,7 @@ function SunChart({ day, p }: { day: SolarDay; p: Sun }) {
               strokeWidth="1.5"
             />
           ))}
-          <path d={'M' + x + ' 3V81'} stroke="currentColor" opacity=".46" />
-          <g
-            transform={'translate(' + x + ' ' + y + ')'}
-            fill={
-              up
-                ? p.t < day.noon
-                  ? 'var(--dawnChip)'
-                  : 'var(--duskChip)'
-                : 'var(--harbour)'
-            }
-          >
-            <circle r="13" opacity=".17" />
-            <circle r="7.2" stroke="var(--linen)" strokeWidth="2.25" />
-          </g>
+          <SunMarker day={day} graph={graph} />
         </svg>
         <input
           ref={range}
