@@ -157,7 +157,7 @@ test('the sun sets behind roofs and the crescent travels through midnight', asyn
   expect(await sample(1015)).toEqual(partial)
 })
 
-test('gulls circle in daylight and the lake clears of sails overnight', async ({
+test('gulls settle before sunset while the boats stay out until dusk', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -172,12 +172,24 @@ test('gulls circle in daylight and the lake clears of sails overnight', async ({
         ctx
           .getImageData(x * 2, y * 2, w * 2, h * 2)
           .data.reduce((hash, v) => (Math.imul(hash, 31) + v) | 0, 0)
-      return { sky: pixels(770, 48, 220, 70), masts: pixels(890, 208, 320, 22) }
+      return {
+        sky: pixels(680, 32, 530, 160),
+        masts: pixels(890, 208, 320, 22),
+      }
     })
   const morning = await sample()
   await expect.poll(async () => (await sample()).sky).not.toBe(morning.sky)
   await expect.poll(async () => (await sample()).masts).not.toBe(morning.masts)
   await page.locator('.solar > button').click()
+  // 4:20 pm in Toronto. The sun and sails are still up, but the gulls
+  // should already be behind the skyline.
+  await page.getByRole('slider').fill('980')
+  await expect(lake).toHaveAttribute('data-twilight', '0.0000')
+  const afternoon = await sample()
+  await expect
+    .poll(async () => (await sample()).masts)
+    .not.toBe(afternoon.masts)
+  expect((await sample()).sky).toBe(afternoon.sky)
   await page.getByRole('slider').fill('1320')
   await expect(lake).toHaveAttribute('data-twilight', '1.0000')
   const night = await sample()

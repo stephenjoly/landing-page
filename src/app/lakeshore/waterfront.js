@@ -1,43 +1,66 @@
+import { createFlock, roosting } from './gulls'
 import { horizon } from './solar'
 
-// The gulls share a current over the eastern shore. Stagger their turns
-// and wingbeats so the flock stays loose, even after many laps.
-const gulls = [
-  // centre, orbit radii, initial angle, half wingspan
-  [873, 80, 78, 16, 3.2, 4.3],
-  [877, 84, 64, 16, 3.9, 5.3],
-  [887, 77, 77, 18, 4.6, 3.9],
-  [888, 79, 67, 17, 5.6, 4.8],
-  [893, 85, 79, 13, 0.2, 3.6],
-  [879, 83, 63, 16, 1.4, 5.6],
-  [872, 85, 70, 12, 2.3, 4.4],
-]
+// Keep the flock on its own transparent layer so actual rooftops and
+// antennae can occlude a wing without repainting the buildings.
+function mountFlock(g, scene) {
+  const sample = createFlock()
+  const layer = document.createElement('canvas')
+  layer.width = scene.width
+  layer.height = 462
+  const air = layer.getContext('2d')
+  air.scale(2, 2)
+  air.lineJoin = air.lineCap = 'round'
 
-function fly(g, seconds, colour, opacity) {
-  g.strokeStyle = colour
-  for (const [cx, cy, rx, ry, phase, size] of gulls) {
-    const angle =
-      phase + seconds * 0.32 + 0.15 * Math.sin(seconds * 0.56 + phase)
-    const depth = Math.sin(angle)
-    const bank = Math.cos(angle)
-    const x = cx + rx * bank
-    const y = cy + ry * depth + 2 * Math.sin(seconds * 0.86 + phase)
-    // A short burst of flapping, followed by a much longer glide.
-    const beat = Math.max(0, Math.sin(seconds * 1.4 + 3 * phase)) ** 4
-    const lift = -0.3 + 0.46 * beat * Math.sin(seconds * 17 + phase)
-    const span = size * (1 + 0.16 * depth)
-    g.save()
-    g.translate(x, y)
-    g.rotate(0.35 * bank)
-    g.scale(span * (1 - 0.22 * bank ** 2), span)
-    g.globalAlpha = opacity * (0.73 + 0.1 * depth)
-    g.lineWidth = 0.98 / span
-    g.beginPath()
-    g.moveTo(-1, lift)
-    g.quadraticCurveTo(-0.34, -0.38, 0, 0.14)
-    g.quadraticCurveTo(0.34, -0.38, 1, lift)
-    g.stroke()
-    g.restore()
+  let x = 0,
+    y = 0,
+    w = 0,
+    h = 0
+  function copyPatch(target, source) {
+    target.drawImage(source, 2 * x, 2 * y, 2 * w, 2 * h, x, y, w, h)
+  }
+  return (seconds, sun, city, ink, scale) => {
+    // Restore only the previous flock's footprint, including its last frame.
+    if (w) copyPatch(g, scene)
+    w = 0
+    if (!sun) return
+    const birds = sample(seconds, sun.altitude, sun.east)
+    if (!birds.length) return
+    let right = 0,
+      bottom = 0
+    x = 1440
+    y = 231
+    for (const bird of birds) {
+      x = Math.min(x, bird.x - 12)
+      y = Math.min(y, bird.y - 12)
+      right = Math.max(right, bird.x + 12)
+      bottom = Math.max(bottom, bird.y + 12)
+    }
+    x = Math.max(0, Math.floor(x))
+    y = Math.max(0, Math.floor(y))
+    w = Math.min(1440, Math.ceil(right)) - x
+    h = Math.min(231, Math.ceil(bottom)) - y
+    if (!w || !h) return
+    air.clearRect(x, y, w, h)
+    air.strokeStyle = ink
+    for (const { x, y, span, bank, lift } of birds) {
+      air.save()
+      air.translate(x, y)
+      air.rotate(bank)
+      air.scale(span * scale, span * scale)
+      air.globalAlpha = 0.76
+      air.lineWidth = 0.92 / span
+      air.beginPath()
+      air.moveTo(-1, lift)
+      air.quadraticCurveTo(-0.34, -0.38, 0, 0.14)
+      air.quadraticCurveTo(0.34, -0.38, 1, lift)
+      air.stroke()
+      air.restore()
+    }
+    air.globalCompositeOperation = 'destination-out'
+    copyPatch(air, city)
+    air.globalCompositeOperation = 'source-over'
+    copyPatch(g, layer)
   }
 }
 
@@ -57,6 +80,7 @@ export function mountWaterfront(sheet, animated) {
   scene.width = 2880
   scene.height = 716
   const print = scene.getContext('2d')
+  const flock = mountFlock(g, scene)
   const fleet = document.createElement('canvas')
   fleet.width = 3 * 160
   fleet.height = 200
@@ -98,8 +122,13 @@ export function mountWaterfront(sheet, animated) {
     }
     const arc = pose?.arc ?? 0
     const moonArc = pose?.moonArc ?? 0
+    const gullScale = Math.min(
+      1.4,
+      Math.max(1, Math.sqrt(1440 / sheet.clientWidth)),
+    )
     const stamp = [
       index,
+      gullScale,
       darkness.toFixed(5),
       daylight.toFixed(5),
       arc.toFixed(5),
@@ -136,8 +165,8 @@ export function mountWaterfront(sheet, animated) {
     const lamps = smooth((darkness - 0.025) / 0.79)
     const skyLights = smooth((darkness - 0.37) / 0.58)
     const moonlight = smooth((darkness - 0.18) / 0.57)
-    // The last sails and gulls fade through civil twilight (sun at −6°).
-    const visibility = pose
+    // The last sails fade through civil twilight (sun at −6°).
+    const sails = pose
       ? smooth((pose.altitude + 6) / (horizon + 6))
       : Number(!eve)
     sheet.dataset.twilight = darkness.toFixed(4)
@@ -977,7 +1006,8 @@ void main(){
     print.save()
     print.globalCompositeOperation = 'copy'
     print.globalAlpha = 1 - mix
-    print.drawImage(layer(index, dusk?.warm), 0, 0)
+    const city = layer(index, dusk?.warm)
+    print.drawImage(city, 0, 0)
     if (mix > 0) {
       print.globalCompositeOperation = 'lighter'
       print.globalAlpha = mix
@@ -1067,7 +1097,7 @@ void main(){
     }
     // Cache each boat with its wake. Compositing the whole silhouette lets
     // even the overlapping rigging disappear at the same rate as the hull.
-    if (visibility > 0) {
+    if (sails > 0) {
       const original = g
       g = boats
       try {
@@ -1095,11 +1125,9 @@ void main(){
           g.drawImage(scene, 0, 462 + 2 * k, 2880, 4, v, 231 + k, 1440, 2)
         }
       }
-      if (visibility === 0) return
-      // Restore just the patch of sky covered by the flock before drawing it.
-      g.drawImage(scene, 1540, 96, 440, 140, 770, 48, 220, 70)
-      fly(g, flightTime, ink, visibility)
-      g.globalAlpha = visibility
+      flock(flightTime, pose, city, ink, gullScale)
+      if (sails === 0) return
+      g.globalAlpha = sails
       sailAt(
         0,
         991 + Math.sin(s * 0.027 + 0.5) * 90,
@@ -1137,7 +1165,8 @@ void main(){
     if (clock - last > 39) {
       const elapsed = Math.min(120, clock - last)
       last = clock
-      flightTime += elapsed / 1000
+      if (pose && !roosting(pose.altitude, pose.east))
+        flightTime += elapsed / 1000
       motionTime +=
         elapsed * (0.29 + 0.53 * Math.max(0, 1 - (clock - epoch) / 5000))
       frame(motionTime)

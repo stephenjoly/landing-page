@@ -1,5 +1,6 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
+const { createFlock } = require('../src/app/lakeshore/gulls.ts')
 const {
   solar,
   torontoDay,
@@ -167,6 +168,45 @@ test('Now eases in and out and can reverse from the last painted frame', () => {
   assert.deepEqual(back.at(0), midpoint)
   assert.deepEqual(back.at(1), start)
   assert.ok(back.duration < path.duration)
+})
+
+test('Gulls split up, leave clear sky and return on a different path', () => {
+  const flight = createFlock()
+  const first = flight(0, 20, 1).map((b) => b.x)
+  const later = flight(5, 20, 1).map((b) => b.x)
+  assert.ok(
+    Math.max(...later) - Math.min(...later) >
+      Math.max(...first) - Math.min(...first),
+  )
+  for (let t = 13; t < 18; t++) assert.equal(flight(t, 20, 1).length, 0)
+  const pair = flight(30, 20, 1)
+  assert.equal(pair.length, 2)
+  assert.ok(flight(40, 20, 1).every((b) => b.x > 1350))
+  assert.equal(flight(45, 20, 1).length, 0)
+  assert.ok(flight(54, 20, 1).some((b) => b.x < 200))
+})
+
+test('Gulls descend behind the roofs in daylight and emerge again at dawn', () => {
+  const flight = createFlock()
+  const altitude = (a) => flight(0, a, -1).map((b) => b.y)
+  const high = altitude(20)
+  const descending = altitude(10)
+  assert.ok(descending.some((y, i) => y > high[i] + 40))
+  assert.ok(descending.some((y, i) => y < high[i] + 20))
+  assert.deepEqual(altitude(20), high)
+  for (const date of ['2026-03-21', '2026-06-21', '2026-12-21']) {
+    const day = torontoDay(Date.parse(date + 'T16:00:00Z'))
+    const count = (t) => {
+      const sun = sceneSun(day, t)
+      return flight(0, sun.altitude, sun.east).length
+    }
+    assert.equal(count(day.firstLight), 0)
+    assert.ok(count(day.rise) > 0)
+    assert.ok(count(day.noon) > 0)
+    assert.equal(count(day.set - 30 * minute), 0)
+    assert.equal(count(day.set), 0)
+    assert.equal(count(day.dark), 0)
+  }
 })
 
 test('The moon crosses midnight without a jump, including the two clock changes', () => {
