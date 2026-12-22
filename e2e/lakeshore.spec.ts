@@ -404,23 +404,46 @@ test('A real drag follows the arc, even without WebGL', async ({ page }) => {
   }
 })
 
-test('Off the clock responds to a two-finger scroll, zoom and Escape', async ({
+test('Off the clock responds to side clicks, two-finger scroll, zoom and Escape', async ({
   page,
 }) => {
   await start(page)
   await page.getByRole('button', { name: /Off the clock/ }).click()
   const album = page.getByRole('dialog', { name: 'Off the clock' })
   const caption = album.locator('.galleryCaption')
-  await expect(album.getByRole('button', { name: /^Enlarge / })).toHaveCount(5)
-  await expect(caption).toContainText('Limestone cove')
+  const centre = album.getByRole('button', { name: /^Enlarge / })
+  const sides = album.getByRole('button', { name: /^Centre / })
+  await expect(centre).toHaveCount(1)
+  await expect(centre).toHaveCSS('cursor', 'zoom-in')
+  await expect(sides).toHaveCount(4)
+  await expect(caption).toContainText('Cala Mariolu')
+  const { width, height } = await album.evaluate((el) => ({
+    width: el.clientWidth,
+    height: el.clientHeight,
+  }))
+  // Only the inner edge of each side photo is visible on a phone.
+  for (const [title, x] of [
+    ['Hydrangea trail', width * 0.91],
+    ['Cala Mariolu', width * 0.09],
+  ] as const) {
+    const position = { x, y: height / 2 }
+    await album.hover({ position })
+    const hovered = album.locator('.galleryPhoto:hover')
+    await expect(hovered).toHaveAccessibleName('Centre ' + title)
+    await expect(hovered).toHaveCSS('cursor', 'pointer')
+    await album.click({ position })
+    await expect(album).toHaveAttribute('data-zoom', 'false')
+    await expect(centre).toContainText(title)
+    await expect(caption).toContainText(title)
+  }
   await album.hover()
   await page.mouse.wheel(90, 0)
-  await expect(caption).toContainText('Hydrangea trail')
+  await expect(caption).toContainText('Azores')
   await page.keyboard.press('ArrowRight')
   await expect(caption).toContainText('On the slopes')
-  await album.getByRole('button', { name: 'Enlarge photo' }).click()
+  await centre.click()
   await expect(album).toHaveAttribute('data-zoom', 'true')
-  await expect(caption).toContainText('Four helmets')
+  await expect(caption).toContainText('Mont-Tremblant')
   await expect
     .poll(() =>
       album.evaluate((el) => {
@@ -435,6 +458,9 @@ test('Off the clock responds to a two-finger scroll, zoom and Escape', async ({
   await page.keyboard.press('Escape')
   await expect(album).toHaveAttribute('data-zoom', 'false')
   await expect(caption).toContainText('On the slopes')
+  await page.keyboard.press('ArrowRight')
+  await expect(caption).toContainText('Ride to Conquer Cancer')
+  await expect(caption).toContainText('Deloitte')
   await page.keyboard.press('Escape')
   await expect(album).toBeHidden()
 })

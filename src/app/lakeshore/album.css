@@ -117,7 +117,7 @@ html:has(.albumDialog[data-full='true']) {
   clip-path: inset(0 round 26px);
   background: var(--mist);
   color: white;
-  cursor: zoom-in;
+  cursor: pointer;
   transform: translate(0, 0) rotate(0deg) scale(1);
 }
 .lake .galleryPhoto img {
@@ -140,6 +140,7 @@ html:has(.albumDialog[data-full='true']) {
 }
 .lake .galleryPhoto[data-place='0'] {
   z-index: 2;
+  cursor: zoom-in;
 }
 .lake .galleryPhoto[data-place^='-'] {
   --sign: -1;
@@ -166,6 +167,9 @@ html:has(.albumDialog[data-full='true']) {
   inset: auto 0 0;
   padding: 50px 20px 18px 24px;
   justify-content: space-between;
+  gap: 0.5em;
+  text-align: left;
+  text-wrap: balance;
   background: linear-gradient(transparent, #06162dab);
   font-size: 18px;
   font-weight: 530;
@@ -423,7 +427,10 @@ html:has(.albumDialog[data-full='true']) {
   .lake .lakeAlbum .frost:hover {
     transform: scale(1.06);
   }
-  .lake .albumDialog[data-zoom='false'] .galleryPhoto:hover img {
+  .lake
+    .albumDialog[data-zoom='false']
+    .galleryPhoto[data-place='0']:hover
+    img {
     transform: scale(1.04);
   }
 }

@@ -11,27 +11,27 @@ import './album.css'
 const photos = [
   {
     image: cove,
-    title: 'Limestone cove',
+    title: 'Cala Mariolu',
     description:
-      'A pocket of turquoise water tucked below the cliffs. Look closely and you can see how small the beach is.',
+      'I can see why The World’s 50 Best Beaches ranked this little cove in Sardinia second in 2024.',
   },
   {
     image: trail,
     title: 'Hydrangea trail',
     description:
-      'The red trail disappears into the trees. I stopped for the contrast between the blue flowers and the path.',
+      'I stopped on a hike in the Azores to photograph the blue hydrangeas lining this red dirt path.',
   },
   {
     image: ski,
     title: 'On the slopes',
     description:
-      'Four helmets, four pairs of goggles and a group photo before the next run.',
+      'A friend and I take a ski trip every winter. This one took us to Mont-Tremblant, Quebec.',
   },
   {
     image: ride,
-    title: 'After the ride',
+    title: 'Ride to Conquer Cancer',
     description:
-      'A road bike held overhead at the end of a ride. Cycling is one way I spend time away from a screen.',
+      'I’ve joined my Deloitte team for this ride several times. I’m always happy to support causes like this.',
   },
   {
     image: rack,
@@ -301,14 +301,12 @@ export function OffClock() {
                         ? zoom
                           ? 'Exit full photo'
                           : 'Enlarge photo'
-                        : 'Enlarge ' + photo.title
+                        : 'Centre ' + photo.title
                     }
                     onClick={() => {
-                      if (zoom) leave(full ? 'photo' : 'browse')
-                      else {
-                        setCursor(offset)
-                        setView('photo')
-                      }
+                      if (!active) setCursor(offset)
+                      else if (zoom) leave(full ? 'photo' : 'browse')
+                      else setView('photo')
                     }}
                   >
                     <Image
