@@ -410,17 +410,31 @@ test('Off the clock responds to a two-finger scroll, zoom and Escape', async ({
   await start(page)
   await page.getByRole('button', { name: /Off the clock/ }).click()
   const album = page.getByRole('dialog', { name: 'Off the clock' })
-  await expect(album).toContainText('Limestone cove')
+  const caption = album.locator('.galleryCaption')
+  await expect(album.getByRole('button', { name: /^Enlarge / })).toHaveCount(5)
+  await expect(caption).toContainText('Limestone cove')
   await album.hover()
   await page.mouse.wheel(90, 0)
-  await expect(album).toContainText('Hydrangea trail')
+  await expect(caption).toContainText('Hydrangea trail')
   await page.keyboard.press('ArrowRight')
-  await expect(album).toContainText('On the slopes')
+  await expect(caption).toContainText('On the slopes')
   await album.getByRole('button', { name: 'Enlarge photo' }).click()
   await expect(album).toHaveAttribute('data-zoom', 'true')
-  await expect(album).toContainText('Four helmets')
+  await expect(caption).toContainText('Four helmets')
+  await expect
+    .poll(() =>
+      album.evaluate((el) => {
+        const photo = el.querySelector('[data-place="0"]')!
+        return (
+          photo.clientWidth === el.clientWidth &&
+          photo.clientHeight === el.clientHeight
+        )
+      }),
+    )
+    .toBe(true)
   await page.keyboard.press('Escape')
   await expect(album).toHaveAttribute('data-zoom', 'false')
+  await expect(caption).toContainText('On the slopes')
   await page.keyboard.press('Escape')
   await expect(album).toBeHidden()
 })
