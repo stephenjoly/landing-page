@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { Project } from './catalogue'
@@ -11,14 +12,16 @@ type Highlight = { slug: string; kind: Project['kind']; card: ReactNode }
 // putting search terms in shared URLs. Leaving Work clears the selection.
 function useFilters() {
   const [type, choose] = useState<(typeof kinds)[number]>('All')
+  const [topic, setTopic] = useState('')
   const [query, search] = useState('')
   const [expanded, expand] = useState(false)
   function filter(next: typeof type) {
     choose(next)
+    setTopic('')
     search('')
     expand(false)
   }
-  return { type, filter, query, search, expanded, expand }
+  return { type, filter, topic, setTopic, query, search, expanded, expand }
 }
 const Filters = createContext<ReturnType<typeof useFilters> | null>(null)
 
@@ -34,19 +37,31 @@ export function Collection({
   projects: Project[]
   highlights: Highlight[]
 }) {
-  const { type, filter, query, search, expanded, expand } = useContext(Filters)!
-  const include = (item: Project | Highlight) =>
-    type === 'All' || item.kind === type
-  const selected = projects.filter(include)
+  const { type, filter, topic, setTopic, query, search, expanded, expand } =
+    useContext(Filters)!
+  const selected = projects.filter(
+    (item) => type === 'All' || item.kind === type,
+  )
+  const topics = [...new Set(selected.map((p) => p.topic))].sort()
+  function changeTopic(next: string) {
+    setTopic(next)
+    expand(false)
+    document.getElementById('project-topic')?.focus({ preventScroll: true })
+    document.getElementById('index')?.scrollIntoView({ block: 'start' })
+  }
   const term = query.toLowerCase().trim()
-  const results = selected.filter((p) =>
-    [p.name, p.detail, p.meta, p.kind, p.topic]
+  const words = term.split(/\s+/)
+  const results = selected.filter((p) => {
+    if (topic && topic !== p.topic) return false
+    const text = [p.name, p.detail, p.meta, p.kind, p.topic]
       .join(' ')
       .toLowerCase()
-      .includes(term),
-  )
+    return words.every((word) => text.includes(word))
+  })
   const limit = 8
-  const visible = expanded || term ? results : results.slice(0, limit)
+  // Don't make someone open the entire list to see a single extra row.
+  const canCollapse = !term && results.length > limit + 1
+  const visible = !canCollapse || expanded ? results : results.slice(0, limit)
 
   return (
     <div className="lakeWidth">
@@ -71,22 +86,33 @@ export function Collection({
         </div>
         <p>
           {type === 'Software'
-            ? 'Tools I’ve built for my own use and shared with others.'
+            ? 'A PowerPoint add-in, a video archive and other tools I use.'
             : type === 'Consulting'
-              ? 'Selected client engagements from my time at Deloitte Canada.'
-              : 'Client work at Deloitte Canada and software I build on my own time.'}
+              ? 'Projects from my time at Deloitte Canada.'
+              : 'Consulting at Deloitte Canada and software I build in my own time.'}
         </p>
         <Link href="#index" transitionTypes={['in-page']}>
           Index ({selected.length}) <span aria-hidden="true">↓</span>
         </Link>
       </header>
-      <div className="projectGrid" key={type}>
-        {highlights.filter(include).map(({ slug, card }) => (
-          <div key={slug} data-story={slug}>
-            {card}
-          </div>
-        ))}
-      </div>
+      {kinds.slice(1).map((kind) => {
+        if (type !== 'All' && kind !== type) return null
+        const showTitle = type === 'All' && kind === 'Software'
+        return (
+          <section key={type + kind} className="featureGroup" aria-label={kind}>
+            {showTitle && <h2>Software</h2>}
+            <div className="projectGrid" data-kind={kind}>
+              {highlights
+                .filter((h) => h.kind === kind)
+                .map(({ slug, card }) => (
+                  <div key={slug} data-story={slug}>
+                    {card}
+                  </div>
+                ))}
+            </div>
+          </section>
+        )
+      })}
       <section id="index" aria-labelledby="index-heading">
         <div className="headingLine">
           <h2 id="index-heading">Project index</h2>
@@ -114,51 +140,86 @@ export function Collection({
           </label>
         </div>
         <div className="indexCount">
+          <label className="topicFilter">
+            <select
+              id="project-topic"
+              aria-label="Filter by topic"
+              value={topic}
+              onChange={(event) => changeTopic(event.currentTarget.value)}
+            >
+              <option value="">All topics</option>
+              {topics.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              width="16"
+              height="16"
+              aria-hidden="true"
+            >
+              <path
+                d="m4 6 4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </label>
           <span role="status">
             {results.length} {type === 'All' ? '' : type.toLowerCase() + ' '}
             {results.length === 1 ? 'project' : 'projects'}
           </span>
-          {(type !== 'All' || query) && (
+          {(type !== 'All' || query || topic) && (
             <button type="button" onClick={() => filter('All')}>
               Clear filters
             </button>
           )}
         </div>
         <ul id="project-list">
-          {visible.map((p) => {
-            const external = p.href?.startsWith('https://')
-            const content = (
-              <>
-                <strong>{p.name}</strong>
-                <span>{p.topic}</span>
-                <small>{p.meta}</small>
+          {visible.map((p) => (
+            <li key={p.slug} className="projectRow">
+              <Link href={'/lakeshore/work/' + p.slug} prefetch={false}>
+                <Image
+                  className="indexLogo"
+                  data-employer={
+                    p.kind === 'Consulting' ? 'Deloitte Canada' : undefined
+                  }
+                  src={p.logo}
+                  width={44}
+                  height={44}
+                  alt=""
+                />
+                <div>
+                  <strong>{p.name}</strong>
+                  <small>{p.meta}</small>
+                </div>
                 <span className="projectArrow" aria-hidden="true">
-                  {p.href ? (external ? '↗' : '→') : ''}
+                  →
                 </span>
-                {p.kind === 'Software' && <p>{p.detail}</p>}
-              </>
-            )
-            return (
-              <li key={p.name} className="projectRow">
-                {p.href ? (
-                  external ? (
-                    <a href={p.href}>{content}</a>
-                  ) : (
-                    <Link href={p.href} prefetch={false}>
-                      {content}
-                    </Link>
-                  )
-                ) : (
-                  <div>{content}</div>
-                )}
-              </li>
-            )
-          })}
+              </Link>
+              {!topic && (
+                <button
+                  type="button"
+                  className="projectTag"
+                  data-topic={p.topic}
+                  aria-label={'Filter by ' + p.topic}
+                  onClick={() => changeTopic(p.topic)}
+                >
+                  {p.topic}
+                </button>
+              )}
+            </li>
+          ))}
         </ul>
         {!results.length && (
-          <p>No projects matched. Try a different name, topic or year.</p>
+          <p>No projects matched. Try another topic, name or year.</p>
         )}
-        {!term && results.length > limit && (
+        {canCollapse && (
           <button
             className="pill frost expandIndex"
             type="button"

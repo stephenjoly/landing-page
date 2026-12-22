@@ -1,8 +1,10 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ConsultingProject } from '../../../projects/data'
 import { studies, projectRoot } from '../catalogue'
-import { stories } from '../stories'
+import { softwareStories, stories } from '../stories'
+import { ToolFigure } from '../ToolFigures'
 
 type Props = { params: Promise<{ slug: string }> }
 export const dynamicParams = false
@@ -49,11 +51,15 @@ function ProjectNotes({ project }: { project: ConsultingProject }) {
 }
 
 export default async function CaseStudy({ params }: Props) {
-  const { feature, project, title, description, source, date, slug } = getStudy(
+  const { feature, project, title, description, app, date, slug } = getStudy(
     (await params).slug,
   )
   const next =
-    stories[(stories.findIndex((s) => s.slug === slug) + 1) % stories.length]
+    app && !feature
+      ? softwareStories[0]
+      : stories[
+          (stories.findIndex((s) => s.slug === slug) + 1) % stories.length
+        ]
   return (
     <article className="lakeInner workStudy">
       <div className="lakeWidth">
@@ -64,10 +70,20 @@ export default async function CaseStudy({ params }: Props) {
           <span>
             {project
               ? 'Deloitte Canada · ' + date
-              : 'Personal project · Open source'}
+              : app.medium +
+                (app.inProgress ? ' · In progress' : ' · Personal project')}
           </span>
         </div>
         <header className="studyHead">
+          {app && (
+            <Image
+              src={app.logo}
+              className="studyLogo"
+              alt=""
+              width={64}
+              height={64}
+            />
+          )}
           <h1>{title}</h1>
           <p>{description}</p>
         </header>
@@ -79,12 +95,26 @@ export default async function CaseStudy({ params }: Props) {
         <div className="studyText">
           {feature ? (
             <feature.Story />
+          ) : project ? (
+            <ProjectNotes project={project} />
           ) : (
-            project && <ProjectNotes project={project} />
+            app.note && (
+              <>
+                <h2>{app.note.title}</h2>
+                <p>{app.note.body}</p>
+                <ToolFigure slug={app.slug} />
+                <p>{app.note.example}</p>
+              </>
+            )
           )}
-          {source && (
-            <a href={source} className="pill solid">
-              View on GitHub <span aria-hidden="true">↗</span>
+          {app?.link && (
+            <a href={app.link.href} className="pill solid">
+              {app.link.label === 'github.com'
+                ? 'View on GitHub'
+                : app.slug === 'pizza-calculator'
+                  ? 'Open calculator'
+                  : 'Visit project site'}{' '}
+              <span aria-hidden="true">↗</span>
             </a>
           )}
         </div>

@@ -36,8 +36,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 72px 36px;
 }
-.lake .projectGrid > div:first-child,
-.lake .projectGrid > [data-story='social-knowledge'] {
+.lake .projectGrid[data-kind='Consulting'] > div:first-child {
   grid-column: 1/-1;
 }
 .lake .workFeature {
@@ -80,16 +79,16 @@
   font-size: 1.28em;
   line-height: 1;
 }
-.lake .projectGrid > div:first-child .storyLabel {
+.lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: 30px;
 }
-.lake .projectGrid > div:first-child .storyLabel h2 {
+.lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel h2 {
   font-size: clamp(34px, 4vw, 47px);
 }
-.lake .projectGrid > div:first-child .readStudy {
+.lake .projectGrid[data-kind='Consulting'] > div:first-child .readStudy {
   grid-column: 2;
   grid-row: 1/4;
   border-radius: 99px;
@@ -99,22 +98,31 @@
   box-shadow: var(--shadow);
   color: var(--nib);
 }
-.lake
-  .projectGrid
-  > [data-story='social-knowledge']:not(:first-child)
-  .workFeature {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 36px;
+.lake .featureGroup + .featureGroup {
+  margin-top: clamp(68px, 10vw, 108px);
 }
-.lake .projectGrid > [data-story='social-knowledge'] .art {
-  aspect-ratio: 1.65;
-  margin-bottom: 0;
+.lake .featureGroup > h2 {
+  margin-bottom: 30px;
 }
-.lake .projectGrid > [data-story='social-knowledge']:first-child .art {
-  aspect-ratio: 2.4;
-  margin-bottom: 24px;
+.lake .projectGrid[data-kind='Software'] .art {
+  aspect-ratio: 1.8;
+}
+.lake .projectGrid[data-kind='Software'] .workFeature {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.lake .projectGrid[data-kind='Software'] .storyLabel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+.lake .projectGrid[data-kind='Software'] .storyLabel p {
+  flex: 1;
+}
+.lake .projectGrid[data-kind='Software'] .storyLabel h2 {
+  font-size: clamp(29px, 3.8vw, 35px);
 }
 
 /* Project index */
@@ -151,55 +159,150 @@
 }
 .lake .indexCount {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
-  min-height: 32px;
+  gap: 10px 18px;
   color: var(--secondaryInk);
   font-size: 14px;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 .lake .indexCount button {
   color: var(--harbour);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.lake .projectRow {
-  border-block-start: 1px solid var(--faintRule);
-}
-.lake .projectRow > * {
-  display: grid;
+.lake .topicFilter {
+  position: relative;
+  display: flex;
   align-items: center;
-  grid-template-columns: minmax(0, 1fr) minmax(168px, 30%) 92px 24px;
-  column-gap: 18px;
-  padding-block: 20px;
+  color: var(--harbour);
+  font-weight: 550;
+  max-width: 100%;
 }
-.lake .projectRow p {
-  grid-column: 1/-1;
-  margin-top: 6px;
-  max-width: 640px;
-  font-size: 15px;
-  color: var(--secondaryInk);
+.lake .topicFilter select {
+  appearance: none;
+  border-radius: 99px;
+  border: 1px solid var(--faintRule);
+  padding: 9px 36px 9px 15px;
+  background: var(--lakeGlass);
+  cursor: pointer;
+  width: auto;
+  field-sizing: content;
+  max-width: 100%;
+}
+.lake .topicFilter option {
+  background: var(--linen);
+  color: var(--nib);
+}
+.lake .topicFilter svg {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+.lake .projectRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 50px;
+  align-items: center;
+  position: relative;
+  border-top: 1px solid var(--faintRule);
+  padding: 20px 0;
+}
+.lake .projectRow:last-child {
+  border-bottom: 1px solid var(--faintRule);
+}
+.lake .projectRow a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 18px;
+  margin-right: 14px;
+}
+.lake .projectRow a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.lake .indexLogo,
+.lake .studyLogo {
+  border-radius: 26%;
+  overflow: hidden;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  box-shadow:
+    0 0 0 1px var(--lakeEdge),
+    0 4px 12px var(--lakeDepth);
+}
+.lake .studyLogo {
+  margin: 0 auto 22px;
+  width: 64px;
+  height: 64px;
 }
 .lake .projectRow strong {
+  display: block;
   font-size: 18px;
+  font-weight: 570;
   letter-spacing: -0.025em;
-  font-weight: 540;
+  line-height: 1.25;
 }
-.lake .projectRow span,
 .lake .projectRow small {
-  color: var(--secondaryInk);
+  display: block;
+  margin-top: 5px;
   font-size: 14px;
+  color: var(--secondaryInk);
 }
-.lake .projectRow small {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.lake .projectTag {
+  --tone: var(--harbour);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 99px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 1.35;
+  background: color-mix(in srgb, var(--tone) 8%, var(--linen));
+  color: var(--nib);
 }
-.lake .projectRow span.projectArrow {
+.lake .projectTag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: var(--tone);
+}
+.lake
+  .projectTag:is(
+    [data-topic='Workforce and organization'],
+    [data-topic='Personal knowledge']
+  ) {
+  --tone: #169483;
+}
+.lake
+  .projectTag:is(
+    [data-topic='Risk and operations'],
+    [data-topic='Everyday tools']
+  ) {
+  --tone: #dd822d;
+}
+.lake .projectTag[data-topic='Productivity'] {
+  --tone: #8a77d5;
+}
+.lake .projectTag[data-topic='Infrastructure'] {
+  --tone: #408abe;
+}
+.lake .projectTag:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.lake .projectArrow {
+  position: absolute;
+  right: 5px;
+  font-size: 21px;
   color: var(--harbour);
-  font-size: 20px;
-  text-align: center;
 }
-.lake .projectRow a:hover strong,
+.lake .projectRow a:is(:hover, :focus-visible) strong,
 .lake .workFeature:hover h2,
 .lake .continueStudy a:hover h2 {
   color: var(--harbour);
@@ -323,6 +426,11 @@
 .lake .studyText figure {
   margin-block: 36px;
 }
+.lake .toolFigure svg {
+  display: block;
+  width: 100%;
+  border-radius: 22px;
+}
 .lake .studyText figcaption {
   margin-top: 16px;
   line-height: 1.5;
@@ -338,6 +446,45 @@
 }
 .lake .studyText .pill {
   margin-top: 12px;
+}
+.lake .slideDemo .art {
+  aspect-ratio: 1.88;
+}
+.lake .slideDemo [data-aligned='false'] .slideShape:nth-of-type(2) {
+  transform: translate(-11px, 24px);
+}
+.lake .slideDemo [data-aligned='false'] .slideShape:nth-of-type(3) {
+  transform: translate(-20px, -22px);
+}
+.lake .slideDemo [data-aligned='false'] .slideShape:nth-of-type(4) {
+  transform: translate(18px, 7px);
+}
+.lake .slideDemo [data-aligned='false'] .slideGuides {
+  opacity: 0;
+}
+.lake .slideControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.lake .slideControls .pill {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake .slideShape {
+    transition: transform 0.53s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .lake .slideGuides {
+    transition: opacity 0.16s 0.37s;
+  }
+  .lake [data-aligned='false'] .slideGuides {
+    transition-delay: 0s;
+  }
 }
 .lake .timeStudy {
   padding: clamp(20px, 3vw, 32px);
@@ -467,11 +614,7 @@
   .lake .workIntro .segments button {
     padding: 11px clamp(8px, 3vw, 19px);
   }
-  .lake .projectGrid,
-  .lake
-    .projectGrid
-    > [data-story='social-knowledge']:not(:first-child)
-    .workFeature {
+  .lake .projectGrid {
     display: block;
   }
   .lake .projectGrid > div + div {
@@ -484,24 +627,22 @@
     border-radius: 22px;
     margin-bottom: 19px;
   }
-  .lake .projectGrid > div:first-child .storyLabel {
+  .lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel {
     display: block;
   }
-  .lake .projectGrid > div:first-child .readStudy {
+  .lake .projectGrid[data-kind='Consulting'] > div:first-child .readStudy {
     background: none;
     box-shadow: none;
     padding: 0;
     color: var(--harbour);
     margin-top: 14px;
   }
-  .lake .projectGrid > div:first-child .storyLabel h2,
+  .lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel h2,
   .lake .storyLabel h2 {
     font-size: 31px;
     margin-block: 6px 9px;
   }
-  .lake .projectGrid [data-story='social-knowledge'] .workFeature .art {
-    margin-bottom: 19px;
-  }
+
   .lake .storyLabel p {
     font-size: 16px;
   }
@@ -512,23 +653,32 @@
     margin-top: 68px;
     scroll-margin-top: 86px;
   }
-  .lake .projectRow > * {
-    grid-template-columns: 1fr auto 20px;
-    gap: 3px 10px;
-    padding: 16px 0;
+  .lake .projectRow {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    row-gap: 9px;
+    padding-block: 18px;
+  }
+  .lake .projectRow a {
+    gap: 14px;
+    margin-right: 27px;
   }
   .lake .projectRow strong {
-    grid-column: 1/3;
     font-size: 17px;
   }
-  .lake .projectRow span.projectArrow {
-    grid-column: 3;
-    grid-row: 1/3;
-  }
-  .lake .projectRow :is(small, span) {
+  .lake .projectRow small {
     font-size: 13px;
   }
-
+  .lake .projectTag {
+    margin-left: 58px;
+    font-size: 12px;
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .lake .projectArrow {
+    top: 24px;
+    right: 2px;
+  }
   .lake .studyRail {
     gap: 16px;
   }

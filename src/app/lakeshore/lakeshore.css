@@ -709,8 +709,123 @@ html:has(.lake)::view-transition {
 .lake .art img {
   object-fit: cover;
 }
-.lake .art .archivePrint {
-  object-position: 50% 0;
+.lake .softwarePrint {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.lake .art .softwarePrint img {
+  position: absolute;
+  top: 12%;
+  left: 8%;
+  width: 84%;
+  max-width: none;
+  height: auto;
+  object-position: top;
+  border-radius: 2.5cqw;
+  box-shadow:
+    0 2cqw 5cqw -1cqw #141f4270,
+    0 0 0 0.18cqw #ffffff96;
+}
+.lake .print-rules {
+  background: linear-gradient(130deg, #084168, #3686b0 42%, #8fe0ff);
+}
+.lake .art :is(.print-rules, .print-market) img {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.lake .print-market {
+  background: linear-gradient(140deg, #bee4d5, #66a99c 55%, #155960);
+}
+.lake .print-archive {
+  background: linear-gradient(115deg, #8276b4, #b2aedb 50%, #d1dcff);
+}
+.lake .print-jolify {
+  background: linear-gradient(125deg, #ffd182, #ff995b 55%, #ee7140);
+}
+.lake .print-jolify svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1.1cqw 1.7cqw #862f1838);
+}
+/* Share a grid cell so changing stories never moves the controls. */
+.lake .softwareStack {
+  display: grid;
+}
+.lake .softwareStack > div {
+  grid-area: 1/1;
+}
+.lake .softwareStack > div:not(.activeProduct) {
+  visibility: hidden;
+}
+.lake .softwareStack .lakeStory {
+  height: 100%;
+}
+.lake .softwareChoices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lake .softwareChoices button {
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 540;
+  color: var(--secondaryInk);
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lake .softwareChoices button img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.lake .softwareChoices button:hover {
+  color: var(--harbour);
+  background: var(--smalt);
+}
+.lake .softwareChoices button[aria-pressed='true'] {
+  color: var(--nib);
+  border-color: var(--lakeRim);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake .activeProduct {
+    animation: productIn 0.34s ease-out;
+  }
+  .lake .softwareChoices button {
+    transition:
+      background 0.2s,
+      box-shadow 0.2s;
+  }
+}
+@keyframes productIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@media (max-width: 700px) {
+  .lake .softwareChoices {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px;
+  }
+  .lake .softwareChoices button {
+    font-size: 13px;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .lake .softwareChoices button img {
+    width: 19px;
+    height: 19px;
+  }
 }
 .lake .matchPrint,
 .lake .timePrint {
@@ -788,7 +903,9 @@ html:has(.lake)::view-transition {
   padding: 0;
   background: linear-gradient(138.3deg, #2d5eea 16.3%, #22b8f5 83.7%);
 }
-.lake :is(.lakeRole, .cvEntry) img[data-employer='Deloitte Canada'] {
+.lake
+  :is(.lakeRole, .cvEntry, .projectRow)
+  img[data-employer='Deloitte Canada'] {
   padding: 0;
   background: #000;
   outline: 1px solid rgb(255 255 255 / 16%);

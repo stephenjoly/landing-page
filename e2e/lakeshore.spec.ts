@@ -660,10 +660,30 @@ test('The featured Work stories keep the Lakeshore navigation and lighting', asy
     '13 min',
   ])
   await page.getByRole('link', { name: /Read next/ }).click()
+  await openStudy('jolify-for-powerpoint')
+  await page.getByRole('button', { name: 'Align and distribute' }).click()
+  await expect(page.locator('.slideDemo [role="status"]')).toContainText(
+    'evenly spaced',
+  )
+  await page.getByRole('button', { name: 'Reset slide' }).click()
+  await expect(page.locator('.slideDemo [role="status"]')).toContainText(
+    'uneven',
+  )
+  await page.getByRole('link', { name: /Read next/ }).click()
   await openStudy('social-knowledge')
   await expect(
     page.getByRole('link', { name: /View on GitHub/ }),
   ).toHaveAttribute('href', 'https://github.com/stephenjoly/social-knowledge')
+  for (const slug of ['traefik-rules-manager', 'market-call-summaries']) {
+    await page.getByRole('link', { name: /Read next/ }).click()
+    await openStudy(slug)
+    await expect(page.locator('figure.archiveFigure a')).toHaveAttribute(
+      'href',
+      /\.png$/,
+    )
+  }
+  await expect(page.locator('.studyRail')).toContainText('In progress')
+  await expect(page.locator('.studyText a.pill')).toHaveCount(0)
   await page.getByRole('link', { name: /Read next/ }).click()
   await openStudy('airport-workforce-readiness')
   await expect(page.locator('.studySteps li')).toHaveCount(3)
@@ -698,6 +718,14 @@ test('The Work index keeps its filters and position in the catalogue on Back', a
     hrefs.every((value) => value?.startsWith('/lakeshore/work/')),
   ).toBeTruthy()
   const search = page.getByRole('searchbox')
+  const topics = page.getByRole('combobox', { name: 'Filter by topic' })
+  await page
+    .getByRole('button', { name: 'Filter by AI and analytics' })
+    .first()
+    .click()
+  await expect(topics).toHaveValue('AI and analytics')
+  await expect(links).toHaveCount(5)
+  await topics.selectOption('Risk and operations')
   await search.fill('compliance transformation')
   await expect(links).toHaveCount(1)
   await links.first().click()
@@ -707,10 +735,13 @@ test('The Work index keeps its filters and position in the catalogue on Back', a
   await expect(page.locator('article')).toContainText('393')
   await page.goBack()
   await expect(search).toHaveValue('compliance transformation')
+  await expect(topics).toHaveValue('Risk and operations')
   await expect(
     page.getByRole('button', { name: /Consulting/ }),
   ).toHaveAttribute('aria-pressed', 'true')
   await search.clear()
+  await topics.selectOption('')
+  await expand.click()
   await expect(links).toHaveCount(29)
   await search.fill('no-such-project')
   await expect(page.locator('#index')).toContainText('No projects matched')
@@ -736,8 +767,13 @@ test('The main routes fit a phone and preserve the selected lighting', async ({
   await expectNoHorizontalScroll(page)
   await page.getByRole('button', { name: 'Noon' }).click()
   await nav.getByText('Work').click()
-  await expect(page.locator('.projectGrid a')).toHaveCount(4)
+  await expect(page.locator('.projectGrid a')).toHaveCount(7)
   await page.getByRole('button', { name: /Software/ }).click()
+  await expect(page.locator('.projectGrid a')).toHaveCount(4)
+  await expect(
+    page.locator('.projectRow a[href^="/lakeshore/work/"]'),
+  ).toHaveCount(9)
+  await expectNoHorizontalScroll(page)
   await page.getByRole('searchbox').fill('Social Knowledge')
   await expect(page.locator('.projectRow')).toHaveCount(1)
   await page.getByRole('button', { name: /Consulting/ }).click()

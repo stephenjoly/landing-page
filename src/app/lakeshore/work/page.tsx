@@ -32,6 +32,7 @@ export default function Work() {
               <small>
                 {discipline}
                 {entry.project && ' · ' + entry.project.year}
+                {entry.app?.inProgress && ' · In progress'}
               </small>
               <h2>{title}</h2>
               <p>{summary}</p>

@@ -1,6 +1,13 @@
-import Image from 'next/image'
-import inbox from '@/images/work/social-knowledge.png'
-import { AirportArt, LibraryArt, MatchArt, ReportArt } from '../Art'
+import { AirportArt, MatchArt, ReportArt } from '../Art'
+import {
+  ArchiveArt,
+  JolifyArt,
+  MarketArt,
+  ProductFigure,
+  RulesArt,
+} from './ProductArt'
+import { SlideDemo } from './SlideDemo'
+import { software } from './software'
 import { ReportTime } from './ReportTime'
 
 function Airport() {
@@ -132,24 +139,9 @@ function Library() {
         videos, it keeps the original clip and creator alongside a transcript
         and a summary.
       </p>
-      <figure className="archiveFigure">
-        <a
-          href={inbox.src}
-          target="_blank"
-          rel="noopener"
-          aria-label="Open the full-size inbox image in a new tab"
-        >
-          <Image
-            src={inbox}
-            alt="Social Knowledge inbox with sample saved clips, search and topic filters"
-            sizes="(max-width: 680px) 95vw, 636px"
-          />
-        </a>
-        <figcaption>
-          The Social Knowledge inbox with sample clips. Select the image to
-          enlarge it.
-        </figcaption>
-      </figure>
+      <ProductFigure product="archive">
+        The Social Knowledge inbox with sample clips.
+      </ProductFigure>
       <h2>Following an answer back to its source</h2>
       <p>
         I can search for the words I remember or ask a question across my
@@ -164,8 +156,131 @@ function Library() {
   )
 }
 
-// These four lead the collection. Other consulting pages read the original
-// project records directly. Keep narrative and project details on the server.
+function Slides() {
+  return (
+    <>
+      <h2>The slide that’s almost done</h2>
+      <p>
+        The content is there. Three shapes are a few pixels out of line. I can
+        fix them by hand, but the next slide needs the same treatment. Those
+        last few edits are why I built Jolify.
+      </p>
+      <p>
+        I added a tab to the PowerPoint ribbon so I could line up objects, match
+        their sizes and distribute them evenly without leaving the slide.
+      </p>
+      <SlideDemo />
+      <h2>Borrow a layout from another slide</h2>
+      <p>
+        If I like where a chart sits, I can copy its position and size and apply
+        them to a different chart. I can also swap two objects while keeping
+        their positions on the page. That’s particularly handy when the order of
+        a story changes late in a review.
+      </p>
+      <p>
+        The same tab lets me match fills and outlines, split a text box and add
+        or remove a draft label.
+      </p>
+    </>
+  )
+}
+
+function Routing() {
+  return (
+    <>
+      <h2>Where does this address go?</h2>
+      <p>
+        I run several services in my home lab. Traefik takes a request for a web
+        address and sends it to the right service. Each rule lives in a
+        configuration file, so answering a simple question about one address
+        used to mean finding the right file first.
+      </p>
+      <ProductFigure product="rules">
+        The dashboard with eight sample services and fictional addresses.
+      </ProductFigure>
+      <h2>One row per rule</h2>
+      <p>
+        I built a dashboard that puts the address, destination and validation
+        status together. I can search for an address, open the matching rule and
+        change where it points.
+      </p>
+      <p>
+        Behind the form, a small API checks the rule and writes the update back
+        to YAML. It also watches the folder, so changes I make in an editor show
+        up in the dashboard.
+      </p>
+    </>
+  )
+}
+
+function Broadcasts() {
+  return (
+    <>
+      <h2>What happened to that pick?</h2>
+      <p>
+        When a guest returns to Market Call, I’m interested in what they picked
+        last time. I wanted to see the original date, the company and what
+        happened to its price, all in the same place.
+      </p>
+      <p>
+        The project started with episode summaries. The app I’m building now,
+        Market Call Tracker, reads BNN’s published headlines and descriptions
+        and groups the picks by broadcast and guest.
+      </p>
+      <ProductFigure product="market">
+        Market Call Tracker with fictional guests, companies and prices for this
+        example.
+      </ProductFigure>
+      <h2>Start with the broadcast date</h2>
+      <p>
+        A company’s return this year answers a different question from its
+        return since a guest mentioned it. I match company names to stock
+        listings and use the air date as a reference point. I can follow a guest
+        across appearances or look up one company to see who discussed it and
+        when.
+      </p>
+    </>
+  )
+}
+
+// The homepage picker and the Work gallery share the same four stories.
+export const softwareStories = [
+  {
+    slug: 'jolify-for-powerpoint',
+    label: 'Jolify',
+    Cover: JolifyArt,
+    Story: Slides,
+  },
+  {
+    slug: 'social-knowledge',
+    label: 'Social Knowledge',
+    Cover: ArchiveArt,
+    Story: Library,
+  },
+  {
+    slug: 'traefik-rules-manager',
+    label: 'Traefik',
+    Cover: RulesArt,
+    Story: Routing,
+  },
+  {
+    slug: 'market-call-summaries',
+    label: 'Market Call',
+    Cover: MarketArt,
+    Story: Broadcasts,
+  },
+].map((feature) => {
+  const app = software.find((p) => p.slug === feature.slug)!
+  return {
+    ...feature,
+    title: app.name,
+    summary: app.summary,
+    lead: app.summary,
+    discipline: app.medium,
+    logo: app.logo,
+  }
+})
+
 export const stories = [
   {
     slug: 'airport-workforce-readiness',
@@ -197,14 +312,5 @@ export const stories = [
     Cover: ReportArt,
     Story: Reporting,
   },
-  {
-    slug: 'social-knowledge',
-    title: 'Social Knowledge',
-    discipline: 'Open-source software',
-    summary:
-      'A private video archive that lets me find a clip from a few words I remember hearing.',
-    lead: 'I built a searchable home for the videos I save, so I can find a clip by remembering a few words from it.',
-    Cover: LibraryArt,
-    Story: Library,
-  },
+  ...softwareStories,
 ] as const
