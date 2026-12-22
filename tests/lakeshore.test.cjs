@@ -1,6 +1,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { createFlock } = require('../src/app/lakeshore/gulls.ts')
+const { createFleet } = require('../src/app/lakeshore/sailboats.ts')
 const {
   solar,
   torontoDay,
@@ -207,6 +208,69 @@ test('Gulls descend behind the roofs in daylight and emerge again at dawn', () =
     assert.equal(count(day.set), 0)
     assert.equal(count(day.dark), 0)
   }
+})
+
+test('Sailings track Toronto daylight and clear the lake by civil dusk', () => {
+  const fleet = createFleet()
+  for (const date of ['2026-03-08', '2026-06-21', '2026-11-01', '2026-12-21']) {
+    const day = torontoDay(Date.parse(date + 'T16:00:00Z'))
+    const boats = (t) => fleet(sceneSun(day, t).daylightProgress)
+    assert.equal(boats(day.firstLight).length, 0)
+    assert.deepEqual(
+      boats(day.rise).map((b) => b.fromLeft),
+      [true],
+    )
+    assert.equal(boats(day.noon).length, 2)
+    assert.deepEqual(
+      boats(day.set).map((b) => b.fromLeft),
+      [false],
+    )
+    assert.equal(boats(day.dark).length, 0)
+    assert.equal(boats(day.end).length, 0)
+  }
+})
+
+test('Scrubbing follows each boat from beyond one edge to beyond the other', () => {
+  const fleet = createFleet()
+  const tracks = new Map()
+  for (let i = -50; i <= 1050; i++) {
+    for (const { hull, fromLeft, x } of fleet(i / 1000, 0.05)) {
+      const key = hull + ':' + fromLeft
+      const distance = fromLeft ? x : 1440 - x
+      if (tracks.has(key)) {
+        const step = distance - tracks.get(key)
+        assert.ok(step > 0 && step < 5)
+      } else {
+        assert.ok(distance < -90)
+      }
+      tracks.set(key, distance)
+    }
+  }
+  assert.equal(tracks.size, 4)
+  for (const distance of tracks.values()) assert.ok(distance > 1530)
+})
+
+test('A held dial allows crossings and quiet gaps without a mid-lake reset', () => {
+  const fleet = createFleet()
+  const position = (p, elapsed) => fleet(p, elapsed)[0]?.x
+  const start = position(0.1)
+  for (let i = 0; i < 100; i++) position(0.1, 0.1)
+  const sailed = position(0.1)
+  assert.ok(sailed > start + 100)
+  assert.ok(position(0.15) > sailed)
+  assert.equal(position(0.1), sailed)
+  let last = sailed
+  let gap = 0
+  for (let i = 0; i < 1400; i++) {
+    const x = position(0.1, 0.1)
+    if (x === undefined) gap++
+    if (x === undefined && last !== undefined) assert.ok(last > 1530)
+    if (x !== undefined && last === undefined) assert.ok(x < -90)
+    last = x
+  }
+  assert.ok(gap > 200 && last !== undefined)
+  for (let i = 0; i < 1800; i++) position(1, 0.1)
+  assert.equal(position(1), undefined)
 })
 
 test('The moon crosses midnight without a jump, including the two clock changes', () => {

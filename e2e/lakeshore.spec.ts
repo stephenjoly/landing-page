@@ -183,7 +183,9 @@ test('gulls settle before sunset while the boats stay out until dusk', async ({
           .data.reduce((hash, v) => (Math.imul(hash, 31) + v) | 0, 0)
       return {
         sky: pixels(680, 32, 530, 160),
-        masts: pixels(890, 208, 320, 22),
+        // At these two times the early and late crossings are both
+        // near the left shore, travelling in opposite directions.
+        masts: pixels(0, 208, 400, 22),
       }
     })
   const morning = await sample()

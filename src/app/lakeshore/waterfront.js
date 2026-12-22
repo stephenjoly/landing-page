@@ -1,5 +1,5 @@
 import { createFlock, roosting } from './gulls'
-import { horizon } from './solar'
+import { createFleet } from './sailboats'
 
 // Keep the flock on its own transparent layer so actual rooftops and
 // antennae can occlude a wing without repainting the buildings.
@@ -81,8 +81,10 @@ export function mountWaterfront(sheet, animated) {
   scene.height = 716
   const print = scene.getContext('2d')
   const flock = mountFlock(g, scene)
+  const sailings = createFleet()
   const fleet = document.createElement('canvas')
-  fleet.width = 3 * 160
+  const boatWidth = 140
+  fleet.width = 3 * boatWidth * 2
   fleet.height = 200
   const boats = fleet.getContext('2d')
   boats.scale(2, 2)
@@ -165,10 +167,6 @@ export function mountWaterfront(sheet, animated) {
     const lamps = smooth((darkness - 0.025) / 0.79)
     const skyLights = smooth((darkness - 0.37) / 0.58)
     const moonlight = smooth((darkness - 0.18) / 0.57)
-    // The last sails fade through civil twilight (sun at −6°).
-    const sails = pose
-      ? smooth((pose.altitude + 6) / (horizon + 6))
-      : Number(!eve)
     sheet.dataset.twilight = darkness.toFixed(4)
     sheet.setAttribute(
       'aria-label',
@@ -1068,6 +1066,15 @@ void main(){
     if (gpu) gpu.load(scene)
     function boat(x, y, s) {
       const ink = hull
+      // The sprite faces right, with two thin, broken trails off the stern.
+      for (let j = 0; j < 9; j++) {
+        const d = j / 9
+        const a = x - s * (0.31 + d * 1.16)
+        const b = y + 1.5 + s * d * 0.12
+        stroke(a, b, a - s * 0.11, b + 0.65, 0.85, sail, 0.72 * (1 - d))
+        stroke(a, b + 1, a - s * 0.085, b + 1.3, 0.5, ink, 0.42 * (1 - d))
+        stroke(a, y - d, a - s * 0.12, y - d - 0.15, 0.7, sail, 0.56 * (1 - d))
+      }
       stroke(x, y, x, y - s, 0.86, ink, 1)
       poly([x - 1, y - s * 0.96, x - 1, y - 4, x - s * 0.46, y - 5], sail, 1)
       poly([x + 2, y - s * 0.83, x + 2, y - 5, x + s * 0.27, y - 6], sail, 1)
@@ -1095,26 +1102,22 @@ void main(){
         stroke(x - R() * s * 0.38, Y, x + R() * s * 0.26, Y, 0.6, ink, 0.3)
       }
     }
-    // Cache each boat with its wake. Compositing the whole silhouette lets
-    // even the overlapping rigging disappear at the same rate as the hull.
-    if (sails > 0) {
+    const daylightProgress = pose?.daylightProgress ?? (eve ? -1 : 0.5)
+    if (!eve) {
       const original = g
       g = boats
       try {
-        g.clearRect(0, 0, 240, 100)
+        g.clearRect(0, 0, 3 * boatWidth, 100)
         seed = 62109
-        boat(40, 68, 62)
-        boat(120, 68, 34)
-        boat(200, 68, 41)
+        for (const [i, size] of [62, 34, 41].entries()) {
+          boat(i * boatWidth + 100, 68, size)
+        }
       } finally {
         g = original
       }
     }
-    function sailAt(i, x, y) {
-      g.drawImage(fleet, i * 160, 0, 160, 200, x - 40, y - 68, 80, 100)
-    }
     const firstPaint = !frame
-    frame = (t) => {
+    frame = (t, elapsed = 0) => {
       const s = t * 0.001
       g.globalAlpha = 1
       g.drawImage(scene, 0, 328, 2880, 388, 0, 164, 1440, 194)
@@ -1126,20 +1129,28 @@ void main(){
         }
       }
       flock(flightTime, pose, city, ink, gullScale)
-      if (sails === 0) return
-      g.globalAlpha = sails
-      sailAt(
-        0,
-        991 + Math.sin(s * 0.027 + 0.5) * 90,
-        274 + Math.sin(s * 0.95) * 0.63,
-      )
-      sailAt(1, 1173 - Math.sin(s * 0.021) * 65, 250 + Math.sin(s * 1.25) * 0.5)
-      sailAt(
-        2,
-        239 + Math.sin(s * 0.032 - 0.4) * 114,
-        267 + Math.sin(s * 1.13) * 0.6,
-      )
-      g.globalAlpha = 1
+      for (const { hull, x, y, fromLeft } of sailings(
+        daylightProgress,
+        elapsed,
+      )) {
+        const swell = s * (3 + hull * 0.35) + hull * 2.1
+        g.save()
+        g.translate(x, y + Math.sin(swell) * 0.65)
+        g.scale(fromLeft ? 1 : -1, 1)
+        g.rotate(Math.sin(swell * 0.81) * 0.012)
+        g.drawImage(
+          fleet,
+          hull * boatWidth * 2,
+          0,
+          boatWidth * 2,
+          200,
+          -100,
+          -68,
+          boatWidth,
+          100,
+        )
+        g.restore()
+      }
     }
     frame(motionTime)
     // The initial visibility callback can fire before the clock has supplied
@@ -1169,7 +1180,7 @@ void main(){
         flightTime += elapsed / 1000
       motionTime +=
         elapsed * (0.29 + 0.53 * Math.max(0, 1 - (clock - epoch) / 5000))
-      frame(motionTime)
+      frame(motionTime, elapsed / 1000)
     }
     id = requestAnimationFrame(run)
   }

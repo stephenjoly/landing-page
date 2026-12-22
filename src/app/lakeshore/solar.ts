@@ -12,6 +12,7 @@ export type Sun = {
   phase: Light
   arc?: number
   moonArc?: number
+  daylightProgress?: number
 }
 export const hourMs = 3_600_000
 export const minute = 60_000
@@ -160,7 +161,12 @@ export function sceneSun(day: SolarDay, t: number) {
       : t <= rise
         ? (begin - t) / (rise - begin)
         : 0
-  return { ...solar(t), arc: Math.max(-1, Math.min(1, arc)), moonArc }
+  return {
+    ...solar(t),
+    arc: Math.max(-1, Math.min(1, arc)),
+    moonArc,
+    daylightProgress: (t - rise) / (set - rise),
+  }
 }
 // Start the dark hours at twilight's speed, then accelerate through the
 // longer stretch to midnight. Linear interpolation here made the moon

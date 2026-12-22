@@ -27,7 +27,9 @@ For each later design, give it a permanent path under `/history` and prepend its
 
 `waterfront.js` draws the city on a canvas and uses WebGL for the water when available. A 2D path works without WebGL. Reduced motion disables the continuous animation and preset glide. The CV uses a still version of the same scene. The skyline caches at most two city layers as the light changes.
 
-`gulls.ts` schedules short visits separated by stretches of empty sky. Watch the trailing pair turn back as the first flock heads east. Later groups cross the harbour, rise from behind the roofs or fly out of view. The renderer uses the skyline itself to hide birds behind buildings. Drag the clock through the late afternoon to see them descend in stages. The last birds are in by 5° of solar elevation and reappear at dawn. The sailboats and their wakes stay until sunset and fade through civil twilight (−6°).
+`gulls.ts` schedules short visits separated by stretches of empty sky. Watch the trailing pair turn back as the first flock heads east. Later groups cross the harbour, rise from behind the roofs or fly out of view. The renderer uses the skyline itself to hide birds behind buildings. Drag the clock through the late afternoon to see them descend in stages. The last birds are in by 5° of solar elevation and reappear at dawn.
+
+`sailboats.ts` schedules four illustrated crossings relative to Toronto sunrise and sunset. Scrub through the day to see the first sail enter from the left, larger boats pass in opposite directions and the last wake clear the left edge before dark. Hold the clock still and the boats keep sailing at different speeds, with a pause off screen between trips. The lake stays empty overnight. Reduced motion keeps each scene still until the time changes.
 
 ## Work
 
