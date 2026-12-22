@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ClassicLink'
 import clsx from 'clsx'
 
 function ChevronRightIcon(props: React.ComponentPropsWithoutRef<'svg'>) {

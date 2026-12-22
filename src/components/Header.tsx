@@ -2,8 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import Link, { useClassicPathname } from '@/components/ClassicLink'
 import {
   Popover,
   PopoverButton,
@@ -51,7 +50,7 @@ function MobileNavItem({
   href: string
   children: React.ReactNode
 }) {
-  const isActive = usePathname() === href
+  const isActive = useClassicPathname() === href
   return (
     <li>
       <PopoverButton
@@ -119,7 +118,7 @@ function NavItem({
   href: string
   children: React.ReactNode
 }) {
-  let isActive = usePathname() === href
+  let isActive = useClassicPathname() === href
 
   return (
     <li>
@@ -208,7 +207,7 @@ function Avatar({
 }
 
 export function Header() {
-  let isHomePage = usePathname() === '/'
+  let isHomePage = useClassicPathname() === '/'
 
   let headerRef = useRef<React.ElementRef<'div'>>(null)
   let avatarRef = useRef<React.ElementRef<'div'>>(null)

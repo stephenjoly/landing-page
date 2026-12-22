@@ -61,9 +61,16 @@ The project is primarily a frontend application. The contact form uses a Next.js
   The Work index links to static `/lakeshore/work/[slug]` pages for the
   consulting catalogue and Social Knowledge. Selected projects have individual
   illustrations and narratives. Keep the public `/projects` links working.
+  The footer opens the previous design directly at `/history/v1`.
   Existing public destinations are unchanged. Activity defaults to labelled
   examples. Keep the optional local snapshot out of public builds.
   See [the preview notes](docs/lakeshore.md) for data sources and checks.
+- `/history`, `/history/v1` and its subpages
+  The newest archived design opens first. Version 1 shares the original
+  production pages while Lakeshore is in preview. Its internal links stay
+  under the version prefix. The history bar links to the redesign and lists
+  the editions registered in `src/lib/siteHistory.ts`. Keep these pages
+  out of search results and preserve the original modules at cutover.
 - `/`
   Homepage with intro copy, social links, photos, selected coding projects, a consulting-project carousel, recent articles, and a compact career summary.
 - `/about`

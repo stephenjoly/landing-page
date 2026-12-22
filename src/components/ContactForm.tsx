@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ClassicLink'
 import portraitImage from '@/images/portrait.jpg'
 import { socialProfiles } from '@/lib/socialProfiles'
 import {

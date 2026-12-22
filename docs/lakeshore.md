@@ -4,6 +4,16 @@ Use the Node version in `.nvmrc`, run `npm ci` and `npm run dev`, then open [Lak
 
 The six main pages and the individual project stories are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
 
+## Website history
+
+The footer links directly to [Version 1](http://localhost:3000/history/v1). The original design opens at the top of its homepage. The strip above the original navigation lets visitors return to Lakeshore. The short URL `/history` opens the newest archived version.
+
+While Lakeshore is in preview, `src/app/history/v1` shares the production pages, article, project records and assets. The reference for this edition is the production branch at `a82ef04`. `ClassicLink` keeps page links inside the edition, including project queries and article links. Downloads, external links, contact delivery and theme settings keep their original behaviour. The archive has noindex metadata and stays out of the sitemap.
+
+At the homepage switch, preserve the outgoing production pages and their content dependencies under Version 1 before replacing their public routes. Keep the article and its images, project records and résumé from that release. Change `currentSite` in `src/lib/siteHistory.ts` to point to the new home at `/`. Check the old homepage, a consulting deep link, the article, contact form and résumé against the outgoing release.
+
+For each later design, give it a permanent path under `/history` and prepend its label and path to `siteHistory`. The footer will open that edition and the strip on each archived page will show the other versions.
+
 ## Try the Toronto clock
 
 - Select **Sunrise**, **Noon**, **Sunset** or **Night** using the swatches at the water's edge. The clock marks this as a preview. The same setting follows you between preview pages for the current tab.

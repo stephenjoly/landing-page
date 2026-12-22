@@ -825,13 +825,36 @@ html:has(.lake)::view-transition {
 }
 .lake footer {
   border-top: 1px solid var(--faintRule);
-  gap: 24px;
-  padding-block: 38px 66px;
+  gap: 18px 24px;
+  padding-block: 38px 36px;
   margin-top: 100px;
   flex-wrap: wrap;
 }
-.lake footer a:last-child {
+.lake footer > a[href='#lake-top'] {
   margin-left: auto;
+}
+.lake .siteHistory {
+  flex-basis: 100%;
+}
+.lake .siteHistory a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 460;
+  color: var(--secondaryInk);
+}
+.lake .siteHistory svg {
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake .siteHistory svg {
+    transition: transform 260ms ease-out;
+  }
+  .lake .siteHistory a:is(:hover, :focus-visible) svg {
+    transform: rotate(-35deg);
+  }
 }
 
 .lake .activityStrip {
@@ -979,6 +1002,9 @@ html:has(.lake)::view-transition {
   }
   .lake footer .pill {
     order: 1;
+  }
+  .lake .siteHistory {
+    order: 2;
   }
 }
 

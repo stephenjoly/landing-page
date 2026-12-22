@@ -465,6 +465,66 @@ test('Off the clock responds to side clicks, two-finger scroll, zoom and Escape'
   await expect(album).toBeHidden()
 })
 
+test('Website history opens the original site directly and keeps case links in that edition', async ({
+  page,
+}) => {
+  await page.goto('/lakeshore')
+  const history = page.getByRole('link', {
+    name: 'See the history of my personal website',
+  })
+  await expect(history).toHaveAttribute('href', '/history/v1')
+  await history.click()
+  await expect(page).toHaveURL(/\/history\/v1$/)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    'content',
+    /noindex/,
+  )
+  await expect(page.locator('main h1')).toContainText('Product-minded builder')
+  const project = page.locator('a[data-home-project]').first()
+  await expect(project).toHaveAttribute(
+    'href',
+    /^\/history\/v1\/projects\?tab=consulting&case=.+/,
+  )
+  await page.goto((await project.getAttribute('href'))!)
+  await expect(
+    page.getByRole('region', { name: 'Project details' }),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/\/history\/v1\/projects\?tab=consulting$/)
+  await page.getByRole('button', { name: /^Coding / }).click()
+  await expect(page).toHaveURL(/\/history\/v1\/projects\?tab=coding$/)
+  await page.getByRole('link', { name: 'Back to the redesign' }).click()
+  await expect(page).toHaveURL(/\/lakeshore$/)
+  await expect(history).toBeVisible()
+})
+
+test('Website history keeps mobile navigation local to Version 1', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/history')
+  await expect(page).toHaveURL(/\/history\/v1$/)
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('link', { name: 'CV', exact: true }).first().click()
+  await expect(page).toHaveURL(/\/history\/v1\/cv$/)
+  await expect(page.locator('#deloitte-projects-link')).toHaveAttribute(
+    'href',
+    '/history/v1/projects?tab=consulting',
+  )
+  await expect(page.locator('main a[download]').first()).toHaveAttribute(
+    'href',
+    /^\/files\//,
+  )
+  await expectNoHorizontalScroll(page)
+  await page.locator('footer').getByRole('link', { name: 'Home' }).click()
+  await expect(page).toHaveURL(/\/history\/v1$/)
+  await page.goto('/')
+  await expect(
+    page.getByRole('navigation', { name: 'Website history' }),
+  ).toHaveCount(0)
+  await expect(page.locator('footer a[href="/cv"]')).toBeVisible()
+})
+
 test('The glass highlight stretches, retargets mid-slide and follows Back', async ({
   page,
 }) => {

@@ -26,6 +26,8 @@ import {
 import { mountWaterfront } from './waterfront'
 import { createTwilight, paletteKeys } from './twilight'
 import { socialProfiles } from '@/lib/socialProfiles'
+import { HistoryIcon } from '@/components/SiteHistory'
+import { siteHistory } from '@/lib/siteHistory'
 
 const choices: Choice[] = ['auto', ...lights]
 const labels = {
@@ -480,6 +482,12 @@ export function Lakeshore({ children }: { children: ReactNode }) {
             >
               Back to top
             </Link>
+            <div className="siteHistory">
+              <Link href={siteHistory[0].href} prefetch={false}>
+                <HistoryIcon />
+                See the history of my personal website
+              </Link>
+            </div>
           </footer>
         </PageFade>
       </div>
