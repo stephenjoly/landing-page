@@ -4,7 +4,9 @@ import { codingProjects, consultingProjects } from '../projects/data'
 import { Waterfront, LightPicker } from './Lakeshore'
 import { SolarClock } from './SolarClock'
 import { OffClock } from './OffClock'
-import { MatchArt, LibraryArt } from './Art'
+import { MatchArt } from './Art'
+import { SoftwarePicker } from './SoftwarePicker'
+import { softwareStories } from './work/stories'
 import { ActivityStrip } from './Activity'
 import { getActivity } from './activity-data'
 import dayforce from '@/images/logos/dayforce.svg'
@@ -80,20 +82,27 @@ export default function LakeshoreHome() {
             </div>
             <span>↗</span>
           </Link>
-          <Link className="lakeStory" href="/lakeshore/work/social-knowledge">
-            <div className="art">
-              <LibraryArt />
-            </div>
-            <div>
-              <small>Software</small>
-              <h3>Social Knowledge</h3>
-              <p>
-                I built a private video archive that lets me find clips from a
-                few words I remember hearing.
-              </p>
-            </div>
-            <span>↗</span>
-          </Link>
+          <SoftwarePicker
+            items={softwareStories.map(
+              ({ label, logo, title, slug, summary, Cover }) => ({
+                label,
+                icon: <Image src={logo} width={22} height={22} alt="" />,
+                story: (
+                  <Link className="lakeStory" href={'/lakeshore/work/' + slug}>
+                    <div className="art">
+                      <Cover />
+                    </div>
+                    <div>
+                      <small>Software</small>
+                      <h3>{title}</h3>
+                      <p>{summary}</p>
+                    </div>
+                    <span aria-hidden="true">↗</span>
+                  </Link>
+                ),
+              }),
+            )}
+          />
         </section>
         <ActivityStrip data={getActivity()} />
         <div className="lakePair">

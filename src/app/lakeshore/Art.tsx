@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import airport from '@/images/work/airport.webp'
-import inbox from '@/images/work/social-knowledge.png'
 
 export function AirportArt() {
   return (
@@ -67,17 +66,5 @@ export function ReportArt() {
       </svg>
       <span>15 sec</span>
     </div>
-  )
-}
-
-export function LibraryArt() {
-  return (
-    <Image
-      className="archivePrint"
-      src={inbox}
-      placeholder="blur"
-      alt=""
-      sizes="(max-width: 940px) 100vw, 900px"
-    />
   )
 }
