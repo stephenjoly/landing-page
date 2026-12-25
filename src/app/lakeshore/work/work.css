@@ -1,0 +1,752 @@
+.lake .workPage {
+  padding-top: clamp(108px, 14.4vh, 130px);
+  overflow: visible;
+}
+.lake .workIntro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 15px;
+  column-gap: 16px;
+  margin-bottom: clamp(24px, 4vh, 36px);
+}
+.lake .workIntro .segments {
+  justify-self: end;
+}
+.lake .workIntro > p,
+.lake .storyLabel p {
+  color: var(--secondaryInk);
+  text-wrap: pretty;
+}
+.lake .workIntro > p {
+  font-size: 16px;
+}
+.lake .workIntro > a {
+  justify-self: end;
+  color: var(--harbour);
+  font-size: 15px;
+  font-weight: 540;
+}
+.lake .workIntro > a span {
+  margin-left: 5px;
+}
+.lake .projectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px 32px;
+}
+.lake .projectGrid[data-kind='Consulting'] > div:first-child {
+  grid-column: 1/-1;
+}
+.lake .workFeature {
+  display: block;
+  border-radius: 24px;
+}
+.lake .workFeature .art {
+  margin-bottom: 22px;
+}
+.lake
+  :is(
+    .projectGrid [data-story='airport-workforce-readiness'] .art,
+    .studyCover
+  ) {
+  border-radius: 32px;
+  aspect-ratio: 2.4;
+}
+.lake .storyLabel h2 {
+  font-size: clamp(25px, 3.15vw, 31px);
+  margin: 9px 0 12px;
+  text-wrap: pretty;
+}
+.lake .storyLabel small {
+  font-size: 14px;
+  font-weight: 520;
+}
+.lake .storyLabel p {
+  max-width: 520px;
+}
+.lake .readStudy {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--harbour);
+  margin-top: 16px;
+}
+.lake .readStudy span {
+  font-size: 1.28em;
+  line-height: 1;
+}
+.lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 30px;
+}
+.lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel h2 {
+  font-size: clamp(31px, 3.6vw, 42px);
+}
+.lake .projectGrid[data-kind='Consulting'] > div:first-child .readStudy {
+  grid-column: 2;
+  grid-row: 1/4;
+  border-radius: 99px;
+  padding: 12px 18px;
+  margin: 0;
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  color: var(--nib);
+}
+.lake .featureGroup + .featureGroup {
+  margin-top: clamp(62px, 9vw, 96px);
+}
+.lake .featureGroup > h2 {
+  margin-bottom: 30px;
+}
+.lake .projectGrid[data-kind='Software'] .art {
+  aspect-ratio: 1.8;
+}
+.lake .projectGrid[data-kind='Software'] .workFeature {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.lake .projectGrid[data-kind='Software'] .storyLabel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+.lake .projectGrid[data-kind='Software'] .storyLabel p {
+  flex: 1;
+}
+.lake .projectGrid[data-kind='Software'] .storyLabel h2 {
+  font-size: clamp(26px, 3.4vw, 32px);
+}
+
+/* Project index */
+.lake #index {
+  scroll-margin-top: 110px;
+  margin-top: 96px;
+}
+.lake #index .headingLine {
+  margin-bottom: 18px;
+}
+.lake .findProject {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px;
+  min-height: 42px;
+  border-radius: 99px;
+  background: var(--mist);
+  color: var(--secondaryInk);
+  max-width: 100%;
+}
+.lake .findProject input {
+  color: var(--nib);
+  outline: none;
+  min-width: 0;
+  width: 190px;
+  font-size: 16px;
+}
+.lake .findProject:focus-within {
+  outline: 2px solid var(--aquaInk);
+  outline-offset: 3px;
+}
+.lake .findProject input::placeholder {
+  color: var(--secondaryInk);
+}
+.lake .indexCount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  color: var(--secondaryInk);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.lake .indexCount button {
+  color: var(--harbour);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lake .topicFilter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--harbour);
+  font-weight: 550;
+  max-width: 100%;
+}
+.lake .topicFilter select {
+  appearance: none;
+  border-radius: 99px;
+  border: 1px solid var(--faintRule);
+  padding: 9px 36px 9px 15px;
+  background: var(--lakeGlass);
+  cursor: pointer;
+  width: auto;
+  field-sizing: content;
+  max-width: 100%;
+}
+.lake .topicFilter option {
+  background: var(--linen);
+  color: var(--nib);
+}
+.lake .topicFilter svg {
+  position: absolute;
+  right: 12px;
+  pointer-events: none;
+}
+.lake .projectRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 50px;
+  align-items: center;
+  position: relative;
+  border-top: 1px solid var(--faintRule);
+  padding: 18px 0;
+}
+.lake .projectRow:last-child {
+  border-bottom: 1px solid var(--faintRule);
+}
+.lake .projectRow a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 16px;
+  margin-right: 14px;
+}
+.lake .projectRow a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.lake .indexLogo,
+.lake .studyLogo {
+  border-radius: 26%;
+  overflow: hidden;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  box-shadow:
+    0 0 0 1px var(--lakeEdge),
+    0 4px 12px var(--lakeDepth);
+}
+.lake .studyLogo {
+  margin: 0 auto 22px;
+  width: 58px;
+  height: 58px;
+}
+.lake .projectRow strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 570;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.lake .projectRow small {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+  color: var(--secondaryInk);
+}
+.lake .projectTag {
+  --tone: var(--harbour);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 99px;
+  padding: 7px 13px;
+  font-size: 13px;
+  font-weight: 530;
+  line-height: 1.35;
+  background: color-mix(in srgb, var(--tone) 8%, var(--linen));
+  color: var(--nib);
+}
+.lake .projectTag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  background: var(--tone);
+}
+.lake
+  .projectTag:is(
+    [data-topic='Workforce and organization'],
+    [data-topic='Personal knowledge']
+  ) {
+  --tone: #169483;
+}
+.lake
+  .projectTag:is(
+    [data-topic='Risk and operations'],
+    [data-topic='Everyday tools']
+  ) {
+  --tone: #dd822d;
+}
+.lake .projectTag[data-topic='Productivity'] {
+  --tone: #8a77d5;
+}
+.lake .projectTag[data-topic='Infrastructure'] {
+  --tone: #408abe;
+}
+.lake .projectTag:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--tone);
+}
+.lake .projectArrow {
+  position: absolute;
+  right: 5px;
+  font-size: 21px;
+  color: var(--harbour);
+}
+.lake .projectRow a:is(:hover, :focus-visible) strong,
+.lake .workFeature:hover h2,
+.lake .continueStudy a:hover h2 {
+  color: var(--harbour);
+}
+.lake .expandIndex {
+  display: flex;
+  width: fit-content;
+  margin: 32px auto 0;
+}
+.lake .workIntro > a:hover,
+.lake .studyRail a:hover,
+.lake .continueStudy > a:last-child:hover {
+  text-underline-offset: 5px;
+  text-decoration: underline;
+}
+/* Case study reader */
+.lake .workStudy {
+  padding-top: 118px;
+}
+.lake .studyRail,
+.lake .continueStudy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 15px;
+}
+.lake .studyRail > span {
+  text-align: right;
+  color: var(--secondaryInk);
+  font-size: 14px;
+}
+.lake .studyRail a,
+.lake .continueStudy > a:last-child {
+  color: var(--harbour);
+  font-weight: 540;
+  white-space: nowrap;
+  padding-block: 12px;
+}
+.lake .studyRail a span {
+  margin-right: 6px;
+}
+.lake .studyHead {
+  text-align: center;
+  margin: 42px auto;
+}
+.lake .studyHead h1 {
+  font-size: clamp(40px, 5.8vw, 60px);
+}
+.lake .studyHead p {
+  max-width: 604px;
+  margin: 22px auto 0;
+  color: var(--secondaryInk);
+  font-size: clamp(16px, 1.8vw, 19px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.lake .studyText {
+  max-width: 576px;
+  margin: 58px auto 0;
+  font-size: 16px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.lake .studyText h2 {
+  font-size: clamp(28px, 3.8vw, 35px);
+  margin-block: 54px 18px;
+  text-wrap: pretty;
+}
+.lake .studyText :is(p, ul) {
+  margin-block: 18px;
+}
+.lake .studyText ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.lake .studyText ul li {
+  margin-top: 14px;
+  padding-left: 6px;
+}
+.lake .studyText ul ::marker {
+  color: var(--harbour);
+}
+.lake .studySteps {
+  counter-reset: study;
+  margin-top: 28px;
+}
+.lake .studySteps li {
+  counter-increment: study;
+  position: relative;
+  border-block-start: 1px solid var(--faintRule);
+  padding: 19px 0 22px 60px;
+  color: var(--secondaryInk);
+  font-size: 16px;
+}
+.lake .studySteps li:last-child {
+  border-block-end: 1px solid var(--faintRule);
+}
+.lake .studySteps li::before {
+  content: counter(study, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 19px;
+  font: italic 500 30px/1 var(--lake-serif);
+  color: var(--harbour);
+}
+.lake .studySteps h3 {
+  margin-bottom: 7px;
+  color: var(--nib);
+}
+.lake .studyText .studyNote,
+.lake .studyText figcaption {
+  font-size: 15px;
+  color: var(--secondaryInk);
+}
+.lake .studyText .studyNote {
+  border-top: 1px solid var(--faintRule);
+  padding-top: 18px;
+  margin-top: 28px;
+}
+.lake .studyText figure {
+  margin-block: 36px;
+}
+.lake .toolFigure svg {
+  display: block;
+  width: 100%;
+  border-radius: 22px;
+}
+.lake .studyText figcaption {
+  margin-top: 16px;
+  line-height: 1.5;
+}
+.lake .archiveFigure a {
+  display: block;
+  cursor: zoom-in;
+  border-radius: 22px;
+}
+.lake .archiveFigure img {
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.lake .studyText .pill {
+  margin-top: 12px;
+}
+.lake .slideDemo .art {
+  aspect-ratio: 1.88;
+}
+.lake .slideDemo [data-aligned='false'] .slideShape:nth-of-type(2) {
+  transform: translate(-11px, 24px);
+}
+.lake .slideDemo [data-aligned='false'] .slideShape:nth-of-type(3) {
+  transform: translate(-20px, -22px);
+}
+.lake .slideDemo [data-aligned='false'] .slideShape:nth-of-type(4) {
+  transform: translate(18px, 7px);
+}
+.lake .slideDemo [data-aligned='false'] .slideGuides {
+  opacity: 0;
+}
+.lake .slideControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.lake .slideControls .pill {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake .slideShape {
+    transition: transform 0.53s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .lake .slideGuides {
+    transition: opacity 0.16s 0.37s;
+  }
+  .lake [data-aligned='false'] .slideGuides {
+    transition-delay: 0s;
+  }
+}
+.lake .timeStudy {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--lakeEdge);
+  background: linear-gradient(120deg, var(--skyLight), var(--linen));
+  border-radius: 26px;
+}
+.lake .timeStudy label {
+  font-weight: 570;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lake .timeStudy output {
+  color: var(--harbour);
+}
+.lake .timeStudy input {
+  width: 100%;
+  height: 40px;
+  accent-color: var(--harbour);
+  cursor: pointer;
+}
+.lake .timeStudy dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.lake .timeStudy dt {
+  font-size: 15px;
+  color: var(--secondaryInk);
+}
+.lake .timeStudy dd {
+  font: 500 clamp(24px, 3.6vw, 38px) / 1.25 var(--lake-serif);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.04em;
+}
+.lake .continueStudy {
+  margin-top: 80px;
+  border-top: 1px solid var(--faintRule);
+  padding-top: 34px;
+}
+.lake .continueStudy > a:first-child {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.lake .continueStudy .art {
+  width: 134px;
+  flex-shrink: 0;
+  border-radius: 15px;
+}
+.lake .continueStudy h2 {
+  font-size: 26px;
+  margin-top: 5px;
+}
+.lake .continueStudy > a:first-child > span {
+  font-size: 22px;
+  color: var(--harbour);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake .projectGrid,
+  .lake .studyHead,
+  .lake .studyCover {
+    animation: workArrival 0.46s cubic-bezier(0.22, 0.68, 0.26, 1) both;
+  }
+  .lake .studyCover {
+    animation-delay: 0.06s;
+  }
+  .lake .workFeature .art > *,
+  .lake .readStudy span,
+  .lake .projectRow span.projectArrow {
+    transition: transform 0.45s cubic-bezier(0.22, 0.68, 0.26, 1);
+  }
+  .lake .workFeature:is(:hover, :focus-visible) .art > * {
+    transform: scale(1.025);
+  }
+  .lake .workFeature:is(:hover, :focus-visible) .readStudy span,
+  .lake .projectRow a:hover span.projectArrow {
+    transform: translateX(4px);
+  }
+}
+@keyframes workArrival {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 820px) {
+  .lake .workIntro {
+    grid-template-columns: 1fr auto;
+  }
+  .lake .workIntro .segments {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .lake .workIntro p {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .lake .workIntro a {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .lake .studyHead {
+    margin: 36px auto;
+  }
+}
+@media (max-width: 700px) {
+  .lake .workPage {
+    padding-top: 100px;
+  }
+  .lake .workIntro {
+    gap: 12px 4px;
+    margin-bottom: 28px;
+  }
+  .lake .workIntro p {
+    font-size: 16px;
+    margin: 0 0 8px;
+  }
+  .lake .workIntro a {
+    font-size: 14px;
+  }
+  .lake .workIntro .segments button {
+    padding: 11px clamp(8px, 3vw, 19px);
+  }
+  .lake .projectGrid {
+    display: block;
+  }
+  .lake .projectGrid > div + div {
+    margin-top: 46px;
+  }
+  .lake .projectGrid > div:first-child .workFeature .art,
+  .lake .projectGrid .workFeature .art,
+  .lake .workStudy .studyCover {
+    aspect-ratio: 1.8;
+    border-radius: 22px;
+    margin-bottom: 19px;
+  }
+  .lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel {
+    display: block;
+  }
+  .lake .projectGrid[data-kind='Consulting'] > div:first-child .readStudy {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    color: var(--harbour);
+    margin-top: 14px;
+  }
+  .lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel h2,
+  .lake .storyLabel h2 {
+    font-size: 28px;
+    margin-block: 6px 9px;
+  }
+
+  .lake .storyLabel p {
+    font-size: 16px;
+  }
+  .lake .readStudy {
+    margin-top: 14px;
+  }
+  .lake #index {
+    margin-top: 60px;
+    scroll-margin-top: 86px;
+  }
+  .lake .projectRow {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    row-gap: 9px;
+    padding-block: 18px;
+  }
+  .lake .projectRow a {
+    gap: 14px;
+    margin-right: 27px;
+  }
+  .lake .projectRow strong {
+    font-size: 16px;
+  }
+  .lake .projectRow small {
+    font-size: 13px;
+  }
+  .lake .projectTag {
+    margin-left: 58px;
+    font-size: 12px;
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .lake .projectArrow {
+    top: 24px;
+    right: 2px;
+  }
+  .lake .studyRail {
+    gap: 16px;
+  }
+  .lake .studyRail > span {
+    text-wrap: balance;
+    font-size: 13px;
+  }
+  .lake .workStudy {
+    padding-top: 86px;
+  }
+  .lake .studyHead p {
+    font-size: 16px;
+    margin-top: 16px;
+  }
+  .lake .studyText {
+    margin-top: 36px;
+    font-size: 16px;
+  }
+  .lake .studyText h2 {
+    margin: 38px 0 14px;
+  }
+  .lake .studySteps li {
+    padding-left: 42px;
+    font-size: 16px;
+  }
+  .lake .studySteps li::before {
+    font-size: 26px;
+    top: 22px;
+  }
+  .lake .studySteps h3 {
+    font-size: 19px;
+  }
+  .lake .continueStudy {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 54px;
+    padding-top: 24px;
+  }
+  .lake .continueStudy > a:first-child {
+    gap: 12px;
+  }
+  .lake .continueStudy h2 {
+    font-size: 24px;
+  }
+  .lake .continueStudy .art {
+    width: 90px;
+    aspect-ratio: 1.5;
+  }
+  .lake .timeStudy dl {
+    grid-template-columns: 1fr;
+  }
+  .lake .timeStudy dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lake .timeStudy dt {
+    font-size: 14px;
+  }
+}
+@media (max-width: 440px) {
+  .lake .findProject,
+  .lake .findProject input {
+    width: 100%;
+  }
+  .lake #index .headingLine {
+    margin-bottom: 8px;
+  }
+}

@@ -1,0 +1,313 @@
+.lake .lakeCV {
+  background: linear-gradient(
+      180deg,
+      var(--skyCrown),
+      var(--skyMiddle) 140px,
+      var(--linen) 370px
+    )
+    no-repeat;
+}
+.lake .cvHeading {
+  text-align: center;
+}
+.lake .cvHeading > p {
+  font:
+    500 14px/1.4 ui-monospace,
+    monospace;
+  letter-spacing: -0.03em;
+  color: var(--harbour);
+}
+.lake .cvHeading .pageTitle {
+  margin-top: 9px;
+  font-weight: 450;
+}
+.lake .cvHeading .waterline {
+  width: min(666px, 100%);
+  aspect-ratio: 4.03;
+  margin: 20px auto 38px;
+  mask-image: linear-gradient(90deg, transparent, #000 17% 83%, transparent),
+    linear-gradient(transparent, #000 25% 75%, transparent);
+  mask-composite: intersect;
+}
+.lake .cvFrame {
+  display: grid;
+  grid-template-columns: clamp(170px, 15vw, 190px) minmax(0, 1fr);
+  gap: clamp(32px, 4.5vw, 60px);
+  align-items: start;
+}
+.lake .cvContents {
+  position: sticky;
+  top: 100px;
+  max-height: calc(100dvh - 120px);
+  overflow: auto;
+  scrollbar-width: thin;
+  z-index: 2;
+  font-size: 14px;
+  font-weight: 500;
+}
+.lake .cvContents details {
+  display: none;
+}
+.lake .cvContents p {
+  margin: 0 16px 8px;
+  font-size: 14px;
+  font-weight: 580;
+}
+.lake .cvContents nav {
+  display: grid;
+  gap: 2px;
+}
+.lake .cvContents a {
+  padding: 8px 14px;
+  min-height: 40px;
+  line-height: 24px;
+  border-radius: 100px;
+  color: var(--secondaryInk);
+  transition:
+    color 0.18s,
+    background 0.18s,
+    padding 0.18s;
+  position: relative;
+  outline-offset: -2px;
+}
+.lake .cvContents a:hover {
+  background: var(--lakeGlass);
+  color: var(--nib);
+}
+.lake .cvContents a[aria-current] {
+  padding-left: 32px;
+  color: var(--harbour);
+  background: linear-gradient(125deg, var(--lakePaper), var(--mist));
+  box-shadow: inset 0 1px 1px var(--film);
+}
+.lake .cvContents a[aria-current]::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  position: absolute;
+  top: 17px;
+  left: 16px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.lake .cvPlace {
+  color: var(--harbour);
+  font-size: 15px;
+  font-weight: 580;
+}
+.lake .cvBio {
+  font-size: 16px;
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  margin: 16px 0 14px;
+  color: var(--secondaryInk);
+  text-wrap: pretty;
+}
+.lake :is(.cvLinks, .cvActions) {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-weight: 530;
+  font-size: 15px;
+}
+.lake :is(.cvLinks a, .cvMore) span {
+  display: inline-block;
+  font-size: 21px;
+  line-height: 16px;
+  vertical-align: -1px;
+  margin-left: 5px;
+  transition: transform 0.2s;
+}
+.lake :is(.cvLinks a, .cvMore):hover span {
+  transform: translate(2px, -2px);
+}
+.lake .cvChapter {
+  margin-top: 70px;
+  scroll-margin-top: 120px;
+}
+.lake .cvChapter h2 {
+  font-size: clamp(32px, 3.6vw, 40px);
+  font-weight: 450;
+  margin-bottom: 27px;
+}
+.lake .cvEntry {
+  padding: 24px 0;
+  border-top: 1px solid var(--faintRule);
+  color: var(--secondaryInk);
+  line-height: 1.62;
+  text-wrap: pretty;
+  scroll-margin-top: 120px;
+}
+.lake .cvEntry:last-child {
+  padding-bottom: 0;
+}
+.lake .cvEntry.hasLogo {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 20px;
+  padding-top: 25px;
+}
+.lake .cvEntry img {
+  height: 52px;
+  width: 52px;
+  object-fit: contain;
+  padding: 12px;
+  background: white;
+  border-radius: 19px;
+  box-shadow: 0 4px 15px var(--softShadow);
+}
+.lake .entryHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px 16px;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  color: var(--nib);
+}
+.lake .entryHeading h3 {
+  font-size: 19px;
+  font-weight: 610;
+  letter-spacing: -0.025em;
+}
+.lake .entryHeading span {
+  font-size: 15px;
+  color: var(--secondaryInk);
+  white-space: nowrap;
+}
+.lake .cvRole {
+  font-weight: 540;
+  color: var(--nib);
+  margin: -5px 0 12px;
+}
+.lake .cvEntry ul {
+  padding-left: 20px;
+  list-style: disc;
+  margin-top: 15px;
+}
+.lake .cvEntry li + li {
+  margin-top: 11px;
+}
+.lake .cvEntry li::marker {
+  color: var(--harbour);
+}
+.lake .cvPosition {
+  margin-top: 24px;
+}
+.lake .cvPosition h4 {
+  font-weight: 590;
+  line-height: 1.4;
+}
+.lake .cvMore {
+  display: inline-block;
+  margin-top: 15px;
+  color: var(--aquaInk);
+  font-size: 15px;
+  font-weight: 540;
+}
+.lake .cvActions {
+  margin-top: 54px;
+  border-top: 1px solid var(--faintRule);
+  padding: 32px 0 68px;
+}
+.lake .cvActions a:last-child {
+  margin-left: auto;
+}
+@media (max-width: 800px) {
+  .lake .cvFrame {
+    display: block;
+  }
+  .lake .cvHeading .waterline {
+    margin: 16px auto 28px;
+  }
+  .lake .cvContents {
+    top: 78px;
+    overflow: visible;
+    margin: 0 auto 32px;
+  }
+  .lake .cvContents > div,
+  .lake .cvContents summary::-webkit-details-marker {
+    display: none;
+  }
+  .lake .cvContents details {
+    display: block;
+    position: relative;
+  }
+  .lake .cvContents summary,
+  .lake .cvContents nav {
+    box-shadow: var(--shadow);
+    background: color-mix(in srgb, var(--linen) 90%, transparent);
+    backdrop-filter: blur(22px);
+    border-radius: 24px;
+  }
+  .lake .cvContents summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    list-style: none;
+    font-size: 14px;
+  }
+  .lake .cvContents summary span {
+    color: var(--harbour);
+  }
+  .lake .cvContents nav {
+    position: absolute;
+    top: calc(100% + 7px);
+    inset-inline: 0;
+    padding: 10px;
+    max-height: calc(100dvh - 164px);
+    overflow: auto;
+  }
+  .lake .cvEntry,
+  .lake .cvChapter {
+    scroll-margin-top: 142px;
+  }
+  .lake .cvChapter {
+    margin-top: 50px;
+  }
+  .lake .cvBio {
+    font-size: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .lake .cvEntry.hasLogo {
+    display: block;
+  }
+  .lake .cvEntry img {
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+    border-radius: 14px;
+    float: left;
+    margin: 0 13px 8px 0;
+  }
+  .lake .cvEntry {
+    font-size: 15px;
+    padding: 20px 0;
+  }
+  .lake .entryHeading {
+    display: grid;
+    gap: 3px;
+  }
+  .lake .entryHeading span {
+    font-size: 13px;
+  }
+  .lake .cvRole {
+    margin-top: 5px;
+    clear: both;
+  }
+  .lake .cvActions {
+    gap: 16px;
+  }
+  .lake .cvActions .pill {
+    padding-inline: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lake .cvContents a,
+  .lake .cvLinks span,
+  .lake .cvMore span {
+    transition: none;
+  }
+}

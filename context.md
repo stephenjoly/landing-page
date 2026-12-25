@@ -48,6 +48,32 @@ The project is primarily a frontend application. The contact form uses a Next.js
 
 ## Routes
 
+- `/lakeshore`, `/lakeshore/about`, `/lakeshore/work`, `/lakeshore/lately`, `/lakeshore/cv`, `/lakeshore/contact`
+  Unlisted, noindex design preview with its own navigation. The Toronto clock
+  uses the observer's UTC instant and Toronto's coordinates. Live mode follows
+  solar elevation and bearing. Live, presets and the draggable time preview
+  share a stylized arc with noon centred above the city. The chart marker and
+  skyline share a single animation. Its direction follows the shortest elapsed
+  time on that Toronto date, including daylight saving changes. The crescent follows
+  a complementary overnight arc centred at Toronto midnight. The preview has its own
+  About page with a portrait, CV layout, dated activity charts and a themed
+  version of the shared contact form. The article at
+  `/lakeshore/articles/caribbean-canada` reuses the published MDX with a
+  preview layout. The public and archived editions retain the original layout.
+  The Work index links to static `/lakeshore/work/[slug]` pages for all
+  consulting and software projects. Home and Work share four featured
+  software stories. Work supports topic filters and keyword search.
+  Keep the public `/projects` links working.
+  The footer opens the previous design directly at `/history/v1`.
+  Existing public destinations are unchanged. Activity defaults to labelled
+  examples. Keep the optional local snapshot out of public builds.
+  See [the preview notes](docs/lakeshore.md) for data sources and checks.
+- `/history`, `/history/v1` and its subpages
+  The newest archived design opens first. Version 1 shares the original
+  production pages while Lakeshore is in preview. Its internal links stay
+  under the version prefix. The history bar links to the redesign and lists
+  the editions registered in `src/lib/siteHistory.ts`. Keep these pages
+  out of search results and preserve the original modules at cutover.
 - `/`
   Homepage with intro copy, social links, photos, selected coding projects, a consulting-project carousel, recent articles, and a compact career summary.
 - `/about`

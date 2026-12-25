@@ -1,0 +1,420 @@
+.lake :is(.activityStrip, .activityPage) {
+  --series0: #285da9;
+  --series1: #68a4e5;
+  --series2: #efbb60;
+  --series3: #35998f;
+  --series4: #8973b2;
+  --series5: #9bcade;
+  --series6: #a2b2c9;
+}
+.lake[data-light='night'] :is(.activityStrip, .activityPage) {
+  --series0: #4979ce;
+  --series1: #86c7ff;
+  --series2: #ffd081;
+  --series3: #5dcec6;
+  --series4: #b69cd8;
+  --series5: #a1dadb;
+  --series6: #8e9fbd;
+}
+.lake .activityPage > .lakeWidth > .headingLine {
+  justify-content: start;
+  gap: 20px;
+  margin: 8px 0 58px;
+}
+.lake .activityPage h1 {
+  font-style: italic;
+  letter-spacing: -0.046em;
+  font-weight: 450;
+}
+.lake .activityPage small,
+.lake .activityStrip .headingLine small {
+  font-size: 14px;
+  color: var(--secondaryInk);
+}
+.lake .activityStrip .headingLine {
+  justify-content: flex-start;
+}
+.lake .activityStrip .headingLine a {
+  margin-left: auto;
+}
+.lake .activityStrip .measures a:is(:hover, :focus-visible) {
+  background: var(--lakeGlass);
+  color: var(--harbour);
+}
+.lake .activityPage > .lakeWidth > .headingLine small {
+  margin-left: auto;
+}
+.lake .activityPage .segments button {
+  font-size: 14px;
+  padding: 8px 18px;
+  font-weight: 510;
+  color: var(--secondaryInk);
+}
+.lake .activityPage .segments button[aria-pressed='true'] {
+  background: var(--nib);
+  color: var(--linen);
+  box-shadow: 0 2px 6px var(--lakeDepth);
+}
+.lake[data-light='night'] .activityPage .segments [aria-pressed='true'] {
+  background: linear-gradient(155deg, var(--moon), var(--harbour));
+  color: var(--inkHour);
+}
+.lake .activityPage .measures {
+  padding: 0;
+  gap: 12px;
+  background: none;
+  box-shadow: none;
+}
+.lake .activityPage .measures button {
+  border-radius: 24px;
+  border: 1px solid var(--faintRule);
+  padding: 18px;
+  gap: 5px 10px;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s;
+  min-height: 106px;
+}
+.lake .activityPage .measures button:hover {
+  background: var(--lakeGlass);
+}
+.lake .activityPage .measures button[aria-pressed='true'] {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--series1) 12%, var(--lakePaper)),
+    var(--mist)
+  );
+  border-color: var(--lakeRim);
+}
+.lake .activityPage .measures button[aria-pressed='true'] span {
+  color: var(--harbour);
+}
+.lake .activityPage .measures strong {
+  font-size: clamp(30px, 4.1vw, 40px);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+.lake .activityPage .measures span {
+  font-size: 14px;
+}
+.lake .activityPage .measures svg {
+  width: 100%;
+}
+.lake .activityChart {
+  padding: 27px 28px 24px;
+  margin: 36px 0 70px;
+  border-radius: 27px;
+  background: linear-gradient(
+    155deg,
+    var(--lakePaper),
+    color-mix(in srgb, var(--mist) 62%, var(--lakePaper))
+  );
+  color: var(--secondaryInk);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.lake .activityChart figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lake .activityChart strong {
+  font-weight: 580;
+  font-size: 16px;
+  color: var(--nib);
+}
+.lake .activityChart p {
+  min-height: 1.45em;
+  text-wrap: pretty;
+}
+.lake .plot {
+  position: relative;
+  height: 124px;
+  margin: 30px 0 46px 44px;
+  font-size: 12px;
+}
+.lake .plot .guide {
+  position: absolute;
+  width: 100%;
+  border-bottom: 1px dashed var(--faintRule);
+}
+.lake .plot .guide:first-child {
+  border-bottom-style: solid;
+}
+.lake .plot b {
+  font-weight: 420;
+}
+.lake .plot .guide b {
+  position: absolute;
+  right: calc(100% + 11px);
+  transform: translateY(-50%);
+}
+.lake .plot :is(.columns, input) {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  cursor: crosshair;
+}
+.lake .plot .columns {
+  display: flex;
+  justify-content: space-around;
+}
+.lake .column {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: end;
+  position: relative;
+}
+.lake .column .stack {
+  width: 68%;
+  max-width: 65px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 5px;
+  transition: opacity 0.12s;
+}
+.lake .column[data-dim='true'] .stack {
+  opacity: 0.29;
+}
+.lake .column b {
+  position: absolute;
+  bottom: -4px;
+}
+.lake .column small {
+  position: absolute;
+  top: calc(100% + 15px);
+  white-space: nowrap;
+  font-size: 12px;
+}
+.lake .plot input {
+  opacity: 0;
+  touch-action: pan-y;
+}
+.lake .plot:has(:focus-visible) {
+  outline: 2px solid var(--aquaInk);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.lake .models .headingLine {
+  align-items: baseline;
+  margin-bottom: 19px;
+}
+.lake .models .headingLine small,
+.lake .practice small {
+  font-size: 14px;
+}
+.lake .models details,
+.lake .practice a {
+  border-top: 1px solid var(--faintRule);
+}
+.lake .models summary {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr 1.3fr 0.65fr 0.45fr 14px;
+  align-items: center;
+  gap: 20px;
+  padding: 19px 0;
+  list-style: none;
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lake .models summary::-webkit-details-marker {
+  display: none;
+}
+.lake .models summary:hover,
+.lake .practice a:hover h3 {
+  color: var(--aquaInk);
+}
+.lake .models strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-weight: 560;
+  white-space: nowrap;
+  font-size: 16px;
+}
+.lake .models i {
+  display: block;
+  border-radius: 16px;
+}
+.lake .models strong i {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+.lake .models .variantLabel {
+  text-align: left;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--secondaryInk);
+}
+.lake .models .share {
+  background: var(--faintRule);
+  border-radius: 16px;
+}
+.lake .models .share i {
+  height: 8px;
+}
+.lake .models .angle {
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+.lake .models [open] .angle {
+  transform: rotate(180deg);
+}
+.lake .models details p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--secondaryInk);
+  font-size: 14px;
+  padding: 3px 36px 10px 20px;
+}
+.lake .models details p:last-child {
+  padding-bottom: 25px;
+}
+.lake .models details p span {
+  text-align: right;
+}
+.lake .practice {
+  margin-top: 64px;
+}
+.lake .practice h2 {
+  margin-bottom: 22px;
+}
+.lake .practice a {
+  display: block;
+  padding: 22px 0;
+}
+.lake .practice p {
+  max-width: 68ch;
+  color: var(--secondaryInk);
+  margin-top: 7px;
+}
+.lake .practice small {
+  display: block;
+  margin-top: 28px;
+  max-width: 86ch;
+}
+@media (max-width: 830px) {
+  .lake .activityPage .measures button {
+    padding: 15px 14px;
+  }
+  .lake .models summary {
+    gap: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .lake .activityPage > .lakeWidth > .headingLine {
+    gap: 10px;
+    margin: 4px 0 28px;
+  }
+  .lake .activityPage > .lakeWidth > .headingLine small {
+    order: 3;
+    width: 100%;
+    font-size: 13px;
+  }
+  .lake .activityPage .segments {
+    margin-left: auto;
+  }
+  .lake .activityPage .segments button {
+    font-size: 13px;
+    padding: 7px 11px;
+  }
+  .lake .activityPage .measures {
+    gap: 8px;
+  }
+  .lake .activityPage .measures button {
+    min-height: 0;
+    padding: 12px 17px;
+    row-gap: 1px;
+    border-radius: 20px;
+  }
+  .lake .activityPage .measures span {
+    font-size: 13px;
+  }
+  .lake .activityChart {
+    padding: 18px 14px;
+    margin: 20px 0 44px;
+    font-size: 13px;
+    border-radius: 22px;
+  }
+  .lake .activityChart figcaption {
+    display: grid;
+    gap: 2px;
+  }
+  .lake .plot {
+    margin: 25px 4px 40px 32px;
+    font-size: 10px;
+    height: 124px;
+  }
+  .lake .plot .guide b {
+    right: calc(100% + 9px);
+  }
+  .lake .column small {
+    font-size: 10px;
+    top: calc(100% + 9px);
+  }
+  .lake .column:first-child small {
+    left: 0;
+  }
+  .lake .column:last-child small {
+    right: 0;
+  }
+  .lake .column:nth-child(even) small {
+    display: none;
+  }
+  .lake .column:last-child small {
+    display: block;
+  }
+
+  .lake .activityChart p {
+    min-height: 4.35em;
+  }
+  .lake .models .headingLine {
+    gap: 4px;
+  }
+  .lake .models summary {
+    grid-template-columns: minmax(92px, 1.4fr) 1fr auto auto 10px;
+    gap: 9px;
+    padding: 16px 0;
+    font-size: 13px;
+  }
+  .lake .models strong {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .lake .models .variantLabel {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+  .lake .models .variantLabel:empty {
+    display: none;
+  }
+  .lake .models details p {
+    font-size: 13px;
+    padding: 3px 0 9px;
+  }
+  .lake .practice {
+    margin-top: 40px;
+  }
+  .lake .activityStrip .headingLine small {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 13px;
+  }
+}

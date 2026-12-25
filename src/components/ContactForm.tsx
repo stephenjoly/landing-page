@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ClassicLink'
 import portraitImage from '@/images/portrait.jpg'
 import { socialProfiles } from '@/lib/socialProfiles'
 import {
@@ -31,7 +31,7 @@ const fields = [
   { name: 'message', label: 'Message', autoComplete: 'off', maxLength: 5000 },
 ] as const
 
-export function ContactForm() {
+export function ContactForm({ lakeshore = false }: { lakeshore?: boolean }) {
   const [values, setValues] = useState<ContactValues>({ ...emptyContactValues })
   const [errors, setErrors] = useState<ContactErrors>({})
   const [error, setError] = useState('')
@@ -111,25 +111,35 @@ export function ContactForm() {
 
   return (
     <>
-      <p className="mb-4 text-[11px] font-bold tracking-[0.1em] text-teal-700 dark:text-teal-400">
-        CONTACT
-      </p>
+      {!lakeshore && (
+        <p className="mb-4 text-[11px] font-bold tracking-[0.1em] text-teal-700 dark:text-teal-400">
+          CONTACT
+        </p>
+      )}
       <h1
         ref={headingRef}
         tabIndex={-1}
         className={`${headingClass} rounded-sm [overflow-wrap:anywhere] focus:outline-teal-600`}
       >
-        {receipt
-          ? `Thanks, ${receipt.values.name}. Message sent.`
-          : 'Let’s start a conversation.'}
+        {receipt ? (
+          `Thanks, ${receipt.values.name}. Message sent.`
+        ) : lakeshore ? (
+          <>
+            Get in <em>touch</em>
+          </>
+        ) : (
+          'Let’s start a conversation.'
+        )}
       </h1>
       <p className="mt-5 text-base leading-7 [overflow-wrap:anywhere] text-zinc-600 dark:text-zinc-400">
         {receipt
           ? `It’s on its way to me. I’ll reply to ${receipt.values.email} as soon as I can.`
-          : 'Tell me what you’re working on, a role you have in mind, or an idea you’d like to explore.'}
+          : lakeshore
+            ? 'Tell me what you’re working on or ask me a question.'
+            : 'Tell me what you’re working on, a role you have in mind, or an idea you’d like to explore.'}
       </p>
       {receipt ? (
-        <div className="mt-8">
+        <div className={lakeshore ? 'reachReceipt mt-8' : 'mt-8'}>
           <div className="rounded-lg border border-teal-200 bg-teal-50 p-5 dark:border-teal-800 dark:bg-teal-950/40">
             <p className="flex items-center gap-2 text-sm font-medium text-teal-800 dark:text-teal-300">
               <svg
@@ -274,7 +284,11 @@ export function ContactForm() {
             <button
               type="submit"
               disabled={sending}
-              className="shrink-0 rounded-lg bg-zinc-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 disabled:cursor-wait disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+              className={
+                lakeshore
+                  ? 'pill solid'
+                  : 'shrink-0 rounded-lg bg-zinc-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 disabled:cursor-wait disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white'
+              }
             >
               {sending ? 'Sending…' : 'Send message →'}
             </button>
@@ -296,18 +310,20 @@ export function ContactForm() {
           </div>
         </form>
       )}
-      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
-        <span className="text-zinc-500 dark:text-zinc-400">Elsewhere</span>
-        {socialProfiles.map(({ href, label }) => (
-          <a
-            key={label}
-            href={href}
-            className="rounded-sm text-zinc-600 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 dark:text-zinc-400 dark:hover:text-teal-400"
-          >
-            {label} <span aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </div>
+      {!lakeshore && (
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm">
+          <span className="text-zinc-500 dark:text-zinc-400">Elsewhere</span>
+          {socialProfiles.map(({ href, label }) => (
+            <a
+              key={label}
+              href={href}
+              className="rounded-sm text-zinc-600 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 dark:text-zinc-400 dark:hover:text-teal-400"
+            >
+              {label} <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      )}
     </>
   )
 }

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/ClassicLink'
 import { ThemeSelector } from '@/components/ThemeSelector'
 
 import { ContainerInner, ContainerOuter } from '@/components/Container'
