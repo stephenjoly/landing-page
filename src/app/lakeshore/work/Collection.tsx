@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { Project } from './catalogue'
+import { SectionLink } from '../SectionLink'
 
 const kinds = ['All', 'Consulting', 'Software'] as const
 type Highlight = { slug: string; kind: Project['kind']; card: ReactNode }
@@ -43,11 +44,14 @@ export function Collection({
     (item) => type === 'All' || item.kind === type,
   )
   const topics = [...new Set(selected.map((p) => p.topic))].sort()
+  function focusIndex() {
+    document.getElementById('project-topic')?.focus({ preventScroll: true })
+    document.getElementById('index')?.scrollIntoView({ block: 'start' })
+  }
   function changeTopic(next: string) {
     setTopic(next)
     expand(false)
-    document.getElementById('project-topic')?.focus({ preventScroll: true })
-    document.getElementById('index')?.scrollIntoView({ block: 'start' })
+    focusIndex()
   }
   const term = query.toLowerCase().trim()
   const words = term.split(/\s+/)
@@ -62,6 +66,18 @@ export function Collection({
   // Don't make someone open the entire list to see a single extra row.
   const canCollapse = !term && results.length > limit + 1
   const visible = !canCollapse || expanded ? results : results.slice(0, limit)
+
+  function toggleList() {
+    expand(!expanded)
+    // The button moves to the end of the list. Continue through the new
+    // rows instead of sending the next Tab all the way to the footer.
+    requestAnimationFrame(() => {
+      if (expanded) return focusIndex()
+      const first = document.getElementById('project-list')?.children[limit]
+      first?.querySelector('a')?.focus({ preventScroll: true })
+      first?.scrollIntoView({ block: 'nearest' })
+    })
+  }
 
   return (
     <div className="lakeWidth">
@@ -91,9 +107,9 @@ export function Collection({
               ? 'Projects from my time at Deloitte Canada.'
               : 'Consulting at Deloitte Canada and software I build in my own time.'}
         </p>
-        <Link href="#index" transitionTypes={['in-page']}>
+        <SectionLink href="#index">
           Index ({selected.length}) <span aria-hidden="true">↓</span>
-        </Link>
+        </SectionLink>
       </header>
       {kinds.slice(1).map((kind) => {
         if (type !== 'All' && kind !== type) return null
@@ -175,7 +191,14 @@ export function Collection({
             {results.length === 1 ? 'project' : 'projects'}
           </span>
           {(type !== 'All' || query || topic) && (
-            <button type="button" onClick={() => filter('All')}>
+            <button
+              type="button"
+              onClick={() => {
+                filter('All')
+                // Clearing a category restores the featured rows above the index.
+                requestAnimationFrame(focusIndex)
+              }}
+            >
               Clear filters
             </button>
           )}
@@ -225,10 +248,7 @@ export function Collection({
             type="button"
             aria-expanded={expanded}
             aria-controls="project-list"
-            onClick={() => {
-              if (expanded) document.getElementById('index')?.scrollIntoView()
-              expand(!expanded)
-            }}
+            onClick={toggleList}
           >
             {expanded
               ? 'Show fewer projects'

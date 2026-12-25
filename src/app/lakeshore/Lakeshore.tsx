@@ -24,6 +24,7 @@ import {
   type Sun,
 } from './solar'
 import { mountWaterfront } from './waterfront'
+import { SectionLink } from './SectionLink'
 import { createTwilight, paletteKeys } from './twilight'
 import { socialProfiles } from '@/lib/socialProfiles'
 import { HistoryIcon } from '@/components/SiteHistory'
@@ -144,6 +145,15 @@ const nav = [
   ['CV', '/cv'],
 ]
 
+// Re-selecting the current page should work even on the same URL.
+// Keep the normal Next navigation for other routes, including Work stories.
+function returnToTop(event: { preventDefault(): void }) {
+  event.preventDefault()
+  if (location.hash)
+    history.replaceState(null, '', location.pathname + location.search)
+  window.scrollTo(0, 0)
+}
+
 // A pending Link can move the glass before its page finishes loading.
 // aria-current always describes the page that has actually opened.
 function NavPill({ sync }: { sync: () => void }) {
@@ -216,9 +226,7 @@ function MainNavigation({ path }: { path: string }) {
         <Link
           key={title}
           href={'/lakeshore' + url}
-          transitionTypes={
-            path === '/lakeshore' + url ? ['in-page'] : undefined
-          }
+          onNavigate={path === '/lakeshore' + url ? returnToTop : undefined}
           aria-current={active === '/lakeshore' + url ? 'page' : undefined}
         >
           <NavPill sync={sync} />
@@ -393,7 +401,6 @@ export function Lakeshore({ children }: { children: ReactNode }) {
       else sessionStorage.setItem(storeKey, key)
     } catch {}
   }
-  const cv = path === '/lakeshore/cv'
   const contact = path === '/lakeshore/contact'
   return (
     <Context.Provider
@@ -414,7 +421,7 @@ export function Lakeshore({ children }: { children: ReactNode }) {
             className="sj"
             href="/lakeshore"
             aria-label="Stephen Joly home"
-            transitionTypes={path === '/lakeshore' ? ['in-page'] : undefined}
+            onNavigate={path === '/lakeshore' ? returnToTop : undefined}
           >
             SJ
           </Link>
@@ -422,19 +429,11 @@ export function Lakeshore({ children }: { children: ReactNode }) {
           <div className="navTools">
             {path !== '/lakeshore' && <LightingMenu />}
             <Link
-              className={cv || contact ? 'pill solid' : 'pill frost'}
-              href={
-                cv
-                  ? '/files/Stephen%20Joly%20-%20Resume.pdf'
-                  : contact
-                    ? '#contact-top'
-                    : '/lakeshore/contact'
-              }
+              className={contact ? 'pill solid' : 'pill frost'}
+              href="/lakeshore/contact"
               aria-current={contact ? 'page' : undefined}
-              transitionTypes={contact ? ['in-page'] : undefined}
-              prefetch={cv ? false : undefined}
-              download={cv || undefined}
-              aria-label={cv ? 'Résumé PDF' : 'Get in touch'}
+              onNavigate={contact ? returnToTop : undefined}
+              aria-label="Get in touch"
             >
               <svg
                 width="17"
@@ -447,16 +446,10 @@ export function Lakeshore({ children }: { children: ReactNode }) {
                 strokeLinecap="round"
                 aria-hidden="true"
               >
-                {cv ? (
-                  <path d="M5 17v3h14v-3M12 3v12M7 10l5 5 5-5" />
-                ) : (
-                  <>
-                    <rect x="2.5" y="5" width="19" height="14" rx="2" />
-                    <path d="m4 7 8 5 8-5" />
-                  </>
-                )}
+                <rect x="2.5" y="5" width="19" height="14" rx="2" />
+                <path d="m4 7 8 5 8-5" />
               </svg>
-              <span>{cv ? 'Résumé PDF' : 'Get in touch'}</span>
+              <span>Get in touch</span>
             </Link>
           </div>
         </header>
@@ -475,13 +468,9 @@ export function Lakeshore({ children }: { children: ReactNode }) {
                   {p.label} ↗
                 </a>
               ))}
-            <Link
-              href="#lake-top"
-              transitionTypes={['in-page']}
-              className="frost pill"
-            >
+            <SectionLink href="#lake-top" className="frost pill">
               Back to top
-            </Link>
+            </SectionLink>
             <div className="siteHistory">
               <Link href={siteHistory[0].href} prefetch={false}>
                 <HistoryIcon />

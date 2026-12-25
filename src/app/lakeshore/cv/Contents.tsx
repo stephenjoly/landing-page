@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { SectionLink } from '../SectionLink'
 
 type Chapter = { id: string; title: string }
 export function Contents({ chapters }: { chapters: Chapter[] }) {
@@ -45,16 +46,16 @@ export function Contents({ chapters }: { chapters: Chapter[] }) {
   const links = (
     <nav aria-label="On this page">
       {index.map(({ id, title }) => (
-        <a
+        <SectionLink
           key={id}
-          href={'#' + id}
+          href={`#${id}`}
           aria-current={active === id ? 'location' : undefined}
           onClick={() => {
             if (menu.current) menu.current.open = false
           }}
         >
           {title}
-        </a>
+        </SectionLink>
       ))}
     </nav>
   )

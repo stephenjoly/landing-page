@@ -189,7 +189,7 @@ export const chapters: { id: string; title: string; items: Entry[] }[] = [
         text: 'I wrote about what I learned from working across cultures during the 2025 dialogue.',
         link: {
           label: 'Read the article',
-          href: '/articles/what-i-learned-from-the-2025-caribbean-canada-leader-dialogue',
+          href: '/lakeshore/articles/caribbean-canada',
         },
       },
       {

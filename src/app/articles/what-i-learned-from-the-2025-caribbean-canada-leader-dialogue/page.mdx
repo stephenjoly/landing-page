@@ -1,6 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
 import { pageMetadata } from '@/lib/site'
-import designSystem from './planetaria-design-system.png'
 import pic1 from './pic1.jpeg'
 import pic2 from './pic2.jpeg'
 import pic3 from './pic3.jpeg'
@@ -24,7 +23,10 @@ export const metadata = pageMetadata({
   article,
 })
 
-export default (props) => <ArticleLayout article={article} {...props} />
+export default function Layout({ children, components }) {
+  const Reader = components?.ArticleLayout ?? ArticleLayout
+  return <Reader article={article}>{children}</Reader>
+}
 
 ## Introduction: A Leadership Journey That Was Anything but Ordinary
 

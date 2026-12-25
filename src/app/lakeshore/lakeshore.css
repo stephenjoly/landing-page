@@ -910,6 +910,9 @@ html:has(.lake)::view-transition {
 .lake .lakePair h2 {
   margin-bottom: 28px;
 }
+.lake #writing {
+  scroll-margin-top: 104px;
+}
 .lake .lakePair section > a,
 .lake .lakeRole {
   border-top: 1px solid var(--faintRule);

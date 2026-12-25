@@ -86,12 +86,16 @@ export default function LakeshoreCV() {
             at Deloitte Canada.
           </p>
           <div className="cvLinks">
+            <a
+              href="/files/Stephen%20Joly%20-%20Resume.pdf"
+              className="pill solid"
+              download
+            >
+              ↓ Résumé PDF
+            </a>
             <a href="https://www.linkedin.com/in/stephenjoly/">
               LinkedIn <span aria-hidden="true">↗</span>
             </a>
-            <Link href="/lakeshore/contact">
-              Contact <span aria-hidden="true">↗</span>
-            </Link>
           </div>
           {chapters.map(({ id, title, items }) => (
             <section

@@ -108,7 +108,7 @@ export default function LakeshoreHome() {
         </section>
         <ActivityStrip data={getActivity()} />
         <div className="lakePair">
-          <section>
+          <section id="writing">
             <h2>Writing &amp; speaking</h2>
             <Link href="/lakeshore/cv#dayforce-discover">
               <h3>Dayforce Discover · Las Vegas</h3>
@@ -117,7 +117,7 @@ export default function LakeshoreHome() {
                 they’ll need. It drew 145 registrations.
               </p>
             </Link>
-            <Link href="/articles/what-i-learned-from-the-2025-caribbean-canada-leader-dialogue">
+            <Link href="/lakeshore/articles/caribbean-canada">
               <h3>
                 What I learned from the 2025 Caribbean Canada Leader Dialogue ↗
               </h3>

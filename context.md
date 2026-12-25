@@ -57,7 +57,9 @@ The project is primarily a frontend application. The contact form uses a Next.js
   time on that Toronto date, including daylight saving changes. The crescent follows
   a complementary overnight arc centred at Toronto midnight. The preview has its own
   About page with a portrait, CV layout, dated activity charts and a themed
-  version of the shared contact form.
+  version of the shared contact form. The article at
+  `/lakeshore/articles/caribbean-canada` reuses the published MDX with a
+  preview layout. The public and archived editions retain the original layout.
   The Work index links to static `/lakeshore/work/[slug]` pages for all
   consulting and software projects. Home and Work share four featured
   software stories. Work supports topic filters and keyword search.

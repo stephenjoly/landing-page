@@ -736,6 +736,7 @@ test('The Work index keeps its filters and position in the catalogue on Back', a
   const expand = page.getByRole('button', { name: /Show all 29/ })
   await expand.click()
   const links = page.locator('.projectRow a')
+  await expect(links.nth(8)).toBeFocused()
   const hrefs = await links.evaluateAll((nodes) =>
     nodes.map((n) => n.getAttribute('href')),
   )
@@ -772,6 +773,8 @@ test('The Work index keeps its filters and position in the catalogue on Back', a
   await search.fill('no-such-project')
   await expect(page.locator('#index')).toContainText('No projects matched')
   await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(topics).toBeFocused()
+  await expect(search).toBeInViewport()
   await expect(page.locator('#index [role=status]')).toContainText(
     '38 projects',
   )
@@ -780,6 +783,25 @@ test('The Work index keeps its filters and position in the catalogue on Back', a
     'href',
     '/lakeshore/work/social-knowledge',
   )
+})
+
+test('The Work index and Back to top work repeatedly on the same page', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/lakeshore/work')
+  const work = page.getByRole('navigation', { name: 'Main' }).getByText('Work')
+  for (const kind of ['Consulting', 'Software']) {
+    await page.getByRole('button', { name: new RegExp('^' + kind) }).click()
+    await page.locator('.workIntro a').click()
+    await expect(page.getByRole('searchbox')).toBeInViewport()
+    await work.click()
+    await expect(page.locator('h1')).toBeInViewport()
+  }
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('link', { name: 'Back to top' }).click()
+    await expect(page.locator('h1')).toBeInViewport()
+  }
 })
 
 test('The main routes fit a phone and preserve the selected lighting', async ({
@@ -895,6 +917,35 @@ test('Lately keeps the range, per-day readout, and model breakdown together', as
   await expect(family.locator('p').first()).toContainText(/tokens$/)
 })
 
+test('Writing and the CV keep the same navigation, lighting and downloads', async ({
+  page,
+}) => {
+  await start(page)
+  const story = page.locator('#writing a').last()
+  await story.click()
+  await expect(page.locator('.lakeArticle h1')).toContainText(
+    'Caribbean Canada',
+  )
+  await expect(page.locator('.readingCopy img')).toHaveCount(7)
+  await expect(page.locator('.lake')).toHaveAttribute('data-light', 'night')
+  await page.getByRole('link', { name: /Writing & speaking/ }).click()
+  await expect(story).toBeInViewport()
+  await page.getByRole('link', { name: /Dayforce Discover/ }).click()
+  await expect(page.locator('#dayforce-discover')).toBeInViewport()
+  await expect(page.locator('.cvMore[href*="/articles/"]')).toHaveAttribute(
+    'href',
+    '/lakeshore/articles/caribbean-canada',
+  )
+  const pdf = page.waitForEvent('download')
+  await page.getByRole('link', { name: /Résumé PDF/ }).click()
+  expect((await pdf).suggestedFilename()).toMatch(/Resume\.pdf$/)
+  await page
+    .locator('.shoreNav')
+    .getByRole('link', { name: 'Get in touch' })
+    .click()
+  await expect(page).toHaveURL(/\/lakeshore\/contact$/)
+})
+
 test('CV has a single introduction and its own navigation and talks', async ({
   page,
 }) => {
@@ -905,6 +956,10 @@ test('CV has a single introduction and its own navigation and talks', async ({
   const index = page.getByRole('navigation', { name: 'On this page' })
   await expect(index.getByRole('link')).toHaveCount(9)
   await index.getByText('Writing & speaking').click()
+  await expect(page.locator('#dayforce-discover')).toBeInViewport()
+  await page.locator('.cvMore[href*="/articles/"]').click()
+  await expect(page.locator('.lakeArticle')).toBeVisible()
+  await page.goBack()
   await expect(page.locator('#dayforce-discover')).toBeInViewport()
   await page.setViewportSize({ width: 375, height: 812 })
   await page.locator('.cvContents summary').click()
