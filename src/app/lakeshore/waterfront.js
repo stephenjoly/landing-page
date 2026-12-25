@@ -99,17 +99,17 @@ export function mountWaterfront(sheet, animated) {
     gpu = null
   let lastSky = ''
   const plates = new Map()
-  if (animated && typeof ResizeObserver !== 'undefined') {
+  if (typeof ResizeObserver !== 'undefined') {
     sizing = new ResizeObserver(() => {
       if (period >= 0) draw(period)
     })
     sizing.observe(sheet)
-    sizing.observe(document.documentElement)
   }
   function draw(index) {
     // Resize notifications can arrive after the route has been detached
     // but before React has disposed the renderer.
-    if (!sheet.isConnected || !sheet.clientWidth) return
+    const { width, height } = sheet.getBoundingClientRect()
+    if (!sheet.isConnected || !width || !height) return
     const style = getComputedStyle(sheet)
     if (!style.getPropertyValue('--skySeam').trim()) return
     darkness = dusk?.depth ?? (index === 3 ? 1 : 0)
@@ -124,13 +124,14 @@ export function mountWaterfront(sheet, animated) {
     }
     const arc = pose?.arc ?? 0
     const moonArc = pose?.moonArc ?? 0
-    const gullScale = Math.min(
-      1.4,
-      Math.max(1, Math.sqrt(1440 / sheet.clientWidth)),
-    )
+    const gullScale = Math.min(1.4, Math.max(1, Math.sqrt(1440 / width)))
+    // The skyline fills a variable-width band. Cancel its horizontal
+    // stretch around each celestial body, keeping the centre on its arc.
+    const orbScaleX = (height * sheet.width) / (width * sheet.height)
     const stamp = [
       index,
       gullScale,
+      orbScaleX.toFixed(5),
       darkness.toFixed(5),
       daylight.toFixed(5),
       arc.toFixed(5),
@@ -373,7 +374,9 @@ void main(){
           radius = between(0.22, 0.87)
         // Consume the same random samples even when the moon covers a star.
         const brightness = between(0.23, 0.69)
-        const clear = smooth((Math.hypot(moonX - x, moonY - y) - 18) / 16)
+        const clear = smooth(
+          (Math.hypot((moonX - x) / orbScaleX, moonY - y) - 18) / 16,
+        )
         if (Math.abs(420 - x) < 4) continue
         ellipse(
           x,
@@ -386,9 +389,10 @@ void main(){
         if (i % 12 === 0) haze(x, y, 4, 4, edge, 0.53 * skyLights * clear)
       }
       haze(moonX, moonY, 117, 68, sun, 0.14 * moonlight)
-      haze(moonX, moonY, 52, 52, sun, 0.24 * moonlight)
       g.save()
       g.translate(moonX, moonY)
+      g.scale(orbScaleX, 1)
+      haze(0, 0, 52, 52, sun, 0.24 * moonlight)
       g.rotate(-0.55)
       g.fillStyle = orb
       g.globalAlpha = moonlight
@@ -418,7 +422,7 @@ void main(){
         const glowY = Math.min(Y, sunY)
         haze(sunX, glowY, 287, 120, sun, 0.73 * horizonGlow)
         haze(sunX, glowY, 139, 111, orb, 0.65 * horizonGlow)
-        haze(sunX, glowY, 62, 62, orb, 0.86 * horizonGlow)
+        haze(sunX, glowY, 62 * orbScaleX, 62, orb, 0.86 * horizonGlow)
         for (let n = 0; n < 9; n++) {
           const y = between(95, 179),
             l = between(20, 250)
@@ -434,15 +438,17 @@ void main(){
       }
       if (daylight > 0 && beam > 0) {
         haze(sunX, sunY, 120, 55, orb, 0.26 * beam * daylight)
-        haze(sunX, sunY, 52, 41, lit, 0.64 * beam * daylight)
+        haze(sunX, sunY, 52 * orbScaleX, 41, lit, 0.64 * beam * daylight)
       }
       if (aboveWater) {
         g.save()
         g.beginPath()
         g.rect(0, 0, 1440, Y)
         g.clip()
-        ellipse(sunX, sunY, r, r, orb, 1)
-        ellipse(sunX - 1, sunY - 1, r - 1, r - 1, frost, 0.5)
+        g.translate(sunX, sunY)
+        g.scale(orbScaleX, 1)
+        ellipse(0, 0, r, r, orb, 1)
+        ellipse(-0.65, -0.65, r - 1, r - 1, frost, 0.5)
         g.restore()
       }
     }

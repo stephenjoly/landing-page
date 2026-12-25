@@ -27,7 +27,9 @@ For each later design, give it a permanent path under `/history` and prepend its
 
 `src/app/lakeshore/solar.ts` calculates position from the [US Naval Observatory solar approximation](https://aa.usno.navy.mil/faq/sun_approx) and [horizon coordinates](https://aa.usno.navy.mil/faq/alt_az). Sunrise and sunset use a solar centre elevation of −0.833°. Each local midnight is calculated independently using `America/Toronto`. The chart spans 23, 24 or 25 hours and distinguishes EDT from EST in the repeated hour. Time updates every 15 seconds while visible and on return to the tab.
 
-`waterfront.js` draws the city on a canvas and uses WebGL for the water when available. A 2D path works without WebGL. Reduced motion disables the continuous animation and preset glide. The CV uses a still version of the same scene. The skyline caches at most two city layers as the light changes.
+`waterfront.js` draws the city on a canvas and uses WebGL for the water when available. A 2D path works without WebGL. Reduced motion disables the continuous animation and preset glide. The CV and contact page use still versions of the same scene. The skyline caches at most two city layers as the light changes.
+
+The artwork fills the available width. When its displayed proportions change, the renderer adjusts the sun and moon around their centres using the canvas’s horizontal and vertical scales. Their paths and the roof line stay fixed in the artwork. The browser test compares the noon sun’s two visible diameters from phone to ultrawide sizes.
 
 `gulls.ts` schedules short visits separated by stretches of empty sky. Watch the trailing pair turn back as the first flock heads east. Later groups cross the harbour, rise from behind the roofs or fly out of view. The renderer uses the skyline itself to hide birds behind buildings. Drag the clock through the late afternoon to see them descend in stages. The last birds are in by 5° of solar elevation and reappear at dawn.
 

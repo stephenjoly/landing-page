@@ -146,6 +146,45 @@ test('scrubbing across civil dusk keeps the sky continuous in both directions', 
   expect(await sample(1034)).toEqual(frames[4])
 })
 
+test('the noon sun stays circular when the skyline changes size', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page, '2026-12-15T17:00:00Z')
+  const canvas = page.locator('canvas.waterfront')
+  await expect(canvas).toHaveAttribute('data-sun-x', '720.00')
+  // Measure the painted disk, excluding the translucent glow. Convert
+  // both diameters from canvas pixels to the size the visitor sees.
+  const difference = () =>
+    canvas.evaluate((el: HTMLCanvasElement) => {
+      const x = Number(el.dataset.sunX) * 2
+      const y = Number(el.dataset.sunY) * 2
+      const ctx = el.getContext('2d')!
+      const diameter = (line: ImageData) => {
+        let count = 0
+        for (let i = 0; i < line.data.length; i += 4) {
+          if (line.data[i] - line.data[i + 2] > 48) count++
+        }
+        if (count < 10) throw new Error('Could not find the sun')
+        return count
+      }
+      const across = diameter(ctx.getImageData(x - 60, y, 120, 1))
+      const down = diameter(ctx.getImageData(x, y - 60, 1, 120))
+      const { width, height } = el.getBoundingClientRect()
+      return Math.abs((across * width) / el.width - (down * height) / el.height)
+    })
+  for (const [width, height] of [
+    [1920, 1080],
+    [2560, 1080],
+    [1920, 720],
+    [1200, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(difference).toBeLessThan(1.5)
+  }
+})
+
 test('the sun sets behind roofs and the crescent travels through midnight', async ({
   page,
 }) => {
