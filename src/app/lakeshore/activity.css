@@ -37,6 +37,10 @@
 .lake .activityStrip .headingLine a {
   margin-left: auto;
 }
+.lake .activityStrip .measures a:is(:hover, :focus-visible) {
+  background: var(--lakeGlass);
+  color: var(--harbour);
+}
 .lake .activityPage > .lakeWidth > .headingLine small {
   margin-left: auto;
 }
@@ -397,6 +401,9 @@
     grid-row: 2;
     grid-column: 1 / -1;
     font-size: 12px;
+  }
+  .lake .models .variantLabel:empty {
+    display: none;
   }
   .lake .models details p {
     font-size: 13px;

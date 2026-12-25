@@ -917,6 +917,33 @@ test('Lately keeps the range, per-day readout, and model breakdown together', as
   await expect(family.locator('p').first()).toContainText(/tokens$/)
 })
 
+test.describe('Lately on touchscreens', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+  test('A homepage metric opens its chart and a tap leaves the day selected', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await start(page)
+    await page.getByRole('link', { name: /GitHub contributions/ }).tap()
+    const chart = page.getByRole('slider', {
+      name: 'Inspect contributions by date',
+    })
+    await expect(chart).toBeVisible()
+    await page.getByRole('button', { name: '7 days' }).tap()
+    await expect(chart).toHaveAttribute('max', '6')
+    await page.reload()
+    await expect(chart).toHaveAttribute('max', '6')
+    await chart.scrollIntoViewIfNeeded()
+    const bounds = await chart.boundingBox()
+    if (!bounds) throw Error('Missing daily chart')
+    await chart.tap({ position: { x: bounds.width / 2, y: bounds.height / 2 } })
+    await expect(chart).toHaveValue('3')
+    await expect(page.locator('.column[data-dim=true]')).toHaveCount(6)
+    await page.locator('figcaption strong').tap()
+    await expect(page.locator('.column[data-dim=true]')).toHaveCount(0)
+  })
+})
+
 test('Writing and the CV keep the same navigation, lighting and downloads', async ({
   page,
 }) => {

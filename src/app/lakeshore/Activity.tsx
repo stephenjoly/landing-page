@@ -1,11 +1,19 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import {
+  Suspense,
+  addTransitionType,
+  startTransition,
+  useState,
+  type PointerEvent,
+} from 'react'
 import type { Snapshot } from './activity-data'
 import './activity.css'
 
 type Series = (number | null)[]
 type Period = 7 | 30
+const metrics = ['tokens', 'dictation', 'github']
 const titles = [
   'AI tokens processed',
   'Words dictated in Vowen',
@@ -146,7 +154,13 @@ function Measures({
             {children}
           </button>
         ) : (
-          <div key={i}>{children}</div>
+          <Link
+            key={i}
+            href={'/lakeshore/lately?metric=' + metrics[i]}
+            prefetch={false}
+          >
+            {children}
+          </Link>
         )
       })}
     </div>
@@ -214,6 +228,11 @@ function DailyChart({ summary, metric }: { summary: Report; metric: number }) {
           days +
           ' days. GitHub counts commits, issues, pull requests and reviews.'
   const ticks = days === 7 ? [0, 1, 2, 3, 4, 5, 6] : [0, 5, 10, 15, 20, 25, 29]
+  function inspectPointer(event: PointerEvent<HTMLInputElement>) {
+    const box = event.currentTarget.getBoundingClientRect()
+    const column = Math.floor(((event.clientX - box.left) * days) / box.width)
+    inspect(Math.max(0, Math.min(latest, column)))
+  }
   return (
     <figure className="activityChart" id="daily-chart">
       <figcaption>
@@ -271,22 +290,31 @@ function DailyChart({ summary, metric }: { summary: Report; metric: number }) {
           value={active}
           aria-label={'Inspect ' + units[metric] + ' by date'}
           aria-valuetext={selected}
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return
+            // The native thumb is narrower than the chart at both ends.
+            // Hit the actual column and keep the range for keyboard input.
+            e.preventDefault()
+            e.currentTarget.focus({ preventScroll: true })
+            e.currentTarget.setPointerCapture(e.pointerId)
+            inspectPointer(e)
+          }}
           onPointerMove={(e) => {
-            if (e.pointerType !== 'mouse') return
-            const box = e.currentTarget.getBoundingClientRect()
-            inspect(
-              Math.max(
-                0,
-                Math.min(
-                  latest,
-                  Math.floor(((e.clientX - box.left) * days) / box.width),
-                ),
-              ),
+            if (
+              e.pointerType === 'mouse' ||
+              e.currentTarget.hasPointerCapture(e.pointerId)
             )
+              inspectPointer(e)
           }}
           onChange={(e) => inspect(e.currentTarget.valueAsNumber)}
           onPointerLeave={(e) => {
-            if (!e.currentTarget.matches(':focus-visible')) inspect(null)
+            // A touch generates pointerleave immediately on lift. Keep
+            // its readout until the visitor taps elsewhere.
+            if (
+              e.pointerType === 'mouse' &&
+              !e.currentTarget.matches(':focus-visible')
+            )
+              inspect(null)
           }}
           onFocus={() => inspect(active)}
           onBlur={() => inspect(null)}
@@ -317,6 +345,9 @@ function Families({ summary }: { summary: Report }) {
       </div>
       {summary.groups.map((g) => {
         const fraction = g.total / summary.tokens
+        const totalOnly =
+          g.variants.length === 1 && g.variants[0].name === g.name
+        const variants = totalOnly ? [] : g.variants
         return (
           <details key={g.name}>
             <summary>
@@ -325,11 +356,11 @@ function Families({ summary }: { summary: Report }) {
                 {g.name}
               </strong>
               <span className="variantLabel">
-                {g.variants
+                {variants
                   .slice(0, 2)
                   .map((v) => v.name)
                   .join(', ')}
-                {g.variants.length > 2 ? ' +' + (g.variants.length - 2) : ''}
+                {variants.length > 2 ? ' +' + (variants.length - 2) : ''}
               </span>
               <span className="share">
                 <i
@@ -347,7 +378,7 @@ function Families({ summary }: { summary: Report }) {
             </summary>
             {g.variants.map((v) => (
               <p key={v.name}>
-                {v.name}
+                {totalOnly ? 'Total' : v.name}
                 <span>{number(v.total)} tokens</span>
               </p>
             ))}
@@ -358,9 +389,24 @@ function Families({ summary }: { summary: Report }) {
   )
 }
 
-export function Activity({ data }: { data: Snapshot }) {
-  const [days, setDays] = useState<Period>(30)
-  const [metric, select] = useState(0)
+function changeView(key: 'metric' | 'days', value: string) {
+  const url = new URL(window.location.href)
+  url.searchParams.set(key, value)
+  startTransition(() => {
+    addTransitionType('in-page')
+    window.history.replaceState(null, '', url)
+  })
+}
+
+function ActivityView({
+  data,
+  days = 30,
+  metric = 0,
+}: {
+  data: Snapshot
+  days?: Period
+  metric?: number
+}) {
   const summary = report(data, days)
   return (
     <div className="lakeInner activityPage">
@@ -377,14 +423,18 @@ export function Activity({ data }: { data: Snapshot }) {
                 key={n}
                 type="button"
                 aria-pressed={days === n}
-                onClick={() => setDays(n)}
+                onClick={() => changeView('days', String(n))}
               >
                 {n} days
               </button>
             ))}
           </div>
         </div>
-        <Measures report={summary} selected={metric} set={select} />
+        <Measures
+          report={summary}
+          selected={metric}
+          set={(i) => changeView('metric', metrics[i])}
+        />
         <DailyChart
           key={days + '-' + metric}
           summary={summary}
@@ -416,5 +466,24 @@ export function Activity({ data }: { data: Snapshot }) {
         </section>
       </div>
     </div>
+  )
+}
+
+function SelectedActivity({ data }: { data: Snapshot }) {
+  const params = useSearchParams()
+  return (
+    <ActivityView
+      data={data}
+      days={params.get('days') === '7' ? 7 : 30}
+      metric={Math.max(0, metrics.indexOf(params.get('metric') ?? ''))}
+    />
+  )
+}
+
+export function Activity({ data }: { data: Snapshot }) {
+  return (
+    <Suspense fallback={<ActivityView data={data} />}>
+      <SelectedActivity data={data} />
+    </Suspense>
   )
 }
