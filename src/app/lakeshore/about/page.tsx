@@ -22,19 +22,37 @@ export default function AboutPage() {
       </h1>
       <div className="aboutStory">
         <p>
-          As a kid, I opened every drawer in the house just to see what was
-          inside. My aunt, a chemistry professor, gave me test tubes and food
-          colouring. I’d spend hours mixing colours.
+          I lead customer deployment for Strategic Workforce Planning at
+          Dayforce. I enjoy working directly with customers, understanding how
+          their businesses operate and figuring out how to make software work
+          for them.
         </p>
         <p>
-          I live in Toronto and lead customer deployment at Dayforce. When a
-          team is planning for next year, I help them figure out which skills
-          they can build in-house and where they need to hire.
+          I joined Agentnoon (YC W22) to work with enterprise customers
+          including Nestlé, Xerox, FIFA and Kenvue on workforce planning and
+          organizational design. When Dayforce acquired us, I took on the
+          challenge of building our deployment function within a much larger
+          organization.
         </p>
         <p>
-          I still tinker. Sometimes that means writing a small app for my home
-          lab. Sometimes it means figuring out why the 3D printer did{' '}
-          <em>that.</em>
+          I lead customer deployment, product and engineering operations. I stay
+          close to customers, shape what we build and work alongside engineering
+          to ship it. I wrote our deployment playbook, co-developed our
+          implementation training and continue to personally lead some of our
+          largest Fortune 500 deployments.
+        </p>
+        <p>
+          Before Agentnoon, I spent six years at Deloitte across workforce
+          transformation, operational resilience and the Office of Generative
+          AI. Along the way, I built tools in Python, Power BI and VBA to
+          automate the work I kept finding myself doing manually.
+        </p>
+        <p>
+          I’m particularly interested in applied AI, early-stage companies and
+          the intersection of product, engineering and customer experience. I’m
+          a chemical engineer by training, and that still shapes how I approach
+          problems — understand the system, identify the constraint and build a
+          practical solution.
         </p>
       </div>
       <div className="heroActions">

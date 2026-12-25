@@ -26,7 +26,7 @@
   font-size: clamp(39px, 11.7vw, 70px);
 }
 .lake .aboutStory {
-  max-width: 500px;
+  max-width: 576px;
   margin: 26px auto 0;
   color: var(--peat);
   font-size: 16px;

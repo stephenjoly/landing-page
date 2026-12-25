@@ -3,7 +3,8 @@ import { test, expect } from '@playwright/test'
 // Headless Chromium normally hides the scrollbar, masking this layout shift.
 test.use({
   launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
-  viewport: { width: 1440, height: 1200 },
+  // The full biography fits at this height while Home and Work still scroll.
+  viewport: { width: 1440, height: 1440 },
 })
 
 test('the Lakeshore links stay put when only About fits without scrolling', async ({
