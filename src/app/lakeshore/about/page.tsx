@@ -13,7 +13,7 @@ export default function AboutPage() {
         <Image
           src={portrait}
           alt="Portrait of Stephen Joly"
-          sizes="(max-width: 640px) 134px, 162px"
+          sizes="(max-width: 640px) 120px, 144px"
           loading="eager"
         />
       </div>

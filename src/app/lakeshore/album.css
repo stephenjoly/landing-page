@@ -5,8 +5,8 @@
   padding: 0;
   border: 0;
   border-radius: 32px;
-  width: min(1160px, 94vw);
-  height: min(670px, 94dvh);
+  width: min(1044px, 94vw);
+  height: min(604px, 94dvh);
   max-width: none;
   max-height: none;
   overflow: hidden;
@@ -30,9 +30,9 @@ html:has(.albumDialog[data-full='true']) {
   scrollbar-gutter: auto;
 }
 .lake .lakeAlbum {
-  --gutter: clamp(22px, 3vw, 40px);
-  --bar: 94px;
-  --notes: 184px;
+  --gutter: clamp(20px, 2.7vw, 36px);
+  --bar: 86px;
+  --notes: 166px;
   --wide: 44%;
   --near: 34cqw;
   --far: 51.6cqw;
@@ -73,14 +73,14 @@ html:has(.albumDialog[data-full='true']) {
 .lake .albumBar {
   position: absolute;
   z-index: 4;
-  inset: 24px var(--gutter) auto;
+  inset: 21px var(--gutter) auto;
   gap: 12px;
 }
 .lake .albumBar > :first-child {
   margin-right: auto;
 }
 .lake .albumTitle {
-  font-size: 38px;
+  font-size: 34px;
 }
 .lake .lakeAlbum .frost,
 .lake .photoLabel span {
@@ -171,7 +171,7 @@ html:has(.albumDialog[data-full='true']) {
   text-align: left;
   text-wrap: balance;
   background: linear-gradient(transparent, #06162dab);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 530;
   letter-spacing: -0.025em;
   text-shadow: 0 1px 5px #020e20a8;
@@ -202,9 +202,9 @@ html:has(.albumDialog[data-full='true']) {
 }
 .lake .galleryCaption {
   color: var(--secondaryInk);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.5;
-  max-width: 540px;
+  max-width: 500px;
   min-height: 3em;
   text-wrap: balance;
 }
@@ -266,7 +266,7 @@ html:has(.albumDialog[data-full='true']) {
 }
 .lake .albumDialog[data-zoom='true'] .galleryCaption strong {
   display: block;
-  font: 500 44px/1.1 var(--lake-serif);
+  font: 500 40px/1.1 var(--lake-serif);
   letter-spacing: -0.045em;
   margin-bottom: 8px;
 }
@@ -309,7 +309,7 @@ html:has(.albumDialog[data-full='true']) {
     --notes: 198px;
   }
   .lake .albumDialog {
-    height: min(626px, 94dvh);
+    height: min(594px, 94dvh);
   }
   .lake .galleryCaption {
     font-size: 16px;
@@ -330,10 +330,9 @@ html:has(.albumDialog[data-full='true']) {
   }
   .lake .albumDialog {
     width: 96vw;
-    height: min(640px, 94dvh);
   }
   .lake .albumTitle {
-    font-size: 32px;
+    font-size: 29px;
   }
   .lake .albumBar {
     top: 18px;

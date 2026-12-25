@@ -81,6 +81,32 @@ test('Live, presets and the clock agree on the displayed scene', async ({
   ).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('The solar preview keeps the actions steady and lighting in reach', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await start(page)
+  await page.evaluate(() => document.fonts.ready)
+  const actions = page.locator('.lakeHero .heroActions')
+  for (const [width, height] of [
+    [1366, 768],
+    [1280, 720],
+    [501, 800],
+    [375, 667],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('.lakeHero .picker')).toBeInViewport({ ratio: 1 })
+    const before = await actions.boundingBox()
+    await page.locator('.solar > button').click()
+    const panel = await page.locator('.sunPanel').boundingBox()
+    const after = await actions.boundingBox()
+    if (!before || !panel || !after) throw Error('Missing hero controls')
+    expect(panel.y + panel.height + 10).toBeLessThan(after.y)
+    expect(Math.abs(after.y - before.y)).toBeLessThan(2)
+    await page.keyboard.press('Escape')
+  }
+})
+
 test('scrubbing across civil dusk keeps the sky continuous in both directions', async ({
   page,
 }) => {

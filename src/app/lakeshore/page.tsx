@@ -39,13 +39,15 @@ export default function LakeshoreHome() {
       <section className="lakeHero">
         <div className="lakeLead">
           <SolarClock />
-          <h1>
-            Stephen <em>Joly</em>
-          </h1>
-          <p>
-            I lead customer deployment at Dayforce.
-            <br />I help teams decide when to hire and which skills to build.
-          </p>
+          <div className="heroCopy">
+            <h1>
+              Stephen <em>Joly</em>
+            </h1>
+            <p>
+              I lead customer deployment at Dayforce.
+              <br />I help teams decide when to hire and which skills to build.
+            </p>
+          </div>
           <div className="heroActions">
             <Link href="/lakeshore/work" className="pill solid">
               Explore my work <span aria-hidden="true">›</span>

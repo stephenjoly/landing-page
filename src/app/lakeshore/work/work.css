@@ -1,6 +1,5 @@
-/* Work follows the same 900px column as the rest of Lakeshore. */
 .lake .workPage {
-  padding-top: clamp(120px, 16vh, 144px);
+  padding-top: clamp(108px, 14.4vh, 130px);
   overflow: visible;
 }
 .lake .workIntro {
@@ -9,7 +8,7 @@
   align-items: center;
   row-gap: 15px;
   column-gap: 16px;
-  margin-bottom: clamp(26px, 4.4vh, 40px);
+  margin-bottom: clamp(24px, 4vh, 36px);
 }
 .lake .workIntro .segments {
   justify-self: end;
@@ -20,7 +19,7 @@
   text-wrap: pretty;
 }
 .lake .workIntro > p {
-  font-size: 17px;
+  font-size: 16px;
 }
 .lake .workIntro > a {
   justify-self: end;
@@ -34,7 +33,7 @@
 .lake .projectGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 72px 36px;
+  gap: 64px 32px;
 }
 .lake .projectGrid[data-kind='Consulting'] > div:first-child {
   grid-column: 1/-1;
@@ -44,7 +43,7 @@
   border-radius: 24px;
 }
 .lake .workFeature .art {
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 .lake
   :is(
@@ -55,7 +54,7 @@
   aspect-ratio: 2.4;
 }
 .lake .storyLabel h2 {
-  font-size: clamp(28px, 3.5vw, 34px);
+  font-size: clamp(25px, 3.15vw, 31px);
   margin: 9px 0 12px;
   text-wrap: pretty;
 }
@@ -64,7 +63,7 @@
   font-weight: 520;
 }
 .lake .storyLabel p {
-  max-width: 580px;
+  max-width: 520px;
 }
 .lake .readStudy {
   display: inline-flex;
@@ -73,7 +72,7 @@
   font-size: 15px;
   font-weight: 550;
   color: var(--harbour);
-  margin-top: 18px;
+  margin-top: 16px;
 }
 .lake .readStudy span {
   font-size: 1.28em;
@@ -86,20 +85,20 @@
   column-gap: 30px;
 }
 .lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel h2 {
-  font-size: clamp(34px, 4vw, 47px);
+  font-size: clamp(31px, 3.6vw, 42px);
 }
 .lake .projectGrid[data-kind='Consulting'] > div:first-child .readStudy {
   grid-column: 2;
   grid-row: 1/4;
   border-radius: 99px;
-  padding: 14px 21px;
+  padding: 12px 18px;
   margin: 0;
   background: var(--glass);
   box-shadow: var(--shadow);
   color: var(--nib);
 }
 .lake .featureGroup + .featureGroup {
-  margin-top: clamp(68px, 10vw, 108px);
+  margin-top: clamp(62px, 9vw, 96px);
 }
 .lake .featureGroup > h2 {
   margin-bottom: 30px;
@@ -122,13 +121,13 @@
   flex: 1;
 }
 .lake .projectGrid[data-kind='Software'] .storyLabel h2 {
-  font-size: clamp(29px, 3.8vw, 35px);
+  font-size: clamp(26px, 3.4vw, 32px);
 }
 
 /* Project index */
 .lake #index {
   scroll-margin-top: 110px;
-  margin-top: 108px;
+  margin-top: 96px;
 }
 .lake #index .headingLine {
   margin-bottom: 18px;
@@ -138,7 +137,7 @@
   align-items: center;
   gap: 10px;
   padding-inline: 18px;
-  min-height: 46px;
+  min-height: 42px;
   border-radius: 99px;
   background: var(--mist);
   color: var(--secondaryInk);
@@ -148,7 +147,8 @@
   color: var(--nib);
   outline: none;
   min-width: 0;
-  width: 210px;
+  width: 190px;
+  font-size: 16px;
 }
 .lake .findProject:focus-within {
   outline: 2px solid var(--aquaInk);
@@ -205,7 +205,7 @@
   align-items: center;
   position: relative;
   border-top: 1px solid var(--faintRule);
-  padding: 20px 0;
+  padding: 18px 0;
 }
 .lake .projectRow:last-child {
   border-bottom: 1px solid var(--faintRule);
@@ -214,7 +214,7 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   margin-right: 14px;
 }
 .lake .projectRow a::after {
@@ -236,12 +236,12 @@
 }
 .lake .studyLogo {
   margin: 0 auto 22px;
-  width: 64px;
-  height: 64px;
+  width: 58px;
+  height: 58px;
 }
 .lake .projectRow strong {
   display: block;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 570;
   letter-spacing: -0.025em;
   line-height: 1.25;
@@ -320,7 +320,7 @@
 }
 /* Case study reader */
 .lake .workStudy {
-  padding-top: 132px;
+  padding-top: 118px;
 }
 .lake .studyRail,
 .lake .continueStudy {
@@ -347,29 +347,29 @@
 }
 .lake .studyHead {
   text-align: center;
-  margin: 46px auto;
+  margin: 42px auto;
 }
 .lake .studyHead h1 {
-  font-size: clamp(44px, 6.4vw, 67px);
+  font-size: clamp(40px, 5.8vw, 60px);
 }
 .lake .studyHead p {
-  max-width: 670px;
+  max-width: 604px;
   margin: 22px auto 0;
   color: var(--secondaryInk);
-  font-size: clamp(18px, 2vw, 21px);
+  font-size: clamp(16px, 1.8vw, 19px);
   line-height: 1.5;
   text-wrap: balance;
 }
 .lake .studyText {
-  max-width: 636px;
-  margin: 64px auto 0;
-  font-size: 18px;
+  max-width: 576px;
+  margin: 58px auto 0;
+  font-size: 16px;
   line-height: 1.7;
   text-wrap: pretty;
 }
 .lake .studyText h2 {
-  font-size: clamp(31px, 4.25vw, 39px);
-  margin-block: 60px 20px;
+  font-size: clamp(28px, 3.8vw, 35px);
+  margin-block: 54px 18px;
   text-wrap: pretty;
 }
 .lake .studyText :is(p, ul) {
@@ -394,9 +394,9 @@
   counter-increment: study;
   position: relative;
   border-block-start: 1px solid var(--faintRule);
-  padding: 21px 0 24px 66px;
+  padding: 19px 0 22px 60px;
   color: var(--secondaryInk);
-  font-size: 17px;
+  font-size: 16px;
 }
 .lake .studySteps li:last-child {
   border-block-end: 1px solid var(--faintRule);
@@ -406,7 +406,7 @@
   position: absolute;
   left: 0;
   top: 19px;
-  font: italic 500 33px/1 var(--lake-serif);
+  font: italic 500 30px/1 var(--lake-serif);
   color: var(--harbour);
 }
 .lake .studySteps h3 {
@@ -517,12 +517,12 @@
   color: var(--secondaryInk);
 }
 .lake .timeStudy dd {
-  font: 500 clamp(26px, 4vw, 42px) / 1.25 var(--lake-serif);
+  font: 500 clamp(24px, 3.6vw, 38px) / 1.25 var(--lake-serif);
   font-variant-numeric: lining-nums;
   letter-spacing: -0.04em;
 }
 .lake .continueStudy {
-  margin-top: 88px;
+  margin-top: 80px;
   border-top: 1px solid var(--faintRule);
   padding-top: 34px;
 }
@@ -532,12 +532,12 @@
   gap: 24px;
 }
 .lake .continueStudy .art {
-  width: 148px;
+  width: 134px;
   flex-shrink: 0;
   border-radius: 15px;
 }
 .lake .continueStudy h2 {
-  font-size: 29px;
+  font-size: 26px;
   margin-top: 5px;
 }
 .lake .continueStudy > a:first-child > span {
@@ -598,7 +598,7 @@
 }
 @media (max-width: 700px) {
   .lake .workPage {
-    padding-top: 110px;
+    padding-top: 100px;
   }
   .lake .workIntro {
     gap: 12px 4px;
@@ -618,7 +618,7 @@
     display: block;
   }
   .lake .projectGrid > div + div {
-    margin-top: 52px;
+    margin-top: 46px;
   }
   .lake .projectGrid > div:first-child .workFeature .art,
   .lake .projectGrid .workFeature .art,
@@ -639,7 +639,7 @@
   }
   .lake .projectGrid[data-kind='Consulting'] > div:first-child .storyLabel h2,
   .lake .storyLabel h2 {
-    font-size: 31px;
+    font-size: 28px;
     margin-block: 6px 9px;
   }
 
@@ -650,7 +650,7 @@
     margin-top: 14px;
   }
   .lake #index {
-    margin-top: 68px;
+    margin-top: 60px;
     scroll-margin-top: 86px;
   }
   .lake .projectRow {
@@ -664,7 +664,7 @@
     margin-right: 27px;
   }
   .lake .projectRow strong {
-    font-size: 17px;
+    font-size: 16px;
   }
   .lake .projectRow small {
     font-size: 13px;
@@ -687,18 +687,18 @@
     font-size: 13px;
   }
   .lake .workStudy {
-    padding-top: 93px;
+    padding-top: 86px;
   }
   .lake .studyHead p {
-    font-size: 17px;
+    font-size: 16px;
     margin-top: 16px;
   }
   .lake .studyText {
     margin-top: 36px;
-    font-size: 17px;
+    font-size: 16px;
   }
   .lake .studyText h2 {
-    margin: 42px 0 15px;
+    margin: 38px 0 14px;
   }
   .lake .studySteps li {
     padding-left: 42px;

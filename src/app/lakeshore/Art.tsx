@@ -6,7 +6,7 @@ export function AirportArt() {
     <Image
       src={airport}
       alt=""
-      sizes="(max-width: 940px) 100vw, 900px"
+      sizes="(max-width: 846px) 96vw, 810px"
       placeholder="blur"
       loading="eager"
     />

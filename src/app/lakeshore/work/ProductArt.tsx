@@ -35,7 +35,7 @@ export function ProductFigure({
         rel="noopener"
         aria-label="Open the full-size image in a new tab"
       >
-        <Image src={image} alt={alt} sizes="(max-width: 680px) 95vw, 636px" />
+        <Image src={image} alt={alt} sizes="(max-width: 612px) 95vw, 576px" />
       </a>
       <figcaption>{children} Select the image to enlarge it.</figcaption>
     </figure>

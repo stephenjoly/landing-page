@@ -22,27 +22,27 @@
   font-weight: 450;
 }
 .lake .cvHeading .waterline {
-  width: min(740px, 100%);
+  width: min(666px, 100%);
   aspect-ratio: 4.03;
-  margin: 22px auto 42px;
+  margin: 20px auto 38px;
   mask-image: linear-gradient(90deg, transparent, #000 17% 83%, transparent),
     linear-gradient(transparent, #000 25% 75%, transparent);
   mask-composite: intersect;
 }
 .lake .cvFrame {
   display: grid;
-  grid-template-columns: clamp(178px, 16vw, 206px) minmax(0, 1fr);
-  gap: clamp(35px, 5vw, 68px);
+  grid-template-columns: clamp(170px, 15vw, 190px) minmax(0, 1fr);
+  gap: clamp(32px, 4.5vw, 60px);
   align-items: start;
 }
 .lake .cvContents {
   position: sticky;
-  top: 112px;
-  max-height: calc(100dvh - 132px);
+  top: 100px;
+  max-height: calc(100dvh - 120px);
   overflow: auto;
   scrollbar-width: thin;
   z-index: 2;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
 }
 .lake .cvContents details {
@@ -58,8 +58,8 @@
   gap: 2px;
 }
 .lake .cvContents a {
-  padding: 9px 16px;
-  min-height: 42px;
+  padding: 8px 14px;
+  min-height: 40px;
   line-height: 24px;
   border-radius: 100px;
   color: var(--secondaryInk);
@@ -85,7 +85,7 @@
   width: 6px;
   height: 6px;
   position: absolute;
-  top: 18px;
+  top: 17px;
   left: 16px;
   background: currentColor;
   border-radius: 50%;
@@ -96,17 +96,17 @@
   font-weight: 580;
 }
 .lake .cvBio {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.55;
   letter-spacing: -0.02em;
-  margin: 18px 0 16px;
+  margin: 16px 0 14px;
   color: var(--secondaryInk);
   text-wrap: pretty;
 }
 .lake :is(.cvLinks, .cvActions) {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   flex-wrap: wrap;
   font-weight: 530;
   font-size: 15px;
@@ -123,16 +123,16 @@
   transform: translate(2px, -2px);
 }
 .lake .cvChapter {
-  margin-top: 78px;
+  margin-top: 70px;
   scroll-margin-top: 120px;
 }
 .lake .cvChapter h2 {
-  font-size: clamp(35px, 4vw, 44px);
+  font-size: clamp(32px, 3.6vw, 40px);
   font-weight: 450;
-  margin-bottom: 30px;
+  margin-bottom: 27px;
 }
 .lake .cvEntry {
-  padding: 26px 0;
+  padding: 24px 0;
   border-top: 1px solid var(--faintRule);
   color: var(--secondaryInk);
   line-height: 1.62;
@@ -144,13 +144,13 @@
 }
 .lake .cvEntry.hasLogo {
   display: grid;
-  grid-template-columns: 58px 1fr;
+  grid-template-columns: 52px 1fr;
   gap: 20px;
-  padding-top: 28px;
+  padding-top: 25px;
 }
 .lake .cvEntry img {
-  height: 58px;
-  width: 58px;
+  height: 52px;
+  width: 52px;
   object-fit: contain;
   padding: 12px;
   background: white;
@@ -166,7 +166,7 @@
   color: var(--nib);
 }
 .lake .entryHeading h3 {
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 610;
   letter-spacing: -0.025em;
 }
@@ -206,9 +206,9 @@
   font-weight: 540;
 }
 .lake .cvActions {
-  margin-top: 60px;
+  margin-top: 54px;
   border-top: 1px solid var(--faintRule);
-  padding: 36px 0 76px;
+  padding: 32px 0 68px;
 }
 .lake .cvActions a:last-child {
   margin-left: auto;
@@ -223,7 +223,7 @@
   .lake .cvContents {
     top: 78px;
     overflow: visible;
-    margin: 0 auto 36px;
+    margin: 0 auto 32px;
   }
   .lake .cvContents > div,
   .lake .cvContents summary::-webkit-details-marker {
@@ -264,10 +264,10 @@
     scroll-margin-top: 142px;
   }
   .lake .cvChapter {
-    margin-top: 55px;
+    margin-top: 50px;
   }
   .lake .cvBio {
-    font-size: 17px;
+    font-size: 16px;
   }
 }
 @media (max-width: 600px) {
@@ -284,7 +284,7 @@
   }
   .lake .cvEntry {
     font-size: 15px;
-    padding: 22px 0;
+    padding: 20px 0;
   }
   .lake .entryHeading {
     display: grid;

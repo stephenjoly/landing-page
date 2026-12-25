@@ -4,6 +4,8 @@ Use the Node version in `.nvmrc`, run `npm ci` and `npm run dev`, then open [Lak
 
 The six main pages and the individual project stories are unlisted and ask crawlers to skip indexing. Anyone who knows the URL can visit if the branch is deployed. The existing homepage, site navigation and sitemap do not advertise the preview.
 
+The main desktop column is 810px wide. The skyline spans the viewport. The home introduction and solar chart share one grid row so opening or closing the chart keeps both actions in place. Check the entire lighting picker at 1280 × 720 and 375 × 667. On smaller screens, the page scrolls naturally. The gallery keeps its full-screen mode and the phone form keeps 16px inputs.
+
 ## Website history
 
 The footer links directly to [Version 1](http://localhost:3000/history/v1). The original design opens at the top of its homepage. The strip above the original navigation lets visitors return to Lakeshore. The short URL `/history` opens the newest archived version.

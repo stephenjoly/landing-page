@@ -13,7 +13,7 @@ html:has(.lake[data-light='night']) {
 }
 html:has(.lake)::view-transition {
   pointer-events: none;
-  mask-image: linear-gradient(transparent 82px, black 112px);
+  mask-image: linear-gradient(transparent 74px, black 100px);
 }
 @media (max-width: 800px) {
   html:has(.lake)::view-transition {
@@ -50,6 +50,7 @@ html:has(.lake)::view-transition {
 }
 .lake {
   --night-weight: 0%;
+  --reading-width: 810px;
   --shadow: 0 0 0 1px var(--lakeEdge), 0 5px 16px -5px var(--lakeDepth),
     0 12px 28px -11px var(--lakeDepth), inset 0 2px 1px var(--white),
     inset 0 -3px 6px var(--smalt);
@@ -67,7 +68,7 @@ html:has(.lake)::view-transition {
   --inkHour: #163e76;
   --lakePaper: #f3f8fb;
   font:
-    420 16px/1.55 var(--lake-sans),
+    420 15px/1.55 var(--lake-sans),
     sans-serif;
   color: var(--nib);
   letter-spacing: -0.012em;
@@ -102,14 +103,14 @@ html:has(.lake)::view-transition {
   text-wrap: balance;
 }
 .lake :is(h1, .pageTitle) {
-  font-size: clamp(52px, 9vw, 76px);
+  font-size: clamp(46px, 8.1vw, 68px);
 }
 .lake h2,
 .lake .albumTitle {
-  font-size: clamp(32px, 5vw, 42px);
+  font-size: clamp(29px, 4.5vw, 38px);
 }
 .lake h3 {
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 560;
   line-height: 1.25;
   letter-spacing: -0.035em;
@@ -121,7 +122,7 @@ html:has(.lake)::view-transition {
   color: var(--harbour);
 }
 .lake :is(.lakeWidth, .shoreNav) {
-  width: min(calc(100% - 40px), 900px);
+  width: min(100% - 36px, var(--reading-width));
   margin-inline: auto;
 }
 .lake .frost,
@@ -141,10 +142,10 @@ html:has(.lake)::view-transition {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 0 20px;
-  min-height: 46px;
-  font-size: 15px;
+  gap: 8px;
+  padding: 0 18px;
+  min-height: 42px;
+  font-size: 14px;
   font-weight: 520;
   white-space: nowrap;
 }
@@ -176,9 +177,9 @@ html:has(.lake)::view-transition {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding-block: 20px;
-  height: 90px;
-  margin-bottom: -90px;
+  padding-block: 18px;
+  height: 82px;
+  margin-bottom: -82px;
   pointer-events: none;
 }
 .lake .shoreNav > * {
@@ -199,7 +200,7 @@ html:has(.lake)::view-transition {
   mask-image: linear-gradient(black 34%, #000d 56%, transparent);
 }
 .lake .sj {
-  font-size: 46px;
+  font-size: 41px;
   letter-spacing: -0.105em;
   font-weight: 580;
   font-style: italic;
@@ -215,7 +216,7 @@ html:has(.lake)::view-transition {
 .lake .shoreNav nav a {
   position: relative;
   border-radius: 999px;
-  min-height: 42px;
+  min-height: 38px;
 }
 .lake .navPill {
   position: absolute;
@@ -327,15 +328,16 @@ html:has(.lake)::view-transition {
   text-align: center;
   isolation: isolate;
   overflow: clip;
-  padding-top: 158px;
+  padding-top: 142px;
 }
 .lakeInner {
   text-align: left;
 }
 .lakeHero {
-  --band: 370px;
+  --band: min(0.249 * var(--pano, 1340px), clamp(315px, 43.8svh, 333px));
   --inset: 0px;
-  min-height: 844px;
+  min-height: clamp(720px, 100svh, 760px);
+  padding-top: clamp(106px, 50svh - 254px, 126px);
   background: linear-gradient(
     var(--skyCrown),
     var(--skyMiddle) 32%,
@@ -365,36 +367,49 @@ html:has(.lake)::view-transition {
 .lakeHero .picker {
   position: absolute;
   bottom: 16px;
-  right: max(24px, calc(50% - 450px));
+  right: max(20px, (100% - var(--reading-width)) / 2);
 }
 .lake .lakeLead {
-  max-width: 730px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 660px;
   margin: auto;
+}
+/* The introduction and the sun path share one row. Reserve room for
+   the chart so dismissing it never moves a button out from under a tap. */
+.lake .heroCopy,
+.lake .sunPanel {
+  grid-area: 2 / 1;
+}
+.lake .heroCopy {
+  align-content: center;
+  min-height: 238px;
+  padding-block: 18px 28px;
 }
 .lake .lakeLead h1 {
-  font-size: clamp(54px, 13vw, 114px);
+  font-size: clamp(49px, 11.7vw, 103px);
   line-height: 1;
-  margin: 20px auto 32px;
+  margin-bottom: 28px;
   letter-spacing: -0.05em;
 }
-.lake .lakeLead > p {
+.lake .heroCopy p {
   color: var(--peat);
-  font-size: 20px;
+  font-size: 18px;
   letter-spacing: -0.025em;
-  max-width: 550px;
+  max-width: 495px;
   margin: auto;
   line-height: 1.54;
+  text-wrap: balance;
 }
 .lake .heroActions {
-  margin-top: 32px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   justify-content: center;
   flex-wrap: wrap;
 }
 .lake .heroActions .pill {
-  min-height: 56px;
+  min-height: 50px;
 }
 .lake .galleryButton span:first-child {
   display: flex;
@@ -402,26 +417,26 @@ html:has(.lake)::view-transition {
   margin-right: 4px;
 }
 .lake .galleryButton img {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   object-fit: cover;
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--white);
 }
 .lake .galleryButton img + img {
-  margin-left: -9px;
+  margin-left: -8px;
 }
 .lake .galleryButton span:last-child {
   font-size: 19px;
 }
 .lake .solar {
-  position: relative;
-  display: table;
-  margin: auto;
+  display: contents;
   color: var(--harbour);
-  z-index: 3;
 }
 .lake .solar > button {
+  position: relative;
+  justify-self: center;
+  border-radius: 99px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -439,18 +454,18 @@ html:has(.lake)::view-transition {
 .lake .solar[data-open='true'] button svg:last-child {
   transform: rotate(180deg);
 }
-.lake .solar[data-open='true'] ~ :is(h1, p) {
+.lake .solar[data-open='true'] ~ .heroCopy {
   opacity: 0;
   transition: none;
   pointer-events: none;
 }
 .lake .sunPanel {
-  position: absolute;
-  width: min(382px, 100vw - 32px);
-  left: 50%;
-  transform: translateX(-50%);
-  top: calc(100% + 15px);
-  padding: 15px 20px 12px;
+  position: relative;
+  z-index: 3;
+  width: min(344px, 100vw - 32px);
+  margin: 12px auto 16px;
+  align-self: center;
+  padding: 13px 18px 10px;
   font-size: 13px;
   line-height: 1.32;
   letter-spacing: -0.01em;
@@ -510,8 +525,7 @@ html:has(.lake)::view-transition {
 }
 @media (max-width: 1199px) {
   .lakeHero {
-    --pano: min(140vw, 1440px);
-    --band: calc(var(--pano) * 0.249);
+    --pano: min(140vw, 1320px);
   }
   .lakeHero .waterline {
     width: var(--pano);
@@ -528,20 +542,22 @@ html:has(.lake)::view-transition {
   }
 }
 @media (max-width: 800px) {
+  .lake {
+    font-size: 16px;
+  }
   .lakeHero {
     --inset: clamp(0px, 96px - 10vw, 40px);
-    min-height: 760px;
-    padding-top: 128px;
+    min-height: 684px;
+    padding-top: 115px;
     padding-bottom: calc(var(--band) + var(--inset) + 28px);
   }
-  .lake .lakeLead > p {
-    padding-inline: 20px;
-    font-size: 18px;
+  .lake .heroCopy p {
+    padding-inline: 18px;
+    font-size: 16px;
   }
   .lake .heroActions {
     gap: 12px;
-    padding-inline: 20px;
-    margin-top: 38px;
+    padding-inline: 18px;
   }
   .lakeHero .picker {
     right: 50%;
@@ -564,8 +580,25 @@ html:has(.lake)::view-transition {
     gap: 0;
   }
   .lake .shoreNav nav a {
+    min-height: 42px;
     font-size: 14px;
     padding-inline: clamp(8px, 5vw - 16px, 18px);
+  }
+}
+@media (max-width: 800px) and (max-height: 690px) {
+  .lakeHero {
+    min-height: 664px;
+    padding-top: 100px;
+    padding-bottom: calc(var(--band) + var(--inset) + 20px);
+  }
+}
+@media (pointer: coarse), (max-width: 800px) {
+  .lake .picker button {
+    min-width: 36px;
+    height: 36px;
+  }
+  .lake :is(.softwareChoices, .segments) button {
+    min-height: 42px;
   }
 }
 /* Keep the same centred link row on every phone page. Inner pages use
@@ -603,7 +636,7 @@ html:has(.lake)::view-transition {
 }
 @media (max-width: 445px) {
   .lake .sunPanel {
-    padding: 16px;
+    padding: 12px 16px;
   }
   .lake .sunPanel strong {
     font-size: 14px;
@@ -622,7 +655,7 @@ html:has(.lake)::view-transition {
   .lake .pill,
   .lake .picker span,
   .lake .lakeStory .art,
-  .lake .lakeLead :is(h1, p) {
+  .lake .heroCopy {
     transition:
       transform 0.22s ease,
       opacity 0.17s ease,
@@ -654,7 +687,7 @@ html:has(.lake)::view-transition {
 .lake .headingLine {
   justify-content: space-between;
   flex-wrap: wrap;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 .lake .headingLine a,
 .lake footer a {
@@ -674,22 +707,22 @@ html:has(.lake)::view-transition {
   text-wrap: pretty;
 }
 .lake .selectedWork {
-  padding-top: 72px;
+  padding-top: 64px;
 }
 .lake .lakeStory {
   display: grid;
   grid-template-columns: 36% 1fr auto;
   align-items: center;
-  gap: clamp(20px, 4vw, 42px);
+  gap: clamp(18px, 3.6vw, 38px);
   border-top: 1px solid var(--faintRule);
-  padding: 30px 0;
+  padding: 27px 0;
 }
 .lake .lakeStory h3 {
   margin-top: 6px;
-  font-size: 24px;
+  font-size: 22px;
 }
 .lake .lakeStory > span {
-  font-size: 24px;
+  font-size: 22px;
   color: var(--harbour);
 }
 .lake .art {
@@ -871,8 +904,8 @@ html:has(.lake)::view-transition {
 .lake .lakePair {
   display: grid;
   grid-template-columns: 1.06fr 1fr;
-  gap: clamp(36px, 7vw, 88px);
-  margin-top: 112px;
+  gap: clamp(32px, 6.3vw, 80px);
+  margin-top: 100px;
 }
 .lake .lakePair h2 {
   margin-bottom: 28px;
@@ -880,13 +913,13 @@ html:has(.lake)::view-transition {
 .lake .lakePair section > a,
 .lake .lakeRole {
   border-top: 1px solid var(--faintRule);
-  padding: 22px 0;
+  padding: 20px 0;
 }
 .lake .lakePair section > a {
   display: block;
 }
 .lake .lakeRole {
-  padding-block: 15px;
+  padding-block: 14px;
   gap: 14px;
 }
 .lake .lakeRole img {
@@ -921,7 +954,7 @@ html:has(.lake)::view-transition {
 }
 .lake .lakeRole strong {
   font-weight: 620;
-  font-size: 17px;
+  font-size: 16px;
 }
 .lake .lakeRole p {
   flex-basis: 100%;
@@ -938,13 +971,13 @@ html:has(.lake)::view-transition {
 }
 .lake .resumeActions a {
   font-size: 14px;
-  padding-inline: 16px;
+  padding-inline: 13px;
 }
 .lake footer {
   border-top: 1px solid var(--faintRule);
-  gap: 18px 24px;
-  padding-block: 38px 36px;
-  margin-top: 100px;
+  gap: 16px 22px;
+  padding-block: 34px 32px;
+  margin-top: 90px;
   flex-wrap: wrap;
 }
 .lake footer > a[href='#lake-top'] {
@@ -975,7 +1008,7 @@ html:has(.lake)::view-transition {
 }
 
 .lake .activityStrip {
-  margin-top: 84px;
+  margin-top: 76px;
 }
 .lake .measures {
   display: grid;
@@ -996,12 +1029,12 @@ html:has(.lake)::view-transition {
   grid-template-columns: 1fr 32%;
   align-items: center;
   text-align: left;
-  padding: 20px;
+  padding: 18px;
   gap: 5px;
   border-radius: 20px;
 }
 .lake .measures strong {
-  font: 510 38px/1.15 var(--lake-serif);
+  font: 510 34px/1.15 var(--lake-serif);
   letter-spacing: -0.04em;
   font-variant-numeric: lining-nums;
 }
@@ -1016,8 +1049,8 @@ html:has(.lake)::view-transition {
   color: var(--secondaryInk);
 }
 .lake .lakeIntro {
-  max-width: 600px;
-  font-size: 18px;
+  max-width: 540px;
+  font-size: 16px;
   color: var(--secondaryInk);
   margin-bottom: 44px;
 }
@@ -1027,7 +1060,7 @@ html:has(.lake)::view-transition {
 }
 .lake .segments button {
   border-radius: 40px;
-  padding: 10px 16px;
+  padding: 9px 14px;
   font-size: 14px;
   font-weight: 550;
 }
@@ -1059,11 +1092,11 @@ html:has(.lake)::view-transition {
     grid-template-columns: 1fr;
   }
   .lake .lakePair {
-    margin-top: 76px;
-    gap: 56px;
+    margin-top: 68px;
+    gap: 50px;
   }
   .lake .selectedWork {
-    padding-top: 46px;
+    padding-top: 42px;
   }
   .lake .headingLine {
     gap: 14px;
@@ -1100,17 +1133,17 @@ html:has(.lake)::view-transition {
     font-size: 13px;
   }
   .lake .lakeInner {
-    padding-top: 118px;
+    padding-top: 106px;
   }
   .lake .lakeInner h1 {
-    font-size: clamp(36px, 10vw, 60px);
+    font-size: clamp(34px, 9vw, 54px);
   }
   .lake .lakeIntro {
     margin-bottom: 32px;
     font-size: 16px;
   }
   .lake footer {
-    margin-top: 64px;
+    margin-top: 58px;
     gap: 16px;
     padding-bottom: 44px;
   }
@@ -1130,16 +1163,6 @@ html:has(.lake)::view-transition {
   color: var(--secondaryInk);
   border-left: 1px solid var(--lakeEdge);
   padding-left: 9px;
-}
-@media (max-width: 800px) {
-  .lake .solar[data-open='true'] ~ .heroActions {
-    margin-top: 62px;
-  }
-}
-@media (min-width: 801px) {
-  .lakeHero {
-    padding-top: 140px;
-  }
 }
 .lake .sunReadout {
   min-height: 30px;

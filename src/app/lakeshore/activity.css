@@ -18,8 +18,8 @@
 }
 .lake .activityPage > .lakeWidth > .headingLine {
   justify-content: start;
-  gap: 22px;
-  margin: 10px 0 66px;
+  gap: 20px;
+  margin: 8px 0 58px;
 }
 .lake .activityPage h1 {
   font-style: italic;
@@ -28,7 +28,7 @@
 }
 .lake .activityPage small,
 .lake .activityStrip .headingLine small {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--secondaryInk);
 }
 .lake .activityStrip .headingLine {
@@ -41,8 +41,8 @@
   margin-left: auto;
 }
 .lake .activityPage .segments button {
-  font-size: 15px;
-  padding: 8px 20px;
+  font-size: 14px;
+  padding: 8px 18px;
   font-weight: 510;
   color: var(--secondaryInk);
 }
@@ -64,13 +64,13 @@
 .lake .activityPage .measures button {
   border-radius: 24px;
   border: 1px solid var(--faintRule);
-  padding: 21px 20px;
+  padding: 18px;
   gap: 5px 10px;
   grid-template-columns: minmax(0, 1fr) 30%;
   transition:
     background-color 0.18s,
     border-color 0.18s;
-  min-height: 118px;
+  min-height: 106px;
 }
 .lake .activityPage .measures button:hover {
   background: var(--lakeGlass);
@@ -87,20 +87,20 @@
   color: var(--harbour);
 }
 .lake .activityPage .measures strong {
-  font-size: clamp(33px, 4.6vw, 44px);
+  font-size: clamp(30px, 4.1vw, 40px);
   line-height: 1.06;
   letter-spacing: -0.045em;
   font-weight: 500;
 }
 .lake .activityPage .measures span {
-  font-size: 15px;
+  font-size: 14px;
 }
 .lake .activityPage .measures svg {
   width: 100%;
 }
 .lake .activityChart {
-  padding: 30px 32px 27px;
-  margin: 40px 0 78px;
+  padding: 27px 28px 24px;
+  margin: 36px 0 70px;
   border-radius: 27px;
   background: linear-gradient(
     155deg,
@@ -122,7 +122,7 @@
 }
 .lake .activityChart strong {
   font-weight: 580;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--nib);
 }
 .lake .activityChart p {
@@ -131,8 +131,8 @@
 }
 .lake .plot {
   position: relative;
-  height: 138px;
-  margin: 34px 0 51px 47px;
+  height: 124px;
+  margin: 30px 0 46px 44px;
   font-size: 12px;
 }
 .lake .plot .guide {
@@ -198,7 +198,7 @@
 }
 .lake .plot:has(:focus-visible) {
   outline: 2px solid var(--aquaInk);
-  outline-offset: 5px;
+  outline-offset: 2px;
   border-radius: 5px;
 }
 .lake .models .headingLine {
@@ -217,10 +217,10 @@
   display: grid;
   grid-template-columns: 1fr 1.8fr 1.3fr 0.65fr 0.45fr 14px;
   align-items: center;
-  gap: 22px;
-  padding: 21px 0;
+  gap: 20px;
+  padding: 19px 0;
   list-style: none;
-  font-size: 15px;
+  font-size: 14px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -238,7 +238,7 @@
   text-align: left;
   font-weight: 560;
   white-space: nowrap;
-  font-size: 17px;
+  font-size: 16px;
 }
 .lake .models i {
   display: block;
@@ -286,14 +286,14 @@
   text-align: right;
 }
 .lake .practice {
-  margin-top: 72px;
+  margin-top: 64px;
 }
 .lake .practice h2 {
   margin-bottom: 22px;
 }
 .lake .practice a {
   display: block;
-  padding: 24px 0;
+  padding: 22px 0;
 }
 .lake .practice p {
   max-width: 68ch;
@@ -343,8 +343,8 @@
     font-size: 13px;
   }
   .lake .activityChart {
-    padding: 20px 15px;
-    margin: 22px 0 48px;
+    padding: 18px 14px;
+    margin: 20px 0 44px;
     font-size: 13px;
     border-radius: 22px;
   }
@@ -358,7 +358,7 @@
     height: 124px;
   }
   .lake .plot .guide b {
-    right: calc(100% + 6px);
+    right: calc(100% + 9px);
   }
   .lake .column small {
     font-size: 10px;
@@ -403,7 +403,7 @@
     padding: 3px 0 9px;
   }
   .lake .practice {
-    margin-top: 44px;
+    margin-top: 40px;
   }
   .lake .activityStrip .headingLine small {
     order: 3;
